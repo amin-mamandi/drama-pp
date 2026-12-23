@@ -25,6 +25,7 @@ struct Interleave {
     uint64_t offset = 0;
     bool has_channel = false;
     uint64_t channel = 0;
+    uint64_t df4_mask = 0; // Nonzero selects single-socket DF4 NPS4 three-way hashing.
 
     Interleave() = default;
     Interleave(uint64_t w, unsigned s, uint64_t off = 0, bool hc = false, uint64_t ch = 0)
@@ -32,14 +33,33 @@ struct Interleave {
 
     bool enabled() const { return ways > 1; }
 
+    static Interleave df4_nps4(uint64_t base, uint64_t mask) {
+        const uint64_t required = (1ULL << 8) | (1ULL << 14);
+        const uint64_t optional = (1ULL << 16) | (1ULL << 21) | (1ULL << 30);
+        if ((mask & required) != required || (mask & ~(required | optional)))
+            throw std::runtime_error("DF4 NPS4 requires bits 8,14 and optional bits 16,21,30");
+        Interleave result(3, 14, base);
+        result.df4_mask = mask;
+        return result;
+    }
+
     uint64_t channel_of(uint64_t address) const {
         if (!enabled()) return 0;
-        return ((address - offset) >> shift) % ways;
+        const uint64_t adjusted = address - offset;
+        if (df4_mask) return ((adjusted >> 14) + parity(adjusted & df4_mask)) % 3;
+        return (adjusted >> shift) % ways;
     }
 
     uint64_t transform(uint64_t address) const {
         if (!enabled()) return address;
         const uint64_t adjusted = address - offset;
+        if (df4_mask) {
+            // Invert Linux AMD ATL denorm_addr_df4_np2 for DF4_NPS4_3CHAN_HASH.
+            // The hashed PA8 moves to UMC bit 13. PA[13:9] move down one bit.
+            return (((adjusted >> 14) / 3) << 14) |
+                   (uint64_t(parity(adjusted & df4_mask)) << 13) |
+                   ((adjusted >> 1) & 0x1f00) | (adjusted & 0xff);
+        }
         const uint64_t low_mask = shift ? ((1ULL << shift) - 1) : 0;
         return (((adjusted >> shift) / ways) << shift) | (adjusted & low_mask);
     }
@@ -348,18 +368,18 @@ inline std::vector<Region> read_map(std::istream& input) {
                     const uint64_t ways = number(ways_tok);
                     const uint64_t shift = number(shift_tok);
                     uint64_t offset = 0;
-                    if (tokens >> offset_tok) {
-                        offset = number(offset_tok);
-                        if (tokens >> extra)
-                            throw std::runtime_error("unexpected token after interleave offset: " + extra);
-                    }
+                    if (tokens >> offset_tok) offset = number(offset_tok);
                     if (ways < 2) throw std::runtime_error("interleave ways must be at least 2");
                     if (shift > 63) throw std::runtime_error("interleave shift must be <= 63");
                     if (offset > regions.back().last)
                         throw std::runtime_error("interleave offset exceeds region end");
-                    regions.back().interleave.ways = ways;
-                    regions.back().interleave.shift = unsigned(shift);
-                    regions.back().interleave.offset = offset;
+                    if (tokens >> extra) {
+                        if (extra != "df4" || ways != 3 || shift != 14)
+                            throw std::runtime_error("expected interleave 3 14 OFFSET df4 BIT...");
+                        regions.back().interleave = Interleave::df4_nps4(offset, read_mask(tokens));
+                    } else {
+                        regions.back().interleave = Interleave(ways, unsigned(shift), offset);
+                    }
                 } else if (keyword == "channel") {
                     if (!sectioned || !regions.back().interleave.enabled() ||
                         regions.back().interleave.has_channel || !regions.back().functions.empty())
@@ -456,7 +476,13 @@ inline void write_map(std::ostream& output, const std::vector<Region>& regions, 
             if (region.interleave.enabled()) {
                 output << "interleave " << region.interleave.ways << ' '
                        << region.interleave.shift << " 0x" << std::hex
-                       << region.interleave.offset << std::dec << '\n';
+                       << region.interleave.offset << std::dec;
+                if (region.interleave.df4_mask) {
+                    output << " df4 ";
+                    write_mask(output, region.interleave.df4_mask);
+                } else {
+                    output << '\n';
+                }
                 if (region.interleave.has_channel)
                     output << "channel " << region.interleave.channel << '\n';
             }

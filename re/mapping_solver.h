@@ -321,6 +321,7 @@ inline bool fit_and_compact_grouped(const BankSets& sets, const std::vector<size
 }
 
 struct InterleaveCandidate {
+    bool df4 = false;
     uint64_t ways = 0;
     unsigned shift = 0;
     size_t channel_mismatches = 0;
@@ -553,9 +554,22 @@ inline bool discover(const BankSets& sets, const Region& region, const SolverOpt
 inline bool try_interleave(const BankSets& local, const Region& region, const SolverOptions& options,
                            unsigned depth, std::vector<Region>& result, size_t& nodes) {
     if (region.interleave.enabled() || !region.selectors.empty()) return false;
-    const auto detected = detect_interleave(local, options);
+    auto detected = detect_interleave(local, options);
+    if (detected.size() > 4) detected.resize(4);
+    const size_t per_channel = local.size() / 3;
+    const bool probe_df4 = !region.addr_offset.enabled() && options.low <= 8 && options.high >= 14 &&
+                           local.size() % 3 == 0 && per_channel >= 2 && !(per_channel & (per_channel - 1));
+    if (probe_df4) {
+        detected.emplace_back();
+        detected.back().ways = 3;
+        detected.back().shift = 14;
+        detected.back().df4 = true;
+    }
     if (detected.empty()) return false;
 
+    size_t samples = 0;
+    for (const auto& bank : local) samples += bank.size();
+    const size_t budget = size_t(double(samples) * options.max_outlier_rate);
     uint64_t min_addr = UINT64_MAX, max_addr = 0;
     for (const auto& s : local)
         for (auto a : s) {
@@ -563,18 +577,22 @@ inline bool try_interleave(const BankSets& local, const Region& region, const So
             max_addr = std::max(max_addr, a);
         }
 
-    const size_t max_cands = std::min(size_t(4), detected.size());
-    for (size_t ci = 0; ci < max_cands; ++ci) {
-        const auto& cand = detected[ci];
+    for (const auto& cand : detected) {
         const auto offsets = candidate_offsets(region.first, min_addr, cand.shift);
 
         // Mode 1: Symmetric N-way interleave (all channels share identical intra-DIMM XOR functions).
-        for (auto offset : offsets) {
-            Interleave ilv;
-            ilv.ways = cand.ways;
-            ilv.shift = cand.shift;
-            ilv.offset = offset;
-
+        for (auto offset : offsets)
+        for (unsigned ctl = 0; ctl < (cand.df4 ? 8u : 1u); ++ctl) {
+            Interleave ilv(cand.ways, cand.shift, offset);
+            if (cand.df4) {
+                uint64_t mask = (1ULL << 8) | (1ULL << 14);
+                if (ctl & 1) mask |= 1ULL << 16;
+                if (ctl & 2) mask |= 1ULL << 21;
+                if (ctl & 4) mask |= 1ULL << 30;
+                ilv = Interleave::df4_nps4(offset, mask);
+            }
+            std::array<size_t, 3> counts{};
+            size_t errors = 0;
             BankSets ca_sets(local.size());
             std::vector<size_t> groups(local.size(), 0);
             bool valid_groups = true;
@@ -587,6 +605,13 @@ inline bool try_interleave(const BankSets& local, const Region& region, const So
                     if (ch_cnt[c] > best_c) {
                         best_c = ch_cnt[c];
                         best_ch = c;
+                    }
+                }
+                if (cand.df4) {
+                    errors += local[i].size() - best_c;
+                    if (++counts[best_ch] > per_channel || 2 * best_c <= local[i].size() || errors > budget) {
+                        valid_groups = false;
+                        break;
                     }
                 }
                 groups[i] = size_t(best_ch);
@@ -603,7 +628,11 @@ inline bool try_interleave(const BankSets& local, const Region& region, const So
             Region recovered = region;
             recovered.interleave = ilv;
             recovered.functions = std::move(functions);
-            if (recovered.first < offset) {
+            if (cand.df4) {
+                if (recovered.bank_count() != local.size()) continue;
+                recovered.first = std::max(region.first, min_addr & ~uint64_t(4095));
+                recovered.last = std::min(region.last, max_addr | uint64_t(4095));
+            } else if (recovered.first < offset) {
                 recovered.first = min_addr & ~uint64_t(4095);
                 if (recovered.last == UINT64_MAX) recovered.last = max_addr | uint64_t(4095);
             }
@@ -615,7 +644,7 @@ inline bool try_interleave(const BankSets& local, const Region& region, const So
         }
 
         // Mode 2: Asymmetric N-way interleave (channels have distinct DIMM geometries/ranks).
-        if (!options.automatic || depth >= options.max_depth) continue;
+        if (cand.df4 || !options.automatic || depth >= options.max_depth) continue;
 
         struct OffsetScore {
             uint64_t offset;
@@ -1564,7 +1593,8 @@ inline void align_region_bases(const BankSets& sets, std::vector<Region>& region
             const Region& ref = regions[r];
             if (ref.functions.size() != m) continue;
             if (ref.interleave.ways != target.interleave.ways ||
-                ref.interleave.shift != target.interleave.shift) continue;
+                ref.interleave.shift != target.interleave.shift ||
+                ref.interleave.df4_mask != target.interleave.df4_mask) continue;
             if ((target.bank_group_bits > 0 && ref.bank_group_bits != target.bank_group_bits) ||
                 (target.rank_bits > 0 && ref.rank_bits != target.rank_bits) ||
                 (target.subchannel_bits > 0 && ref.subchannel_bits != target.subchannel_bits) ||

@@ -217,6 +217,23 @@ interleave 3 6 0x40000000
 assigns `WAYS × 2^(number of functions)` disjoint bank IDs to a symmetric
 interleaved region (or `2^(number of functions)` per channel-specialized region).
 
+#### AMD DF4 NPS4
+
+For single-socket [DF4 NPS4](https://github.com/torvalds/linux/blob/master/drivers/ras/amd/atl/denormalize.c#L605-L731),
+`interleave 3 14 OFFSET df4 BIT...` specifies a hash-dependent rotation of
+the three channel residues. Let `x = PA - OFFSET` and `h` be the parity of
+the listed bits of `x`. Bits 8 and 14 are mandatory. The solver tests all
+subsets of bits 16, 21 and 30 for each candidate offset.
+
+```text
+channel = ((x >> 14) + h) % 3
+CA = (((x >> 14) // 3) << 14) | (h << 13) | ((x >> 1) & 0x1f00) | (x & 0xff)
+```
+
+Recovery requires three channels with equal bank counts (`2^k`, `k >= 1`)
+and a common XOR basis over `CA`. The output range spans the sampled
+addresses rounded outward to 4 KiB page boundaries.
+
 ### PCI/MMIO holes and base offsets
 
 On systems with a PCI/MMIO hole (e.g., a 2 GiB hole at `0x80000000-0xffffffff`

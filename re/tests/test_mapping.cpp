@@ -288,6 +288,9 @@ int main() {
                               "[0x0-0xfff]\nchannel 0\n14\n",
                               "[0x0-0xfff]\ninterleave 3 6 0\nchannel 3\n14\n",
                               "[0x0-0xfff]\ninterleave 3 6 0 extra\n14\n",
+                              "[0x0-0xfff]\ninterleave 6 14 0 df4 8 14\n12\n",
+                              "[0x0-0xfff]\ninterleave 3 14 0 df4 8 21\n12\n",
+                              "[0x0-0xfff]\ninterleave 3 14 0 df4 8 14 19\n12\n",
                               "[0x0-0xfff]\n14\ninterleave 3 6 0\n"}) {
         must_fail([&] { std::istringstream bad(text); read_map(bad); });
     }
@@ -330,6 +333,40 @@ int main() {
     const auto mism = count_mismatches(x99_noisy, x99_recovered_noisy);
     assert(mism.first == 2);
     verify_predictions({x99_3ch}, x99_sets, x99_recovered_noisy);
+
+    // Single-socket AMD DF4 NPS4. Include the moved hash bit in a bank function.
+    {
+        Region df;
+        df.first = 159ULL << 30;
+        df.last = (167ULL << 30) - 1;
+        df.interleave = Interleave::df4_nps4(2ULL << 30, bits({8, 14, 16, 21, 30}));
+        assert(df.interleave.channel_of(0x29bffe92e0ULL) == 1);
+        assert(df.transform(0x29bffe92e0ULL) == 0xdbfffa9e0ULL);
+        assert(df.interleave.channel_of(0x28ed98fac0ULL) == 1);
+        assert(df.transform(0x28ed98fac0ULL) == 0xd79dd9dc0ULL);
+        df.functions = {bits({8, 20, 25, 30}), bits({9, 21, 26, 31}),
+                        bits({10, 18, 23, 28}), bits({11, 19, 24, 29}),
+                        bits({12, 22, 27}), bits({6, 13})};
+        const auto banks = samples({df}, 64, 9354);
+        const auto found = recover(banks, {}, automatic);
+        assert(found.size() == 1 && found[0].bank_count() == 192);
+        assert(found[0].interleave.df4_mask == df.interleave.df4_mask);
+        assert(found[0].first >= df.first && found[0].last <= df.last);
+        verify(banks, found);
+        std::ostringstream out;
+        write_map(out, found, true);
+        std::istringstream in(out.str());
+        const auto rt = read_map(in);
+        verify(banks, rt);
+        verify_predictions({df}, banks, rt);
+        auto noisy = banks;
+        noisy[0].push_back(banks[1].front());
+        noisy[5].push_back(banks[69].front());
+        must_fail([&] { recover(noisy, {}, uniform); });
+        const auto robust = recover(noisy, {}, tolerant);
+        assert(count_mismatches(noisy, robust).first == 2);
+        verify_predictions({df}, banks, robust);
+    }
 
     // Symmetric 6-channel interleaving at 256B granularity (bit 8).
     Region ch6;
