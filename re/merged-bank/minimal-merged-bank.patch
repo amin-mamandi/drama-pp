@@ -1,0 +1,218 @@
+--- a/re/measure.cpp	2026-12-27 20:49:40.741996818 +0000
++++ b/re/measure.cpp	2026-12-27 20:49:40.773997198 +0000
+@@ -2341,13 +2341,178 @@
+     printf("\n");
+ }
+ 
++// ----------------------------------------------
++// Recover bank functions hidden by merged row-conflict groups.
++//
++// On some controllers two physical banks delay each other as much as two rows of
++// one bank do, so row-conflict clustering returns one group for both and the
++// recovered map is short by one function (seen on Xeon Max 9462, 2 DIMMs per
++// channel: 256 groups for 512 banks, missing function 23 ^ 33). The two cases
++// still differ slightly in latency. Time random same-group pairs and look for the
++// XOR function of the address that best explains that difference.
++
++// Cycles per iteration of a fenced loop that reads both addresses from DRAM.
++static double getPairLatencyFenced(pointer first, pointer second, size_t inner) {
++    volatile size_t *f = (volatile size_t *) first;
++    volatile size_t *s = (volatile size_t *) second;
++    auto fence = []() {
++#if defined(__aarch64__)
++        asm volatile("dsb sy" ::: "memory");
++#else
++        asm volatile("mfence" ::: "memory");
++#endif
++    };
++    (void)*f; (void)*s;
++    clflush(f); clflush(s); fence();
++    const uint64_t t0 = rdtsc();
++    for (size_t j = 0; j < inner; j++) {
++        (void)*f; (void)*s;
++        clflush(f); clflush(s); fence();
++    }
++    return double(rdtsc2() - t0) / double(inner);
++}
++
++struct MergedPairSample {
++    std::vector<uint64_t> diffs;  // XOR of the two transformed addresses
++    std::vector<double> extra;    // latency over a different-bank control pair
++};
++
++// Time n random pairs of the same group. Each is bracketed by a control pair in
++// another group, so slow latency drift (frequency changes) cancels out.
++static bool sample_merged_pairs(const drama::Region& region, size_t n, MergedPairSample& out) {
++    out.diffs.clear();
++    out.extra.clear();
++    std::map<uint64_t, addrpair> waiting; // one unpaired address per group
++    const size_t max_attempts = n * 64 + size_t(region.bank_count()) * 64;
++    for (size_t attempt = 0; attempt < max_attempts && out.diffs.size() < n; ++attempt) {
++        addrpair b;
++        getRandomAddress(&b.first, &b.second);
++        if (!region.contains(b.second)) continue;
++        const uint64_t group = region.color(b.second);
++        auto it = waiting.find(group);
++        if (it == waiting.end()) { waiting[group] = b; continue; }
++        const addrpair a = it->second;
++        if (same_l1d_set(a.second, b.second)) continue;
++
++        // Prefer a control in b's own page: flip one address bit that changes the group.
++        addrpair c(0, 0);
++        for (int bit = 12; bit < 21 && !c.first; ++bit) {
++            const pointer va = b.first ^ (1ULL << bit), pa = b.second ^ (1ULL << bit);
++            if (va < (pointer)mapping || va >= (pointer)mapping + mapping_size) continue;
++            if (getPhysicalAddr(va) != pa || !region.contains(pa)) continue;
++            if (region.color(pa) != group) c = addrpair(va, pa);
++        }
++        for (int k = 0; k < 64 && !c.first; ++k) {
++            addrpair r;
++            getRandomAddress(&r.first, &r.second);
++            if (region.contains(r.second) && region.color(r.second) != group &&
++                !same_l1d_set(a.second, r.second)) c = r;
++        }
++        if (!c.first) continue;
++
++        double d[9];
++        for (int k = 0; k < 9; ++k) {
++            const double c1 = getPairLatencyFenced(a.first, c.first, 30);
++            const double t = getPairLatencyFenced(a.first, b.first, 30);
++            const double c2 = getPairLatencyFenced(a.first, c.first, 30);
++            d[k] = t - (c1 + c2) / 2;
++        }
++        std::nth_element(d, d + 4, d + 9);
++        out.diffs.push_back(region.transform(a.second) ^ region.transform(b.second));
++        out.extra.push_back(d[4]);
++        waiting.erase(it);
++    }
++    if (out.diffs.size() < n) return false;
++    // Clip the outer 1% so single spikes cannot dominate the means.
++    std::vector<double> sorted = out.extra;
++    std::sort(sorted.begin(), sorted.end());
++    const double lo = sorted[n / 100], hi = sorted[n - n / 100 - 1];
++    for (double& v : out.extra) v = std::max(lo, std::min(hi, v));
++    return true;
++}
++
++// z-score of the latency difference between pairs that agree and disagree on `mask`.
++static double merged_mask_z(const MergedPairSample& s, uint64_t mask, double& delta) {
++    double sum[2] = {0, 0}, sq = 0;
++    size_t cnt[2] = {0, 0};
++    for (size_t i = 0; i < s.diffs.size(); ++i) {
++        const int p = __builtin_parityll(s.diffs[i] & mask);
++        sum[p] += s.extra[i];
++        sq += s.extra[i] * s.extra[i];
++        cnt[p]++;
++    }
++    const double n = double(s.diffs.size());
++    delta = 0;
++    if (cnt[0] < n / 10 || cnt[1] < n / 10) return 0; // constant within groups, or barely sampled
++    const double m0 = sum[0] / cnt[0], m1 = sum[1] / cnt[1];
++    const double var = std::max(1e-9, (sq - cnt[0] * m0 * m0 - cnt[1] * m1 * m1) / n);
++    delta = m1 - m0;
++    return delta / std::sqrt(var * (1.0 / cnt[0] + 1.0 / cnt[1]));
++}
++
++// Add hidden functions until the map has `target` banks.
++static void refine_merged_banks(std::vector<drama::Region>& regions, uint64_t target) {
++    if (regions.size() != 1 || regions[0].interleave.enabled()) {
++        logWarning("%s\n", "Merged-bank search supports a single, non-interleaved region only; skipping.");
++        return;
++    }
++    const size_t n = 12000;
++    const double min_z = 10.0;
++    drama::Region& region = regions[0];
++    while (region.bank_count() * 2 <= target) {
++        logInfo("Map has %llu banks but %llu are expected; searching for a merged bank function...\n",
++                (unsigned long long)region.bank_count(), (unsigned long long)target);
++        MergedPairSample s;
++        if (!sample_merged_pairs(region, n, s)) {
++            logWarning("%s\n", "Could not sample enough same-bank pairs; merged-bank search stopped.");
++            break;
++        }
++        uint64_t varying = 0;
++        for (uint64_t d : s.diffs) varying |= d;
++        std::vector<uint64_t> bits;
++        for (int b = std::max(6, int(g_start_bit)); b <= int(g_end_bit) && b < 64; ++b)
++            if (varying >> b & 1) bits.push_back(1ULL << b);
++        // 1- then 2-bit masks. A later mask must be clearly better to win, so the
++        // simplest of several equivalent functions is reported.
++        uint64_t best = 0;
++        double best_z = 0, best_delta = 0;
++        auto test = [&](uint64_t mask) {
++            double delta;
++            const double z = merged_mask_z(s, mask, delta);
++            if (std::fabs(z) > std::fabs(best_z) + 1e-6) { best = mask; best_z = z; best_delta = delta; }
++        };
++        for (size_t i = 0; i < bits.size(); ++i) test(bits[i]);
++        for (size_t i = 0; i < bits.size(); ++i)
++            for (size_t j = i + 1; j < bits.size(); ++j) test(bits[i] | bits[j]);
++        // Confirm on fresh pairs, since the best of thousands of masks is biased.
++        double confirm_z = 0, confirm_delta = 0;
++        if (std::fabs(best_z) >= min_z && sample_merged_pairs(region, n, s))
++            confirm_z = merged_mask_z(s, best, confirm_delta);
++        if (std::fabs(confirm_z) < min_z || (confirm_z > 0) != (best_z > 0)) {
++            logWarning("No merged bank function found (best |z| = %.1f, confirmation %.1f, need %.0f).\n",
++                       std::fabs(best_z), std::fabs(confirm_z), min_z);
++            break;
++        }
++        std::string name;
++        for (int b = 0; b < 64; ++b)
++            if (best >> b & 1) name += (name.empty() ? "" : " ") + std::to_string(b);
++        printf("Merged bank function: %s (latency %+.1f cycles when it differs, z = %.1f, confirmed z = %.1f)\n",
++               name.c_str(), best_delta, best_z, confirm_z);
++        region.functions.insert(region.functions.begin(), best);
++    }
++    if (region.bank_count() != target)
++        logWarning("The map has %llu row-conflict groups, not the %llu banks given with -s.\n",
++                   (unsigned long long)region.bank_count(), (unsigned long long)target);
++}
++
+ // Solve both live timing sets and explicitly supplied offline sets through the
+ // same verified solver. Do not open the output until recovery has succeeded.
+ static int solve_mapping(const drama::BankSets& banks,
+                          const std::vector<drama::Region>& ranges, bool automatic,
+                          const std::vector<std::vector<addrpair>>* live_sets = nullptr,
+                          bool detect_hierarchy = false,
+-                         RunTimings* timings = nullptr) {
++                         RunTimings* timings = nullptr,
++                         uint64_t merged_target = 0) {
+     const double t_solve_start = monotonic_seconds();
+     bool solve_recorded = false;
+     try {
+@@ -2407,6 +2572,7 @@
+             fprintf(stderr, "Note: strict recovery failed; recovered mapping with %zu/%zu (%.2f%%) "
+                             "timing outliers excluded.\n", stats.first, stats.second, pct);
+         }
++        if (merged_target && live_sets) refine_merged_banks(recovered, merged_target);
+         if (detect_hierarchy && live_sets && live_sets->size() == banks.size() && banks.size() >= 4) {
+             const double t_hier_start = monotonic_seconds();
+             uint64_t total_expected = 0;
+@@ -3607,10 +3773,18 @@
+         fclose(f);
+     }
+ 
++    // With (almost) every sampled address assigned, a shortfall means that no more
++    // groups can be told apart, not that sampling stopped early.
++    uint64_t merged_target = 0;
++    const bool pool_drained = exhausted_banks || addr_pool.size() * 20 <= tries;
+     if (quit_sets <= 0 && size_t(found_sets) != expected_sets) {
+         if (used_pilot_bank_count && exhausted_banks && found_sets >= 4) {
+             logWarning("Exhausted all %d reachable banks in mapping (pilot estimate was %zu); "
+                        "proceeding to mapping recovery.\n", found_sets, expected_sets);
++        } else if (user_specified_sets && pool_drained && found_sets >= 4) {
++            logWarning("Only %d of %zu expected banks can be told apart by row conflicts; recovering that "
++                       "map, then looking for merged banks.\n", found_sets, expected_sets);
++            merged_target = expected_sets;
+         } else {
+             fprintf(stderr, "Did not find all expected banks; increase sampling coverage or check "
+                             "-s and the timing threshold. The map will not be replaced.\n");
+@@ -3629,7 +3803,7 @@
+         banks.push_back(std::move(bank));
+     }
+     const int result = solve_mapping(banks, physical_ranges, automatic_regions,
+-                                     &sets, detect_hierarchy, &run_timings);
++                                     &sets, detect_hierarchy, &run_timings, merged_target);
+     run_timings.total_s = monotonic_seconds() - t_main_start;
+     print_timing_breakdown(run_timings);
+     munmap(mapping, mapping_size);

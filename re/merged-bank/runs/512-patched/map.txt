@@ -1,0 +1,14 @@
+[0x100000000-0xffffffffffffffff]
+offset 0x80000000
+# Bank-within-BG (2 bits)
+15
+23 33
+
+# Bank-group (7 bits)
+6
+16
+9 30
+20 31
+22 32
+21 34
+8 14 22

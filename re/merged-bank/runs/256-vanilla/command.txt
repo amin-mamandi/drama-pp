@@ -1,0 +1,1 @@
+sudo numactl -N 2 -m 2 ./merged-bank/measure-vanilla -t -2 -s 256 -c 16 -g 160 -i 10 -j 5 -r 5 -v 2 -f map.txt 2>&1 | tee full.log
