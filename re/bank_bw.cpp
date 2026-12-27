@@ -1,43 +1,49 @@
-// bank_bw: bandwidth of one DRAM bank, alone or shared by two threads.
+// bank_bw: how much bandwidth does one thread get from the DRAM banks you choose?
 //
-// Every line a thread touches is in a different row of its bank, so each access
-// is a row miss and the bank's row cycle (not the bus) sets the bandwidth.
+//   sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -b 0        one bank
+//   sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -b 4-7      banks 4 to 7
+//   sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -b 0,1,8-9  banks 0, 1, 8 and 9
+//   ./bank_bw -m map512.txt -l                         explain the bank numbers (no sudo)
 //
-//   read   : load + clflushopt per line. The flush makes the next pass miss again.
-//   write  : 8-byte store + clwb per line. The store first reads the line (RFO),
-//            so DRAM sees a read and a write per line; clwb then writes it back.
-//   ntwrite: full-line non-temporal store (movnti x 8). Write only, no RFO:
-//            the cleanest write number.
-//   Each pass touches every line once and ends with mfence, inside the timing.
+// To see if two banks are independent, run it in two terminals at the same time:
+//   same bank         -> each gets about half
+//   independent banks -> each keeps its full bandwidth
+// Each run takes a cpu that no other bank_bw is using.
 //
-// TLB warmup: before the first pass and before every pass, each thread loads one
-// "warm" line in every huge page it measures. A warm line is in another bank group
-// than both measured banks, so it never opens a measured row. It stays cached, so
-// after the first touch it costs no DRAM traffic; it only refills the TLB entry.
+// How it works:
+//   1. Allocate huge pages and look up their physical addresses.
+//   2. Use the map to pick `-r` lines in each bank, each in a different row.
+//   3. Go over the lines again and again (one time over = one pass), taking the banks in
+//      turn: 4 5 6 7 4 5 6 7 ... Every access must open a new row, so with few banks the
+//      banks limit the speed. With many, the core or the bus does.
+//   4. Print the bandwidth every second until Ctrl+C.
 //
-// Threads:
-//   (default)  1 thread on bank A
-//   -s         2 threads on bank A, different rows       -> expect each ~1/2
-//   -b B       2 threads, thread 1 on bank B             -> expect each ~1x if independent
-//   -x BIT     2 threads, thread 1 on the bank you reach by flipping physical BIT
+// Operations (-o):
+//   read     load + clflushopt per line, so the next pass misses the cache again
+//   write    8-byte store + clwb per line: DRAM sees a read (RFO) and a write
+//   ntwrite  full-line non-temporal store (movnti x 8): DRAM sees only a write
 //
-// Build: g++ -O2 -std=c++11 -pthread bank_bw.cpp -o bank_bw
-// Run:   sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -a 0 -x 23
-//        ./bank_bw -m map512.txt -l       (list the map; no root needed)
+// Before each pass, untimed, it loads one "warm" line per huge page it uses, to keep the
+// TLB filled. Warm lines are in another bank group if there is one, and stay cached.
+//
+// Build: g++ -O2 -std=c++11 bank_bw.cpp -o bank_bw
 #include <emmintrin.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <fcntl.h>
 #include <fstream>
-#include <pthread.h>
 #include <random>
+#include <sched.h>
 #include <set>
 #include <string>
+#include <stddef.h>
 #include <sys/mman.h>
-#include <thread>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <unistd.h>
 #include <vector>
 #include "bank_mapping.h"
@@ -52,10 +58,9 @@ static inline void movnti(volatile void* p, uint64_t v) { asm volatile("movnti %
 static void die(const std::string& m) { fprintf(stderr, "error: %s\n", m.c_str()); exit(1); }
 
 // ---- options ----
-static std::string g_map, g_op = "read";
-static uint64_t g_a = 0, g_b = 0;
-static int g_threads = 1, g_cpu[2] = {16, 17}, g_passes = 10000;
 static size_t g_rows = 256, g_gb = 4;
+static long g_passes = 0;     // 0 = run until Ctrl+C
+static double g_interval = 1; // seconds between reports
 // Physical bits that select the DRAM row. Default from the BIOS address translation
 // on emerald node 2: bits 17-19 and 25 and up. Bits 7, 10-14 and 24 are column bits,
 // so two lines 8 KB apart (bit 13) are usually in the SAME row.
@@ -75,6 +80,32 @@ static uint64_t parse_bits(const std::string& s) { // "17-19,25-" -> mask
         i = j + 1;
     }
     return m;
+}
+
+static uint64_t number(const std::string& s, const char* opt) { // decimal or 0x hex
+    char* end;
+    const uint64_t v = strtoull(s.c_str(), &end, 0);
+    if (s.empty() || *end || s[0] == '-') die(std::string("bad number '") + s + "' for " + opt);
+    return v;
+}
+
+static std::vector<uint64_t> parse_banks(const std::string& s, uint64_t count) { // "0,1,8-9"
+    std::vector<uint64_t> out;
+    std::set<uint64_t> seen;
+    for (size_t i = 0; i <= s.size();) {
+        const size_t j = std::min(s.find(',', i), s.size());
+        const std::string t = s.substr(i, j - i);
+        const size_t d = t.find('-');
+        const uint64_t lo = number(t.substr(0, d), "-b"), hi = d == std::string::npos ? lo : number(t.substr(d + 1), "-b");
+        if (lo > hi) die("bad bank range '" + t + "'");
+        if (hi >= count) die("the map has banks 0 to " + std::to_string(count - 1));
+        for (uint64_t b = lo; b <= hi; ++b) {
+            if (!seen.insert(b).second) die("bank " + std::to_string(b) + " is listed twice");
+            out.push_back(b);
+        }
+        i = j + 1;
+    }
+    return out;
 }
 
 // ---- memory: huge pages and their physical addresses ----
@@ -107,94 +138,114 @@ static void setup_memory() {
 
 static size_t page_of(const char* va) { return size_t(va - g_base) / g_page_size; }
 
-// Collect `need` lines of `bank`, each in a different row.
-static std::vector<char*> find_rows(const drama::Region& R, uint64_t bank, size_t need) {
-    std::set<uint64_t> rows;
-    std::vector<char*> out;
-    for (size_t pg = 0; pg < g_page_pa.size() && out.size() < need; ++pg) {
-        for (uint64_t off = 0; off < g_page_size && out.size() < need; off += 64) {
+// Collect `need` lines of each bank, each in a different row, ordered so that the banks
+// take turns: first line of every bank, second line of every bank, ...
+static std::vector<char*> find_rows(const drama::Region& R, const std::vector<uint64_t>& banks, size_t need) {
+    std::vector<int> index(R.bank_count(), -1); // bank -> position in `banks`
+    for (size_t i = 0; i < banks.size(); ++i) index[banks[i]] = int(i);
+    std::vector<std::set<uint64_t>> rows(banks.size());
+    std::vector<std::vector<char*>> found(banks.size());
+    size_t missing = banks.size() * need;
+    for (size_t pg = 0; pg < g_page_pa.size() && missing; ++pg) {
+        for (uint64_t off = 0; off < g_page_size && missing; off += 64) {
             const uint64_t pa = g_page_pa[pg] + off;
-            if (!R.contains(pa) || R.color(pa) != bank || rows.count(pa & g_row_mask)) continue;
-            rows.insert(pa & g_row_mask);
-            out.push_back(g_base + pg * g_page_size + off);
+            if (!R.contains(pa)) continue;
+            const int i = index[R.color(pa)];
+            if (i < 0 || found[i].size() == need || !rows[i].insert(pa & g_row_mask).second) continue;
+            found[i].push_back(g_base + pg * g_page_size + off);
+            --missing;
         }
     }
-    if (out.size() < need)
-        die("bank " + std::to_string(bank) + ": found " + std::to_string(out.size()) + " rows, need " +
-            std::to_string(need) + "; raise -g or lower -n");
-    std::shuffle(out.begin(), out.end(), std::mt19937(7));
+    std::mt19937 rng(7);
+    for (size_t i = 0; i < banks.size(); ++i) {
+        if (found[i].size() < need)
+            die("bank " + std::to_string(banks[i]) + ": found " + std::to_string(found[i].size()) + " rows, need " +
+                std::to_string(need) + "; raise -g or lower -r");
+        std::shuffle(found[i].begin(), found[i].end(), rng);
+    }
+    std::vector<char*> out;
+    for (size_t k = 0; k < need; ++k) for (const auto& f : found) out.push_back(f[k]);
     return out;
 }
 
-// One warm line per huge page of L, in another bank group than A and B (so in another
-// bank, hence another row, and never a BA1 partner). Without hierarchy labels in the
-// map: just another bank ID than A and B.
-static std::vector<char*> find_warm(const drama::Region& R, const std::vector<char*>& L) {
+// One warm line per huge page of L. Best: in a bank group that is not measured. If the
+// page has none: any line that is not measured (it is cached, so it costs no DRAM access).
+static std::vector<char*> find_warm(const drama::Region& R, const std::vector<char*>& L, const std::vector<uint64_t>& banks) {
     const size_t shift = R.bank_group_bits ? R.functions.size() - R.bank_group_bits : 0;
+    std::set<uint64_t> used;
+    for (uint64_t b : banks) used.insert(b >> shift);
+    const std::set<char*> measured(L.begin(), L.end());
     std::set<size_t> pages;
     for (char* c : L) pages.insert(page_of(c));
     std::vector<char*> out;
     for (size_t pg : pages) {
-        for (uint64_t off = 0; off < g_page_size; off += 64) {
+        char *best = NULL, *any = NULL;
+        for (uint64_t off = 0; off < g_page_size && !best; off += 64) {
             const uint64_t pa = g_page_pa[pg] + off;
-            if (!R.contains(pa)) continue;
-            const uint64_t c = R.color(pa) >> shift;
-            if (c == g_a >> shift || c == g_b >> shift) continue;
-            out.push_back(g_base + pg * g_page_size + off);
-            break;
+            char* c = g_base + pg * g_page_size + off;
+            if (!R.contains(pa) || measured.count(c)) continue;
+            if (!used.count(R.color(pa) >> shift)) best = c;
+            if (!any) any = c;
         }
+        if (!best && !any) die("no warm line in some huge page");
+        out.push_back(best ? best : any);
     }
-    if (out.size() != pages.size()) die("no warm line in some huge page");
     return out;
 }
 
-// ---- the measured loops ----
-static std::atomic<int> g_bar_count{0}, g_bar_sense{0};
-static void barrier(int& sense) {
-    if (g_threads == 1) return;
-    sense ^= 1;
-    if (g_bar_count.fetch_add(1) == g_threads - 1) { g_bar_count.store(0); g_bar_sense.store(sense); }
-    else while (g_bar_sense.load() != sense) _mm_pause();
+// ---- cpu ----
+// Claim a cpu among bank_bw runs, by binding a socket name. The kernel frees it on exit.
+static bool claim_cpu(int cpu) {
+    const int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) die("cannot create a socket");
+    sockaddr_un a = {};
+    a.sun_family = AF_UNIX;
+    const int len = snprintf(a.sun_path + 1, sizeof a.sun_path - 1, "bank_bw.cpu%d", cpu); // no file: name starts with \0
+    if (!bind(fd, reinterpret_cast<sockaddr*>(&a), socklen_t(offsetof(sockaddr_un, sun_path) + 1 + len))) return true;
+    close(fd);
+    return false;
 }
 
-struct Result { double ns = 0; size_t lines = 0; };
-
-static void worker(int id, const std::vector<char*>& L, const std::vector<char*>& W, Result* res) {
-    cpu_set_t set; CPU_ZERO(&set); CPU_SET(g_cpu[id], &set);
-    if (pthread_setaffinity_np(pthread_self(), sizeof set, &set)) die("cannot pin to cpu " + std::to_string(g_cpu[id]));
-    const int mode = g_op == "read" ? 0 : g_op == "write" ? 1 : 2;
-    const uint64_t v = 0xdeadbeefdeadbeefULL;
-    int sense = 0;
-    uint64_t sink = 0;
-    for (char* c : L) clflushopt(c); // start with nothing cached
-    _mm_mfence();
-    const int warm = std::max(10, g_passes / 20);
-    for (int pass = -warm; pass < g_passes; ++pass) {
-        for (char* w : W) sink += *reinterpret_cast<volatile uint64_t*>(w); // TLB warmup (cache hits after pass 1)
-        _mm_mfence();
-        barrier(sense);
-        const auto t0 = std::chrono::steady_clock::now();
-        if (mode == 0) {
-            for (char* c : L) { sink += *reinterpret_cast<volatile uint64_t*>(c); clflushopt(c); }
-        } else if (mode == 1) {
-            for (char* c : L) { *reinterpret_cast<volatile uint64_t*>(c) = v; clwb(c); }
-        } else {
-            for (char* c : L) for (int k = 0; k < 64; k += 8) movnti(c + k, v);
-        }
-        _mm_mfence(); // loads have their data, flushes and stores have left the core
-        const auto t1 = std::chrono::steady_clock::now();
-        if (pass >= 0) { res->ns += std::chrono::duration<double, std::nano>(t1 - t0).count(); res->lines += L.size(); }
+static int pin(int cpu) { // cpu < 0: the first allowed one that no other bank_bw uses
+    cpu_set_t set;
+    if (cpu < 0) {
+        if (sched_getaffinity(0, sizeof set, &set)) die("cannot read the allowed cpus");
+        for (int i = 0; i < CPU_SETSIZE && cpu < 0; ++i) if (CPU_ISSET(i, &set) && claim_cpu(i)) cpu = i;
+        if (cpu < 0) die("every allowed cpu already runs a bank_bw");
+    } else if (!claim_cpu(cpu)) {
+        die("cpu " + std::to_string(cpu) + " already runs a bank_bw");
     }
+    CPU_ZERO(&set);
+    if (cpu < CPU_SETSIZE) CPU_SET(cpu, &set);
+    if (sched_setaffinity(0, sizeof set, &set)) die("cannot use cpu " + std::to_string(cpu));
+    return cpu;
+}
+
+// ---- the measured loop ----
+static std::atomic<bool> g_stop{false};
+static void on_signal(int) { g_stop = true; }
+
+// One pass over the lines. Returns the time in ns.
+static double run_pass(const std::vector<char*>& lines, const std::vector<char*>& warm, int mode) {
+    const uint64_t v = 0xdeadbeefdeadbeefULL;
+    uint64_t sink = 0;
+    for (char* w : warm) sink += *reinterpret_cast<volatile uint64_t*>(w);
+    _mm_mfence();
+    const auto t0 = std::chrono::steady_clock::now();
+    if (mode == 0) {
+        for (char* c : lines) { sink += *reinterpret_cast<volatile uint64_t*>(c); clflushopt(c); }
+    } else if (mode == 1) {
+        for (char* c : lines) { *reinterpret_cast<volatile uint64_t*>(c) = v; clwb(c); }
+    } else {
+        for (char* c : lines) for (int k = 0; k < 64; k += 8) movnti(c + k, v);
+    }
+    _mm_mfence(); // loads have their data, flushes and stores have left the core
+    const auto t1 = std::chrono::steady_clock::now();
     asm volatile("" : : "r"(sink));
+    return std::chrono::duration<double, std::nano>(t1 - t0).count();
 }
 
-// ---- map helpers ----
-static uint64_t flip_mask(const drama::Region& R, int bit) { // bank-ID bits that flipping physical `bit` changes
-    uint64_t m = 0;
-    for (size_t i = 0; i < R.functions.size(); ++i) if (R.functions[i] >> bit & 1) m |= 1ULL << i;
-    return m;
-}
-
+// ---- -l: explain the bank numbers ----
 static const char* level(const drama::Region& R, size_t i) {
     const size_t m = R.functions.size();
     if (!R.bank_group_bits) return "";
@@ -206,89 +257,92 @@ static const char* level(const drama::Region& R, size_t i) {
 }
 
 static void list_map(const drama::Region& R) {
-    printf("%llu banks. Bank-ID bit = XOR of these physical address bits:\n", (unsigned long long)R.bank_count());
+    printf("Banks 0 to %llu. A bank number is a sum of these values:\n\n  add     selects      address bits (XOR)\n",
+           (unsigned long long)R.bank_count() - 1);
     for (size_t i = 0; i < R.functions.size(); ++i) {
-        printf("  bit %zu:", i);
+        printf("  0x%-4llx  %-11s ", 1ULL << i, level(R, i));
         for (int b = 0; b < 64; ++b) if (R.functions[i] >> b & 1) printf(" %d", b);
-        printf("   %s\n", level(R, i));
+        printf("\n");
     }
+    printf("\nExample: banks 0 and 0x2 differ only in the 0x2 line. To compare them, run -b 0 in one\nterminal and -b 0x2 in another.\n");
+}
+
+static void usage(const char* me) {
+    printf("usage: sudo numactl -N 2 -m 2 %s -m map.txt [-b banks] [-o op]\n\n"
+           "  -m FILE    bank map (required)\n"
+           "  -b BANKS   banks to use, e.g. 0 or 4-7 or 0,1,8-9 (default 0)\n"
+           "  -o OP      read, write or ntwrite (default read)\n"
+           "  -l         explain the bank numbers of the map, then exit (no sudo)\n\n"
+           "  It is always one thread. Run it in two terminals to let banks compete.\n\n"
+           "  -p N       run N passes, print the result and exit (default: print until Ctrl+C)\n"
+           "  -i SEC     seconds between prints (default 1)\n"
+           "  -c CPU     cpu to use (default: the first allowed one that no other bank_bw uses)\n"
+           "  -r N       rows per bank (default 256)\n"
+           "  -g GB      memory to search for rows (default 4)\n"
+           "  -R BITS    physical row bits (default 17-19,25- : correct for emerald)\n", me);
 }
 
 int main(int argc, char** argv) {
-    bool list = false, same = false, have_b = false;
-    uint64_t b_arg = 0;
-    int xbit = -1, c;
-    while ((c = getopt(argc, argv, "m:a:b:x:so:n:p:g:c:R:lh")) != -1) {
+    std::string map_file, bank_arg = "0", op = "read";
+    int cpu = -1, c;
+    bool list = false;
+    while ((c = getopt(argc, argv, "m:b:o:lp:i:c:r:g:R:h")) != -1) {
         switch (c) {
-        case 'm': g_map = optarg; break;
-        case 'a': g_a = strtoull(optarg, 0, 0); break;
-        case 'b': b_arg = strtoull(optarg, 0, 0); have_b = true; break;
-        case 'x': xbit = atoi(optarg); break;
-        case 's': same = true; break;
-        case 'o': g_op = optarg; break;
-        case 'n': g_rows = strtoul(optarg, 0, 0); break;
-        case 'p': g_passes = atoi(optarg); break;
-        case 'g': g_gb = strtoul(optarg, 0, 0); break;
-        case 'c': if (sscanf(optarg, "%d,%d", &g_cpu[0], &g_cpu[1]) < 1) die("-c needs cpu0[,cpu1]"); break;
-        case 'R': g_row_mask = parse_bits(optarg); break;
+        case 'm': map_file = optarg; break;
+        case 'b': bank_arg = optarg; break;
+        case 'o': op = optarg; break;
         case 'l': list = true; break;
-        default:
-            printf("usage: %s -m map.txt [-a bank] [-s | -b bank | -x bit] [-o read|write|ntwrite]\n"
-                   "       [-n rows=256] [-p passes=10000] [-g GB=4] [-c cpu0,cpu1=16,17] [-R rowbits=17-19,25-] [-l]\n", argv[0]);
-            return c == 'h' ? 0 : 1;
+        case 'p': g_passes = long(number(optarg, "-p")); if (g_passes < 1) die("-p must be positive"); break;
+        case 'i': g_interval = atof(optarg); break;
+        case 'c': cpu = int(number(optarg, "-c")); break;
+        case 'r': g_rows = number(optarg, "-r"); break;
+        case 'g': g_gb = number(optarg, "-g"); break;
+        case 'R': g_row_mask = parse_bits(optarg); break;
+        default: usage(argv[0]); return c == 'h' ? 0 : 1;
         }
     }
-    if (g_map.empty()) die("-m map.txt is required");
-    if (g_op != "read" && g_op != "write" && g_op != "ntwrite") die("-o must be read, write or ntwrite");
-    if (same + have_b + (xbit >= 0) > 1) die("use only one of -s, -b, -x");
-    if (!g_rows || g_passes < 1 || !g_gb) die("-n, -p and -g must be positive");
-    std::ifstream in(g_map);
-    if (!in) die("cannot open " + g_map);
+    if (optind < argc) die(std::string("unexpected argument '") + argv[optind] + "'");
+    if (map_file.empty()) { usage(argv[0]); return 1; }
+    if (!g_rows || !g_gb) die("-r and -g must be positive");
+    if (!(g_interval >= 0.01 && g_interval <= 86400)) die("-i must be between 0.01 and 86400 seconds");
+    std::ifstream in(map_file);
+    if (!in) die("cannot open " + map_file);
     const std::vector<drama::Region> regions = drama::read_map(in);
     if (regions.size() != 1 || regions[0].interleave.enabled()) die("needs a map with one plain region");
     const drama::Region& R = regions[0];
     if (list) { list_map(R); return 0; }
-    if (g_a >= R.bank_count()) die("bank A out of range");
 
-    g_b = g_a;
-    if (same) g_threads = 2;
-    if (have_b) {
-        g_threads = 2;
-        g_b = b_arg;
-        if (g_b >= R.bank_count()) die("bank B out of range");
-    }
-    if (xbit >= 0) {
-        g_threads = 2;
-        const uint64_t m = flip_mask(R, xbit);
-        if (!m) fprintf(stderr, "note: bit %d is in no map function, so thread 1 uses the same bank ID\n", xbit);
-        g_b = g_a ^ m;
-    }
+    const std::vector<uint64_t> banks = parse_banks(bank_arg, R.bank_count());
+    if (op != "read" && op != "write" && op != "ntwrite") die("-o must be read, write or ntwrite");
+    const int mode = op == "read" ? 0 : op == "write" ? 1 : 2;
 
+    cpu = pin(cpu);
     setup_memory();
-    std::vector<std::vector<char*>> L(2), W(2);
-    if (g_threads == 2 && g_b == g_a) { // same bank: split one set of rows
-        std::vector<char*> all = find_rows(R, g_a, 2 * g_rows);
-        L[0].assign(all.begin(), all.begin() + g_rows);
-        L[1].assign(all.begin() + g_rows, all.end());
-    } else {
-        L[0] = find_rows(R, g_a, g_rows);
-        if (g_threads == 2) L[1] = find_rows(R, g_b, g_rows);
-    }
-    for (int t = 0; t < g_threads; ++t) W[t] = find_warm(R, L[t]);
+    const std::vector<char*> lines = find_rows(R, banks, g_rows), warm = find_warm(R, lines, banks);
+    printf("%zu bank%s (%s), %s, cpu %d%s\n", banks.size(), banks.size() > 1 ? "s" : "", bank_arg.c_str(), op.c_str(), cpu, g_passes ? "" : " (Ctrl+C to stop)");
+    fflush(stdout);
 
-    std::vector<Result> res(2);
-    std::vector<std::thread> th;
-    for (int t = 0; t < g_threads; ++t) th.emplace_back(worker, t, std::cref(L[t]), std::cref(W[t]), &res[t]);
-    for (auto& t : th) t.join();
-
-    printf("%s, %s, %zu rows/thread, %d passes, %zu MB pages\n", g_map.c_str(), g_op.c_str(), g_rows, g_passes, g_page_size >> 20);
-    double total = 0;
-    for (int t = 0; t < g_threads; ++t) {
-        const double gbps = res[t].lines * 64.0 / res[t].ns, ns = res[t].ns / res[t].lines;
-        total += gbps;
-        printf("  thread %d  cpu %-3d bank 0x%03llx  %6.3f GB/s  %6.1f ns/line  (%zu huge pages, TLB-warmed)\n", t, g_cpu[t],
-               (unsigned long long)(t ? g_b : g_a), gbps, ns, W[t].size());
+    for (char* l : lines) clflushopt(l); // start with nothing cached
+    for (size_t i = 0; i < 10 + 500 / banks.size(); ++i) run_pass(lines, warm, mode); // warmup, not counted
+    signal(SIGINT, on_signal);
+    signal(SIGTERM, on_signal);
+    const double bytes = lines.size() * 64.0; // per pass; bytes per ns = GB/s
+    double ns = 0, last_ns = 0;
+    long passes = 0, last_passes = 0;
+    const auto start = std::chrono::steady_clock::now();
+    double next = g_interval;
+    while (!g_stop && (!g_passes || passes < g_passes)) {
+        ns += run_pass(lines, warm, mode);
+        ++passes;
+        if (g_passes) continue;
+        const double now = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        if (now < next) continue;
+        printf("%6.1f s  %7.3f GB/s\n", now, (passes - last_passes) * bytes / (ns - last_ns));
+        fflush(stdout);
+        last_passes = passes;
+        last_ns = ns;
+        next = now + g_interval;
     }
-    if (g_threads == 2) printf("  total                         %6.3f GB/s\n", total);
+    if (passes) printf("average  %7.3f GB/s  (%.3f per bank)\n", passes * bytes / ns, passes * bytes / ns / banks.size());
     return 0;
 }

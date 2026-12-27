@@ -61,7 +61,11 @@ The BIOS translation also gives the row and column bits:
 
 ### What the tool does
 
-Each thread accesses 256 lines of one bank. Each line is in a different row. Thus each access is a row miss, and the row cycle of the bank sets the bandwidth.
+`bank_bw` is one thread that accesses the DRAM banks you choose. In each bank it uses 256 lines, each in a different row. Thus each access is a row miss. With few banks, the row cycle of the banks sets the bandwidth. With many banks, the core or the bus sets it.
+
+With more than one bank, the thread takes the banks in turn: 4, 5, 6, 7, 4, 5, ...
+
+To let two threads compete, run the tool in two terminals. Each run takes a CPU that no other `bank_bw` uses.
 
 Access modes (`-o`):
 
@@ -69,47 +73,71 @@ Access modes (`-o`):
 - `write`: 8-byte store, then `clwb`. The store reads the line first (RFO). Thus DRAM sees one read and one write for each line.
 - `ntwrite`: full-line non-temporal store (`movnti`). DRAM sees only the write.
 
-Each pass touches each line one time. Each pass ends with `mfence` in the timed region.
-
-TLB warmup: before each pass, each thread loads one line in each huge page that it uses. This line is in a different bank group from the measured banks. The line stays in the cache. Thus after the first pass, the warmup causes no DRAM access.
-
-Thread options:
-
-| Option | Threads | Thread 1 uses |
-|---|---|---|
-| (none) | 1 | — |
-| `-s` | 2 | the same bank as thread 0, different rows |
-| `-b B` | 2 | bank B |
-| `-x BIT` | 2 | the bank that a flip of physical bit BIT gives |
+Each pass touches each line one time and ends with `mfence` in the timed region. Before each pass, the tool loads one cached line in each huge page that it uses. This keeps the TLB filled and is not timed.
 
 ### Build and run
 
 ```
-g++ -O2 -std=c++11 -pthread bank_bw.cpp -o bank_bw
-./bank_bw -m map512.txt -l                     # show the map (no root necessary)
-sudo ./bank_bw.sh                              # map512.txt, bank 0, read, other bit 32
-sudo ./bank_bw.sh map512.txt 0 ntwrite
-sudo ./bank_bw.sh map256.txt 0 read 16
-sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -a 0x40 -b 0x42
+g++ -O2 -std=c++11 bank_bw.cpp -o bank_bw
+./bank_bw -m map512.txt -l                                  # explain the bank numbers (no root necessary)
+sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -b 0         # one bank, until Ctrl+C
+sudo numactl -N 2 -m 2 ./bank_bw -m map512.txt -b 0,1,4-5   # more banks
+sudo ./bank_bw.sh [bank] [read|write|ntwrite]               # the BA1 test with two processes
 ```
 
-`bank_bw.sh` runs four tests: one thread, two threads on the same bank, two threads on the bit-23 partner (BA1), and two threads on one other partner bit.
+| Option | Meaning | Default |
+|---|---|---|
+| `-m FILE` | bank map | (required) |
+| `-b BANKS` | banks, for example `0`, `4-7` or `0,1,8-9` | 0 |
+| `-o OP` | `read`, `write` or `ntwrite` | read |
+| `-p N` | run N passes, print the result and exit | run until Ctrl+C |
+| `-i SEC` | time between prints | 1 |
+| `-c CPU` | CPU | first allowed CPU without a `bank_bw` |
+| `-r N` | rows for each bank | 256 |
+| `-g GB` | huge-page memory to search for rows | 4 |
+| `-R BITS` | physical row bits | `17-19,25-` (this system only) |
 
-Notes:
+The tool must run as root, because it reads physical addresses from `/proc/self/pagemap`.
 
-- The tool must run as root. It reads physical addresses from `/proc/self/pagemap`.
-- It uses 4 GB of huge pages (`-g`).
-- Defaults: CPUs 16 and 17 (node 2), 256 rows for each thread (`-n`), 10,000 passes (`-p`).
-- The default row bits (`-R 17-19,25-`) are correct for this system only. Use `-R` on a different system.
+### Bank numbers in `map512.txt`
 
-### How to read the output
+The two lowest bits of the bank number are BA0 (0x1) and BA1 (0x2). Thus the BA1 partner of bank 0 is bank 2, and the BA1 partner of bank 1 is bank 3.
 
-Divide the total GB/s by the one-thread GB/s.
+## Results: one thread, more banks (node 2)
 
-- Approximately 2×: two independent banks.
-- Approximately 1×: one bank, or two banks that act as one bank.
+Non-temporal write, `map512.txt`, `-g 20 -r 2048`:
 
-## Results (node 2)
+| Banks | Banks used | BA1 pairs used | GB/s | Ratio to bank 0 |
+|---|---|---|---|---|
+| 0 | 1 | 1 | 0.699 | 1× |
+| 0,2 | 2 | 1 | 0.735 | **1.05×** |
+| 0,1 | 2 | 2 | 1.337 | 1.91× |
+| 4-7 | 4 | 2 | 1.447 | **2.07×** |
+| 0,1,4,5 | 4 | 4 | 2.645 | **3.78×** |
+
+Banks 4-7 and banks 0,1,4,5 are both four banks. The second set is 1.83× faster, because it uses four BA1 pairs and not two.
+
+Each step in this table doubles the number of banks, but the last step multiplies it by four:
+
+| Banks | GB/s | Gain | Address bit that the step adds |
+|---|---|---|---|
+| 0 | 0.699 | | |
+| 0-1 | 1.336 | 1.91× | BA0 |
+| 0-3 | 1.447 | **1.08×** | BA1 |
+| 0-7 | 2.888 | 2.00× | bank group |
+| 0-15 | 5.602 | 1.94× | bank group |
+| 0-31 | 9.881 | 1.76× | bank group |
+| 0-63 | 14.380 | 1.46× | rank |
+| 0-127 | 13.645 | 0.95× | DIMM slot |
+| 0-511 | 16.090 | 1.18× | subchannel and channel |
+
+Two processes on banks 0-511 at the same time got approximately 14.1 GB/s each, 28.2 GB/s in total. Thus one core is the main limit of the 0-511 result.
+
+## Results: two threads (node 2)
+
+These results are from an earlier version of `bank_bw`, which ran two threads in one process. To repeat the same comparison, use `bank_bw.sh` or two terminals.
+
+"Total GB/s" is the sum of the two threads. A ratio of approximately 2× shows two independent banks. A ratio of approximately 1× shows one bank, or two banks that act as one bank.
 
 Read, `map512.txt`:
 
@@ -150,6 +178,7 @@ An earlier test, `pair_bw`, used one thread and non-temporal writes on all 256 g
 - The BA0 partner gives 2×. The BA0 and BA1 partners are in the same bank group, rank, DIMM and channel. Thus the data bus, the bank group and the cores do not limit the test.
 - The BA1 partner gives only 1.06× to 1.14×. Each thread loses approximately half of its bandwidth.
 - One thread on `map256.txt` bank 0 uses rows in both BA1 halves. It gets 1.10 GB/s. This is the same as one physical bank. Thus one thread also cannot use the two halves in parallel.
+- The one-thread test with more banks shows the same effect. Thus competition between threads or cores is not the cause. The number of BA1 pairs sets the bandwidth, not the number of banks.
 - The BA1 pair is a little faster than one shared bank (1.20 against 1.11 GB/s for read). A small part of the row cycle may overlap between the two physical banks. This is a hypothesis.
 
 ## Interpretation and limits
