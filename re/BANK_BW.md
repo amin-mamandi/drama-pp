@@ -73,7 +73,7 @@ Access modes (`-o`):
 - `write`: 8-byte store, then `clwb`. The store reads the line first (RFO). Thus DRAM sees one read and one write for each line.
 - `ntwrite`: full-line non-temporal store (`movnti`). DRAM sees only the write.
 
-Each pass touches each line one time and ends with `mfence` in the timed region. Before each pass, the tool loads one cached line in each huge page that it uses. This keeps the TLB filled and is not timed.
+Each pass touches each line one time. The two `mfence` instructions around the timed region are commented out in the code. All results in this document are from versions with `mfence`. Without it, short passes can show a bandwidth that is too high, mostly for `ntwrite`; use `-r 2048` to make the effect small. Before each pass, the tool loads one cached line in each huge page that it uses. This keeps the TLB filled and is not timed.
 
 ### Build and run
 

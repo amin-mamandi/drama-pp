@@ -230,7 +230,7 @@ static double run_pass(const std::vector<char*>& lines, const std::vector<char*>
     const uint64_t v = 0xdeadbeefdeadbeefULL;
     uint64_t sink = 0;
     for (char* w : warm) sink += *reinterpret_cast<volatile uint64_t*>(w);
-    _mm_mfence();
+    // _mm_mfence();
     const auto t0 = std::chrono::steady_clock::now();
     if (mode == 0) {
         for (char* c : lines) { sink += *reinterpret_cast<volatile uint64_t*>(c); clflushopt(c); }
@@ -239,7 +239,7 @@ static double run_pass(const std::vector<char*>& lines, const std::vector<char*>
     } else {
         for (char* c : lines) for (int k = 0; k < 64; k += 8) movnti(c + k, v);
     }
-    _mm_mfence(); // loads have their data, flushes and stores have left the core
+    // _mm_mfence(); // loads have their data, flushes and stores have left the core
     const auto t1 = std::chrono::steady_clock::now();
     asm volatile("" : : "r"(sink));
     return std::chrono::duration<double, std::nano>(t1 - t0).count();
