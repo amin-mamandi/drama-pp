@@ -1,0 +1,19 @@
+[0x100000000-0xffffffffffffffff]
+offset 0x80000000
+# Bank-within-BG (1 bit)
+22 32
+
+# BG-within-rank (3 bits)
+9 30
+20 31
+21 34
+
+# Rank-within-subchannel (2 bits)
+16
+15
+
+# Subchannel-within-channel (1 bit)
+6
+
+# Channel / memory controller (1 bit)
+8 14 22
