@@ -116,6 +116,8 @@ The period stays the same while the write rate changes. The highest level (in us
 
 **What is not proven.** The counters give totals, not a trace of single drains. The marks are the simplest reading of these totals. The controller may adapt them to the load, and other access patterns are not tested.
 
+**More about the controller.** Six further HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels and the drain timer.
+
 ## 5. Why does DDR5 pair its banks?
 
 **What the data rules out:**

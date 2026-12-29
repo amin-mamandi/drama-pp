@@ -1,0 +1,38 @@
+# HBM2e controller tests: shared setup
+
+| Test | Question | Short answer |
+|---|---|---|
+| [1-read-latency](../1-read-latency/README.md) | Do writes delay reads? | Yes, mostly the slowest reads, also on the other pseudo-channel. Not on another channel. |
+| [2-read-queue-depth](../2-read-queue-depth/README.md) | How many reads can wait? | At most 35 per pseudo-channel, shared by all banks. |
+| [3-row-policy](../3-row-policy/README.md) | How long does a row stay open? | About 80 ns after the read starts. |
+| [4-row-hit-priority](../4-row-hit-priority/README.md) | Can row hits starve a row miss? | Not at the load we could create: about 75 ns extra delay. |
+| [5-channel-coupling](../5-channel-coupling/README.md) | Do the two pseudo-channels drain together? | Yes. |
+| [6-drain-timer](../6-drain-timer/README.md) | Is the drain timer tied to refresh? | No. It fits an age limit of about 4 us. |
+
+## Setup
+
+- **Machine:** Xeon CPU Max 9462, SNC4, HBM2e in flat mode, `performance` governor.
+- **Memory:** 4 GiB in 2 MiB pages on HBM node 4.
+- **CPUs:** node 0, the nearest node. The probe runs on CPU 4, writers on CPUs 1 and 33, readers on the other CPUs of the node. CPU 36, the other thread of the probe's core, is normally left unused.
+- **Machine load:** another user ran low-priority jobs on most cores. They used DDR5 at 2-6 GB/s per pseudo-channel and almost no HBM2e. They can add latency outliers, so rely on medians and on differences between cases.
+
+## Methodology
+
+- **Finding one bank.** The tests need no physical addresses and no root. Two lines in different rows of one bank delay each other. This timing test finds 512 rows in one bank, and address bits from the BIOS map then give the other 31 banks, the 16 lines of a row, the other pseudo-channel (bit 6) and another channel (bit 8).
+- **Checking the target.** A short burst of writes shows which counter unit receives them. It gets 91% of all HBM2e writes during the burst.
+- **Load.** Readers send random row-miss reads, many at a time. Writers use non-temporal stores with a set number of cycles between them (2.7 GHz clock).
+- **Latency.** The probe sends one read at a time and measures it with `rdtsc`. Reads above 30 us are dropped, because the probe was then interrupted.
+- **Queues.** The occupancy counter with threshold N counts the cycles with at least N entries. With edge detection, it counts how often the queue rises to N.
+- **Refresh.** Counter event `0x45` (umask `0x04` or `0x20`) is not in Intel's list for this CPU. We use it because it has this meaning on earlier Xeons, and test 6 confirms its rate with latency.
+
+## Repeat
+
+```bash
+common/run.sh             # all tests, about one minute, no root
+common/run.sh 3 6         # only tests 3 and 6
+OUT=run2 common/run.sh    # keep the main results, write to run2/ in each test
+```
+
+This needs 4 GiB in 2 MiB pages on node 4, `perf_event_paranoid` at 0 or lower, and matplotlib.
+
+`lab.h` has the shared code, and `plotstyle.py` the plot style. One pseudo-channel is tested per run. It changes with the memory that the kernel gives.

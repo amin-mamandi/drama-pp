@@ -1,0 +1,16 @@
+ 20:46:10 up 36 days,  5:32, 23 users,  load average: 41.68, 34.13, 25.23
+Tue Dec 29 08:46:10 PM UTC 2026
+memory: 4 GB in reserved 2 MB pages
+row conflicts: typical pair 693 cycles, same bank about 804, threshold 749
+512 rows in one bank; uncore_hbm_2 pseudo-channel 0 gets 91% of the test writes
+load on A            B gap |   A rd   A wr A RPQ>0   A WPQ |   B rd   B wr B RPQ>0   B WPQ B period us (rises through level 4)
+none                   400 |   0.00   0.00    0.0%     0.0 |  11.08   0.43   95.2%     9.8      2.47
+reads                  400 |  11.09   0.00   88.2%     0.0 |  10.88   0.43   95.4%    10.2      2.66
+reads+slow_writes      400 |  10.51   0.43   93.4%     9.5 |  10.74   0.43   95.5%    10.1      2.67
+reads+fast_writes      400 |   9.65   2.00   96.4%    46.7 |  11.40   0.43   94.1%     4.2      0.90
+C:reads+fast_writes    400 |   0.00   0.00    0.0%     0.0 |  11.09   0.43   95.1%     9.7      2.39
+none                   250 |   0.00   0.00    0.0%     0.0 |  10.72   0.69   96.1%    16.3      2.87
+reads                  250 |  10.53   0.00   85.8%     0.0 |  10.53   0.69   96.4%    16.9      2.92
+reads+slow_writes      250 |  10.43   0.43   93.6%     9.4 |  10.44   0.69   96.4%    16.9      3.07
+reads+fast_writes      250 |   9.66   2.00   96.4%    46.7 |  11.28   0.69   95.1%     7.6      1.03
+C:reads+fast_writes    250 |   0.00   0.00    0.0%     0.0 |  10.67   0.69   95.9%    16.2      2.87
