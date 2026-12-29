@@ -1,0 +1,48 @@
+row conflicts: typical pair 699 cycles, same bank about 806, threshold 752
+rows found in one bank: 1536
+
+Part 1, timing: 8 cycles per write in short bursts, 193 in long bursts
+  writes held by the whole path (WPQ and buffers in front of it): 432
+   burst     cycles
+      64        612
+     128       1168
+     192       1734
+     256       2312
+     320       2870
+     384       3430
+     448       7586
+     512      20576
+     576      31140
+     640      43114
+     704      53538
+     768      70268
+     832      77290
+     896      89596
+     960     101712
+    1024     114384
+
+Part 2, counters: uncore_hbm_6 pseudo-channel 0 gets 91% of all WPQ inserts
+  write rate 1.04 GB/s, 1.01 activates per line
+  clocks: DCLK 1600 MHz, HCLK 800 MHz
+  average occupancy: 62.6 per HCLK, 31.3 per DCLK
+    >= N share of cycles
+       1   99.8026%
+       8   99.7601%
+      16   99.7482%
+      24   99.6366%
+      32   99.6084%
+      40   99.4881%
+      48   99.5454%
+      56   99.3250%
+      60   99.3240%
+      61   99.2915%
+      62   99.3049%
+      63   76.2332%
+      64    4.0758%
+      65    0.0000%
+      66    0.0000%
+      72    0.0000%
+      80    0.0000%
+      88    0.0000%
+      96    0.0000%
+  highest occupancy seen: 64 entries; reached at least half of the time: 63

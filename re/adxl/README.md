@@ -102,6 +102,7 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 | `adxl_xlate.c`, `Makefile` | kernel module that creates `/proc/adxl_xlate` |
 | `adxl_check.py` | recovers the layout and checks maps |
 | `pair_bw.cpp` | measures if bank pairs share bandwidth (`make pair_bw`); options depend on the machine |
+| `wpq_depth.cpp` | measures the depth of the write pending queue with timing and uncore counters (`make wpq_depth`) |
 | `collect_info.sh` | saves all useful information about a machine |
 | `machines/` | maps and results, by machine and memory type |
 

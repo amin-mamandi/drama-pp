@@ -49,4 +49,8 @@ make unload
 # Measure the pairs that differ only in BA1 (needs 160 GiB of hugepages on node 2)
 make pair_bw
 sudo numactl -N 2 -m 2 build/pair_bw -P $D/map-bios.txt -c 16 -g 160 -o $D/pair-bandwidth.csv
+
+# Measure the write pending queue (no root; run on an idle machine)
+make wpq_depth
+numactl -N 2 -m 2 build/wpq_depth -u uncore_imc -F 8,9,20 -c 16 -g 16 -o $D/wpq-depth.csv | tee $D/wpq-depth.txt
 ```
