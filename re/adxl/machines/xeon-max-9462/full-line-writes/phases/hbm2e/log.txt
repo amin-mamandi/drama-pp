@@ -1,0 +1,11 @@
+phase                                     reads    underfill       writes   partial wr   (million lines)
+memory: 4 GB in reserved 2 MB pages
+allocate (kernel clears pages)            0.001        0.317       67.375        0.000
+wait 0.5 s                                0.000        0.794        0.840        0.000
+row conflicts: typical pair 748 cycles, same bank about 979, threshold 864
+find rows (reads, clflush)               11.059        2.303        2.307        0.000
+AVX-512 writer, one write per 85          0.000        0.477        9.987        0.000
+12 readers                               12.602        0.478        0.483        0.000
+probe reads                               1.239        0.267        0.558        0.000
+12 readers and the writer                12.356        0.477        9.964        0.000
+free the memory                           0.000        0.160        0.162        0.000

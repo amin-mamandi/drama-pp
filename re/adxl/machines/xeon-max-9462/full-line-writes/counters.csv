@@ -1,0 +1,12 @@
+memory,test,program,full_writes_M,partial_writes_M,partial_per_1000_writes,underfill_reads_M_lines_per_s,rfo_per_1000_writes
+hbm2e,1-read-latency,hbm2e-test-1,112.5,0.000,0.000,1.57,18.645
+hbm2e,2-read-queue-depth,hbm2e-test-2,76.4,0.000,0.000,1.52,0.229
+hbm2e,3-row-policy,hbm2e-test-3-adapt,70.0,0.000,0.000,1.54,0.072
+hbm2e,3-row-policy,hbm2e-test-3,70.1,0.000,0.000,1.55,3.228
+hbm2e,3-row-policy,hbm2e-test-3-policy,82.2,0.000,0.000,1.54,0.101
+hbm2e,4-row-hit-priority,hbm2e-test-4,70.8,0.000,0.000,1.55,4.011
+hbm2e,5-channel-coupling,hbm2e-test-5,257.2,0.000,0.000,1.51,0.033
+hbm2e,6-drain-timer,hbm2e-test-6,81.8,0.000,0.000,1.56,1.344
+hbm2e,7-write-priority,hbm2e-test-7,197.2,0.000,0.000,1.56,0.046
+hbm2e,8-hidden-counters,hbm2e-test-8,180.8,0.000,0.000,1.39,0.132
+hbm2e,9-bank-isolation,hbm2e-test-9,104.6,0.000,0.000,1.56,0.068

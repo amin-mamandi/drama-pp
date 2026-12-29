@@ -20,7 +20,7 @@
 //            -x 17 -C 12,18 -R 21 -g 7 -c 4       (same command, continued)
 //
 // The defaults for -x, -C and -R fit DDR5 on the Xeon Max 9462. Set them for other memory.
-#include <emmintrin.h>
+#include <immintrin.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -81,18 +81,15 @@ static char* to_virt(uint64_t pa) {
     return it == g_page.end() ? nullptr : it->second + (pa & ((1ULL << g_shift) - 1));
 }
 
-// ---- timed loop: 8 non-temporal 8-byte stores = one full 64-byte line. Returns GB/s ----
-// movnti, which is also what GCC emits for the movntq intrinsic on x86-64.
-__attribute__((noinline)) static double stream(const Lines& l, int iters) {
-    const long long v = 0x5a5a5a5a5a5a5a5aLL;
+// ---- timed loop: one non-temporal AVX-512 store = one full 64-byte line. Returns GB/s ----
+// A full-line store never needs an underfill read or an RFO. The saved results from
+// before 2026-12-29 used 8 movnti stores per line.
+__attribute__((target("avx512f"), noinline)) static double stream(const Lines& l, int iters) {
+    const __m512i v = _mm512_set1_epi64(0x5a5a5a5a5a5a5a5aLL);
     _mm_sfence(); // drain the previous measurement, outside the timed region
     const auto t0 = std::chrono::steady_clock::now();
     for (int i = 0; i < iters; ++i)
-        for (char* c : l) {
-            long long* p = reinterpret_cast<long long*>(c);
-            _mm_stream_si64(p + 0, v); _mm_stream_si64(p + 1, v); _mm_stream_si64(p + 2, v); _mm_stream_si64(p + 3, v);
-            _mm_stream_si64(p + 4, v); _mm_stream_si64(p + 5, v); _mm_stream_si64(p + 6, v); _mm_stream_si64(p + 7, v);
-        }
+        for (char* c : l) _mm512_stream_si512(reinterpret_cast<__m512i*>(c), v);
     const auto t1 = std::chrono::steady_clock::now();
     return double(iters) * l.size() * 64 / std::chrono::duration<double, std::nano>(t1 - t0).count();
 }

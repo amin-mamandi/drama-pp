@@ -21,13 +21,13 @@
 // Operations (-o):
 //   read     load + clflushopt per line, so the next pass misses the cache again
 //   write    8-byte store + clwb per line: DRAM sees a read (RFO) and a write
-//   ntwrite  full-line non-temporal store (movnti x 8): DRAM sees only a write
+//   ntwrite  one 64-byte non-temporal store (AVX-512 vmovntdq): DRAM sees only a write
 //
 // Before each pass, untimed, it loads one "warm" line per huge page it uses, to keep the
 // TLB filled. Warm lines are in another bank group if there is one, and stay cached.
 //
 // Build: g++ -O2 -std=c++11 bank_bw.cpp -o bank_bw
-#include <emmintrin.h>
+#include <immintrin.h>
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -53,7 +53,6 @@
 
 static inline void clflushopt(volatile void* p) { asm volatile("clflushopt (%0)" : : "r"(p) : "memory"); }
 static inline void clwb(volatile void* p) { asm volatile("clwb (%0)" : : "r"(p) : "memory"); }
-static inline void movnti(volatile void* p, uint64_t v) { asm volatile("movnti %1, (%0)" : : "r"(p), "r"(v) : "memory"); }
 
 static void die(const std::string& m) { fprintf(stderr, "error: %s\n", m.c_str()); exit(1); }
 
@@ -225,6 +224,12 @@ static int pin(int cpu) { // cpu < 0: the first allowed one that no other bank_b
 static std::atomic<bool> g_stop{false};
 static void on_signal(int) { g_stop = true; }
 
+// Write one full line with a single 512-bit store: no RFO and no underfill read.
+__attribute__((target("avx512f"), noinline)) static void ntwrite_pass(const std::vector<char*>& lines, uint64_t v) {
+    const __m512i z = _mm512_set1_epi64((long long)v);
+    for (char* c : lines) _mm512_stream_si512((__m512i*)c, z);
+}
+
 // One pass over the lines. Returns the time in ns.
 static double run_pass(const std::vector<char*>& lines, const std::vector<char*>& warm, int mode) {
     const uint64_t v = 0xdeadbeefdeadbeefULL;
@@ -237,7 +242,7 @@ static double run_pass(const std::vector<char*>& lines, const std::vector<char*>
     } else if (mode == 1) {
         for (char* c : lines) { *reinterpret_cast<volatile uint64_t*>(c) = v; clwb(c); }
     } else {
-        for (char* c : lines) for (int k = 0; k < 64; k += 8) movnti(c + k, v);
+        ntwrite_pass(lines, v);
     }
     // _mm_mfence(); // loads have their data, flushes and stores have left the core
     const auto t1 = std::chrono::steady_clock::now();
@@ -314,6 +319,7 @@ int main(int argc, char** argv) {
 
     const std::vector<uint64_t> banks = parse_banks(bank_arg, R.bank_count());
     if (op != "read" && op != "write" && op != "ntwrite") die("-o must be read, write or ntwrite");
+    if (op == "ntwrite" && !__builtin_cpu_supports("avx512f")) die("ntwrite needs a CPU with AVX-512");
     const int mode = op == "read" ? 0 : op == "write" ? 1 : 2;
 
     cpu = pin(cpu);

@@ -1,0 +1,9 @@
+phase,normal_reads_M,underfill_reads_M,writes_M,partial_writes_M
+allocate (kernel clears pages),0.0011,0.3170,67.3751,0.0000
+wait 0.5 s,0.0001,0.7941,0.8404,0.0000
+find rows (reads, clflush),11.0587,2.3027,2.3069,0.0000
+AVX-512 writer, one write per 85,0.0001,0.4767,9.9871,0.0000
+12 readers,12.6016,0.4776,0.4829,0.0000
+probe reads,1.2391,0.2671,0.5581,0.0000
+12 readers and the writer,12.3558,0.4770,9.9644,0.0000
+free the memory,0.0002,0.1600,0.1621,0.0000
