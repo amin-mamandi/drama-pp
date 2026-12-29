@@ -11,7 +11,7 @@
 | Write pending queue per pseudo-channel | 40 entries | 64 entries |
 | Row size | 8 KiB | 1 KiB (BIOS only) |
 
-On DDR5, pairs of banks behave almost as one bank. On HBM2e, the tested pairs are independent.
+On DDR5, pairs of banks behave almost as one bank. On HBM2e, the tested pairs are independent. [RESULTS.md](RESULTS.md) explains the measurements and the reasoning.
 
 Both directories use the same file names:
 

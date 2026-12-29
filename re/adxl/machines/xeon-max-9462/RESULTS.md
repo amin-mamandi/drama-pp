@@ -1,0 +1,133 @@
+# DDR5 and HBM2e on the Xeon Max 9462: results and reasoning
+
+## Summary
+
+| | DDR5 (node 2) | HBM2e (node 4) |
+|---|---|---|
+| Physical banks, from the BIOS | 512 | 512 |
+| Banks that timing can separate | **256** | **512** |
+| Two banks that differ only in the upper bank bit | act as **one** (1.05x) | act as **two** (1.98x) |
+| Write pending queue (WPQ) per pseudo-channel | **40 entries** | **64 entries** |
+| Row size | 8 KiB | 1 KiB |
+
+- On DDR5, banks work in pairs. Two banks that differ only in bank address bit BA1 share the throughput of one bank.
+- HBM2e on the same CPU does not do this.
+- The WPQ size does not cause the pairing. The most likely cause is bank tracking in the DDR5 memory controller. This is a hypothesis, because Intel does not document it.
+
+A *pseudo-channel* here is the smallest unit with its own data bus: a 32-bit sub-channel on DDR5, and a 64-bit pseudo-channel on HBM2e.
+
+## 1. How many banks are there?
+
+**Method.** Two independent sources:
+
+- **BIOS:** `adxl_check.py` asks the BIOS for the DRAM location of 20,000 random addresses per node.
+- **Timing:** `measure` alternates between two addresses. If they are in different rows of the same bank, each access must close one row and open the other, which is slow.
+
+**Result.** On HBM2e, both give the same 9 address functions, so 512 banks. On DDR5, the BIOS gives 9 functions and timing gives 8. The missing function is `23 ^ 33`, which the BIOS reports as BA1.
+
+| | DDR5 | HBM2e |
+|---|---|---|
+| Structure | 2 channels x 2 sub-channels x 2 DIMMs x 2 ranks x 32 banks | 4 controllers x 2 channels x 2 pseudo-channels x 2 stack IDs x 16 banks |
+| Banks per pseudo-channel | 128 | 32 |
+
+**Reasoning.** The BIOS count matches the DIMM specification, so the 512 DDR5 banks are real. Timing measures behavior. It puts two banks in one group if they delay each other like a single bank.
+
+## 2. Do paired banks share bandwidth?
+
+**Method.** `pair_bw` writes to many rows of one bank, then to two banks in turn. Every write opens a new row, so the bank itself is the limit. Two independent banks should give about 2x. The test covers all 256 pairs that differ only in the upper bank bit: BA1 (bit 23) on DDR5, and bit 17 on HBM2e.
+
+**Result.** Median over 256 pairs, with the range in brackets:
+
+| Bandwidth compared with one bank | DDR5 | HBM2e |
+|---|---|---|
+| One bank alone | 0.70 GB/s | 1.05 GB/s |
+| Control: same bank, more rows | 0.99x | 1.00x |
+| **Upper bank bit differs** | **1.05x** (1.04-1.06) | **1.98x** (1.97-2.00) |
+| Control: other rank (DDR5) or bank group (HBM2e) | 1.96x | 1.98x |
+| Control: other DIMM (DDR5) or stack ID (HBM2e) | 1.34x | 1.99x |
+
+**Reasoning.**
+
+- The controls behave as expected on the same data bus and the same core. Neither of them limits the DDR5 pairs.
+- The pairing is therefore specific to BA1.
+- The other-DIMM control reaches only 1.34x. Switching the bus between DIMMs costs time, which probably explains it. We did not test this further.
+
+A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that reads behave the same way, and that the other bank bit does not:
+
+| DDR5, two threads | Reads | Writes |
+|---|---|---|
+| BA1 partner | 1.13x | 1.06x |
+| BA0 partner | 2.05x | 1.88x |
+
+## 3. How deep is the write pending queue?
+
+**Method.** `wpq_depth` floods one bank from one core. Each write needs a new row, so the bank drains slowly and the queue fills. The memory controller has a counter for the number of WPQ entries in use. With a threshold N, it counts the cycles in which at least N entries are in use. The largest N that ever occurs is the depth.
+
+**Result.** Share of cycles with at least N entries in use:
+
+| DDR5 | Run 1 | Run 2 | | HBM2e | Run 1 | Run 2 |
+|---|---|---|---|---|---|---|
+| 38 | 99.4% | 99.3% | | 62 | 99.4% | 99.3% |
+| 39 | 84.3% | 83.8% | | 63 | 76.1% | 76.2% |
+| **40** | **2.5%** | **6.5%** | | **64** | **2.4%** | **4.1%** |
+| **41** | **0%** | **0%** | | **65** | **0%** | **0%** |
+
+**Reasoning.**
+
+- The queue is nearly full all the time, but never passes 40 or 64. A sharp stop at the same value in every run is a hardware limit, not a lack of load.
+- Traffic from other programs can add entries. It cannot raise the limit.
+- Timing alone does not show the depth. A burst of writes is absorbed until about 300 lines on DDR5 and 400 on HBM2e, because other buffers sit in front of the WPQ. These two numbers are rough.
+
+**Consequence.** One core that writes to one bank, at about 0.7 GB/s on DDR5 or 1.05 GB/s on HBM2e, keeps the queue of the whole pseudo-channel nearly full. At those rates, a full queue takes about 3.7 us (DDR5) or 3.9 us (HBM2e) to drain.
+
+## 4. Why does DDR5 pair its banks?
+
+**What the data rules out:**
+
+| Possible cause | Evidence against it |
+|---|---|
+| The banks are not real | The BIOS and the DIMM specification both give 512. |
+| The two DDR5 sub-channels work as a pair | Bit 6, probably the sub-channel bit, separates banks in timing. The row is 8 KiB, the size of one sub-channel. A pair would give 16 KiB. |
+| The WPQ is too small | All banks of a pseudo-channel share the WPQ, so every pair would suffer, not only BA1 pairs. Reads show the pairing too, and they do not wait in the WPQ. |
+| The bus, the core or the test | Other bank pairs reach about 2x in the same test. |
+
+**Most likely explanation.** The controller must track the state of every bank. If two banks share one tracker, a request to one bank blocks the other. This is called *bank folding*, and is described in IBM patent US 7,516,264. It matches the data: only one specific bank bit is affected, for reads and writes alike.
+
+**Why only DDR5?** The sizes suggest a reason:
+
+| Per pseudo-channel | DDR5 | HBM2e |
+|---|---|---|
+| Physical banks | 128 | 32 |
+| WPQ entries | 40 | 64 |
+| WPQ entries per bank | 0.3 | 2 |
+
+A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hold writes for at most 40 of them. Sharing trackers then costs little: 40 random writes reach about 34 different banks out of 128, and about 30 out of 64 pairs. This shows that folding would be a reasonable design. It does not prove that Intel uses it.
+
+**How to test it.** Measure a system with one DIMM per channel, which has 64 banks per sub-channel. If the pairs then reach about 2x, the pairing depends on the number of banks. If they stay near 1x, the controller always pairs them.
+
+## 5. What this means in practice
+
+- **Bank partitioning and performance isolation:** on DDR5, use `ddr5/map-timing.txt` (256 groups). With `ddr5/map-bios.txt`, two programs can get different banks that still delay each other.
+- **Rowhammer and error analysis:** use `map-bios.txt`, which gives the exact physical bank.
+- **HBM2e:** both maps are equivalent.
+- **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
+- **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/row-size-test.txt`).
+
+## 6. Limits
+
+- Only node 2 (DDR5) and node 4 (HBM2e) are tested in full.
+- The WPQ depth is measured on two pseudo-channels per memory type.
+- Another user had a job on the machine during the WPQ tests. HBM2e was almost idle, but DDR5 was in use. This affects the DDR5 burst timing, not the depth.
+- The HBM2e row size comes from the BIOS only.
+- The cause of the pairing is a hypothesis.
+
+## 7. Where the data is
+
+| Result | Files, in `ddr5/` and `hbm2e/` | Tool |
+|---|---|---|
+| Address functions and bank count | `map-bios.txt`, `map-timing.txt`, `bios-answers.csv.gz` | `adxl_check.py`, `measure` |
+| Pair bandwidth | `pair-bandwidth.csv` | `pair_bw` |
+| WPQ depth | `wpq-depth.txt`, `wpq-depth.csv`, and `-run2` | `wpq_depth` |
+| DDR5 row size | `ddr5/row-size-test.txt` | `ninth` (not in this directory) |
+
+The commands to repeat each test are in the [DDR5](ddr5/README.md) and [HBM2e](hbm2e/README.md) pages.

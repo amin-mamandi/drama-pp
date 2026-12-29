@@ -106,4 +106,4 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 | `collect_info.sh` | saves all useful information about a machine |
 | `machines/` | maps and results, by machine and memory type |
 
-Recorded machines: [Intel Xeon CPU Max 9462](machines/xeon-max-9462/README.md)
+Recorded machines: [Intel Xeon CPU Max 9462](machines/xeon-max-9462/README.md) ([results and reasoning](machines/xeon-max-9462/RESULTS.md))
