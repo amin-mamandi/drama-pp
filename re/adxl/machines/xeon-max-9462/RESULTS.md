@@ -8,7 +8,7 @@
 | Banks that timing can separate | **256** | **512** |
 | Two banks that differ only in the upper bank bit | act as **one** (1.05x) | act as **two** (1.98x) |
 | Write pending queue (WPQ) per pseudo-channel | **40 entries** | **64 entries** |
-| Write drain marks, estimated: high / low | not measured | **about 58 / about 45 entries** |
+| Write drain marks: high / low | not measured | **55 / about 45 entries** |
 | Row size | 8 KiB | 1 KiB |
 
 - On DDR5, banks work in pairs. Two banks that differ only in bank address bit BA1 share the throughput of one bank.
@@ -83,7 +83,7 @@ A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that
 
 ## 4. When does the HBM2e queue drain?
 
-A controller that prefers reads lets writes wait in the WPQ. It starts to drain at a *high mark* and returns to reads at a *low mark*. Intel does not document these marks, and we found no counter event for them.
+A controller that prefers reads lets writes wait in the WPQ. It starts to drain at a *high mark* and returns to reads at a *low mark*. Intel does not document these marks, and their events are not in Intel's list.
 
 **Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
 
@@ -92,7 +92,7 @@ A controller that prefers reads lets writes wait in the WPQ. It starts to drain 
 | Write rate | What starts a drain | Behavior |
 |---|---|---|
 | up to about 0.96 GB/s | time | the queue drains to nearly empty about every **4.3 us** |
-| above about 1.1 GB/s | queue level | the queue moves mostly between about **45 and 58** entries |
+| above about 1.1 GB/s | queue level | the queue moves mostly between about **45 and 58** entries (the mark is 55, plus overshoot) |
 
 The period stays the same while the write rate changes. The highest level (in use for at least 1% of the time) follows the rate, as expected from a timer (14 readers):
 
@@ -101,7 +101,7 @@ The period stays the same while the write rate changes. The highest level (in us
 | Time between drains (us) | 4.4 | 4.3 | 4.2 | 4.1 | 4.4 |
 | Highest level | 14 | 27 | 41 | 52 | 55 |
 
-**Reasoning: high mark, about 58.**
+**Reasoning: high mark.** This test alone suggests about 58. A later test with a more direct counter shows that drains start at **55** entries, and that the queue then overshoots ([7-write-priority](hbm2e/7-write-priority/README.md)).
 
 - With timed drains, the queue reaches 55 entries and the 4.3 us period does not change. The high mark is therefore above about 55.
 - At slightly higher rates, the regular drains to empty become much rarer. Something else now starts the drains.
@@ -114,9 +114,9 @@ The period stays the same while the write rate changes. The highest level (in us
 - Half of the drains stop below 44-46, in every load that reaches the high mark.
 - The change is gradual, not a step. Either the controller does not stop at one fixed level, or writes still in progress blur it.
 
-**What is not proven.** The counters give totals, not a trace of single drains. The marks are the simplest reading of these totals. The controller may adapt them to the load, and other access patterns are not tested.
+**What is not proven.** The counters give totals, not a trace of single drains. The low mark is the simplest reading of these totals. The controller may adapt them to the load, and other access patterns are not tested.
 
-**More about the controller.** Six further HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels and the drain timer.
+**More about the controller.** Seven further HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer and the priority of old writes.
 
 ## 5. Why does DDR5 pair its banks?
 
@@ -156,7 +156,7 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - Only node 2 (DDR5) and node 4 (HBM2e) are tested in full.
 - The WPQ depth is measured on two pseudo-channels per memory type.
 - Another user had a job on the machine during the WPQ tests. HBM2e was almost idle, but DDR5 was in use. This affects the DDR5 burst timing, not the depth.
-- The drain marks are estimates for one access pattern, on two HBM2e pseudo-channels. DDR5 is not measured.
+- The drain marks are measured for one access pattern, on two HBM2e pseudo-channels. DDR5 is not measured.
 - The HBM2e row size comes from the BIOS only.
 - The cause of the pairing is a hypothesis.
 

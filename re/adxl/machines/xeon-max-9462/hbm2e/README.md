@@ -24,7 +24,7 @@ Apply these to `physical address - 0x80000000`.
 - **512 banks by timing:** `map-timing.txt` and `map-bios.txt` contain the same 9 functions.
 - **The tested pairs are independent:** writing to two banks that differ only in the upper bank bit (17) gives about 1.98x the bandwidth of one, in all 256 pairs. The same test on DDR5 gives 1.05x.
 - **64-entry write pending queue** per pseudo-channel: with one bank flooded, the occupancy counter reaches 64 entries and never 65 (`wpq-depth.txt`). Buffers in front of the queue take roughly 300 more writes before a core stalls.
-- **Write drain marks, estimated:** high about 58 and low about 45 entries. At low write rates, the queue instead drains to nearly empty about every 4.3 us. See [RESULTS.md](../RESULTS.md), section 4.
+- **Write drain marks, estimated:** high 55 entries (test 7), low about 45 entries (estimate). At low write rates, the queue instead drains to nearly empty about every 4.3 us. See [RESULTS.md](../RESULTS.md), section 4.
 - **1 KiB rows:** 4 column bits x 64 B lines, according to the BIOS. Not confirmed by timing.
 
 ## Files
@@ -40,8 +40,8 @@ Apply these to `physical address - 0x80000000`.
 | `wpq-watermark.txt`, `wpq-watermark.csv` | write drain test with 14 readers |
 | `wpq-watermark-run2.txt`, `wpq-watermark-run2.csv` | the same test on another pseudo-channel, with 8, 11 and 14 readers |
 | `wpq-watermark.pdf` | plot of the second run, made with `wpq_watermark_plot.py` |
-| `1-read-latency/` to `6-drain-timer/` | tests of the memory controller, each with README, data and plot |
-| `common/` | [overview](common/README.md), shared code and run script of these six tests |
+| `1-read-latency/` to `7-write-priority/` | tests of the memory controller, each with README, data and plot |
+| `common/` | [overview](common/README.md), shared code and run script of these seven tests |
 | `run.sh` | repeats the bank, bandwidth and write queue tests |
 
 The programs are shared with DDR5, so their source is in the [`adxl`](../../../README.md) directory: `adxl_check.py`, `adxl_xlate.c`, `pair_bw.cpp`, `wpq_depth.cpp`, `wpq_watermark.cpp` and `wpq_watermark_summary.py`.

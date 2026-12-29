@@ -8,6 +8,7 @@
 | [4-row-hit-priority](../4-row-hit-priority/README.md) | Can row hits starve a row miss? | Not at the load we could create: about 75 ns extra delay. |
 | [5-channel-coupling](../5-channel-coupling/README.md) | Do the two pseudo-channels drain together? | Yes. |
 | [6-drain-timer](../6-drain-timer/README.md) | Is the drain timer tied to refresh? | No. It fits an age limit of about 4 us. |
+| [7-write-priority](../7-write-priority/README.md) | When does a write get a higher priority? | By age: at about 1.9, 2.4 and 2.8 us. A drain starts at about 4 us, or at 55 entries. |
 
 ## Setup
 
@@ -28,7 +29,7 @@
 ## Repeat
 
 ```bash
-common/run.sh             # all tests, about one minute, no root
+common/run.sh             # all tests, about one to two minutes, no root
 common/run.sh 3 6         # only tests 3 and 6
 OUT=run2 common/run.sh    # keep the main results, write to run2/ in each test
 ```
