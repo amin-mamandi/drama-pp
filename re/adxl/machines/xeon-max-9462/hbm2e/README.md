@@ -39,6 +39,7 @@ Apply these to `physical address - 0x80000000`.
 | `wpq-depth-run2.txt`, `wpq-depth-run2.csv` | second run of the same test |
 | `wpq-watermark.txt`, `wpq-watermark.csv` | write drain test with 14 readers |
 | `wpq-watermark-run2.txt`, `wpq-watermark-run2.csv` | the same test on another pseudo-channel, with 8, 11 and 14 readers |
+| `wpq-watermark.pdf` | plot of the second run, made with `wpq_watermark_plot.py` |
 | `run.sh` | repeats the tests |
 
 The programs are shared with DDR5, so their source is in the [`adxl`](../../../README.md) directory: `adxl_check.py`, `adxl_xlate.c`, `pair_bw.cpp`, `wpq_depth.cpp`, `wpq_watermark.cpp` and `wpq_watermark_summary.py`.

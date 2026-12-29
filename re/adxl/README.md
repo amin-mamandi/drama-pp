@@ -105,6 +105,7 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 | `wpq_depth.cpp` | measures the depth of the write pending queue with timing and uncore counters (`make wpq_depth`) |
 | `wpq_watermark.cpp` | measures when the write pending queue starts and stops draining (`make wpq_watermark`) |
 | `wpq_watermark_summary.py` | turns the CSV file of `wpq_watermark` into estimates |
+| `wpq_watermark_plot.py` | plots that CSV file as a PDF (needs matplotlib) |
 | `wpq_common.h` | code shared by the two `wpq_*` programs |
 | `collect_info.sh` | saves all useful information about a machine |
 | `machines/` | maps and results, by machine and memory type |

@@ -87,7 +87,7 @@ A controller that prefers reads lets writes wait in the WPQ. It starts to drain 
 
 **Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
 
-**Result.** There are two ways to drain:
+**Result.** There are two ways to drain (plot: [wpq-watermark.pdf](hbm2e/wpq-watermark.pdf)):
 
 | Write rate | What starts a drain | Behavior |
 |---|---|---|
