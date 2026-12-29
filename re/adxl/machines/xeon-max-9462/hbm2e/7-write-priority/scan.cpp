@@ -1,14 +1,17 @@
 // Which event codes of the HBM2e controller react to the way writes are drained?
+// usage: scan [0|1] [OUT.csv]    pseudo-channel that gets the load, as counted by the hardware
 // Counts all event codes 0x00-0xfe (0xff is reserved by the kernel) with each single umask bit (and none) under six loads.
 #include "../common/lab.h"
 
-int main() {
+int main(int argc, char** argv) {
+    const int want = argc > 1 ? atoi(argv[1]) : 0;
     Lab lab = make_lab(kProbeCpu);
+    const size_t extra = lab.pch == want ? 0 : kOtherPch;
     const size_t parts = kReaderCpus.size() + 2;
     const int all = int(kReaderCpus.size());
     Load load;
-    load.threads.emplace_back(writer, std::ref(load), kWriterCpu[0], lab.lines(0, parts));
-    for (int i = 0; i < all; ++i) load.threads.emplace_back(reader, std::ref(load), i, kReaderCpus[i], lab.lines(i + 1, parts));
+    load.threads.emplace_back(writer, std::ref(load), kWriterCpu[0], lab.lines(0, parts, extra));
+    for (int i = 0; i < all; ++i) load.threads.emplace_back(reader, std::ref(load), i, kReaderCpus[i], lab.lines(i + 1, parts, extra));
     struct Case { const char* name; int readers, gap; };
     const std::vector<Case> cases = {{"idle", 0, -1}, {"reads", all, -1}, {"writes", 0, 250}, {"isolated", all, 15000}, {"timed", all, 250}, {"level", all, 85}};
     std::vector<u64> configs;
@@ -24,7 +27,7 @@ int main() {
             for (double x : rates(e, 4)) r[c].push_back(x);
         }
     }
-    FILE* f = open_csv("scan.csv");
+    FILE* f = open_csv(argc > 2 ? argv[2] : "scan.csv");
     fprintf(f, "event,umask,idle,reads,writes,isolated,timed,level\n");
     for (size_t i = 0; i < configs.size(); ++i) {
         double top = 0;

@@ -40,8 +40,8 @@ Apply these to `physical address - 0x80000000`.
 | `wpq-watermark.txt`, `wpq-watermark.csv` | write drain test with 14 readers |
 | `wpq-watermark-run2.txt`, `wpq-watermark-run2.csv` | the same test on another pseudo-channel, with 8, 11 and 14 readers |
 | `wpq-watermark.pdf` | plot of the second run, made with `wpq_watermark_plot.py` |
-| `1-read-latency/` to `7-write-priority/` | tests of the memory controller, each with README, data and plot |
-| `common/` | [overview](common/README.md), shared code and run script of these seven tests |
+| `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller, each with README, data and plot |
+| `common/` | [overview](common/README.md), shared code and run script of these nine tests |
 | `run.sh` | repeats the bank, bandwidth and write queue tests |
 
 The programs are shared with DDR5, so their source is in the [`adxl`](../../../README.md) directory: `adxl_check.py`, `adxl_xlate.c`, `pair_bw.cpp`, `wpq_depth.cpp`, `wpq_watermark.cpp` and `wpq_watermark_summary.py`.

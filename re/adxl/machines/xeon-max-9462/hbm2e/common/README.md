@@ -9,6 +9,8 @@
 | [5-channel-coupling](../5-channel-coupling/README.md) | Do the two pseudo-channels drain together? | Yes. |
 | [6-drain-timer](../6-drain-timer/README.md) | Is the drain timer tied to refresh? | No. It fits an age limit of about 4 us. |
 | [7-write-priority](../7-write-priority/README.md) | When does a write get a higher priority? | By age: at about 1.9, 2.4 and 2.8 us. A drain starts at about 4 us, or at 55 entries. |
+| [8-hidden-counters](../8-hidden-counters/README.md) | Which undocumented counters are useful? | A list, with checks. Best: commands per bank, and drain mode. |
+| [9-bank-isolation](../9-bank-isolation/README.md) | Which banks lose reads when another program writes? | All banks of the pseudo-channel. The target bank can lose 99%. |
 
 ## Setup
 

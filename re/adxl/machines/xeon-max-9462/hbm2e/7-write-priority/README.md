@@ -6,7 +6,7 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 
 ## The counters
 
-These events are **not in Intel's event list** for this CPU. `scan.cpp` found them by counting all event codes under six loads. The meanings are our reading of the data. Codes are for pseudo-channel 0.
+These events are **not in Intel's event list** for this CPU. `scan.cpp` found them by counting all event codes under six loads. The meanings are our reading of the data. Codes are for pseudo-channel 0; those for pseudo-channel 1 are in [8-hidden-counters](../8-hidden-counters/README.md).
 
 | Event | Umask | Our reading | Evidence |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Intel documents one kind of priority: requests that the CPU's cache agent (CHA) 
 | File | Content |
 |---|---|
 | `test.cpp`, `plot.py` | the test and its plot; `plot.py` also prints the age limits |
-| `scan.cpp`, `scan.csv` | search for the events, and all events that counted |
+| `scan.cpp`, `scan.csv`, `scan-pch1.csv` | search for the events, and all events that counted, with the load on pseudo-channel 0 or 1 |
 | `log.txt`, `plot.pdf` | full output, plot |
 | `bursts.csv`, `high-mark.csv`, `rates.csv` | data of the three parts |
 | `run2/` | data of a second, identical run |

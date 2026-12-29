@@ -6,7 +6,7 @@
 #   OUT=run2 common/run.sh   write to a subdirectory of each test instead, no plots
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-[ $# -gt 0 ] || set -- 1 2 3 4 5 6 7
+[ $# -gt 0 ] || set -- 1 2 3 4 5 6 7 8 9
 mkdir -p ../../../build
 for n in "$@"; do
     d=$(ls -d "$n"-*/)

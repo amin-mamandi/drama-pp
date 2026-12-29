@@ -116,7 +116,7 @@ The period stays the same while the write rate changes. The highest level (in us
 
 **What is not proven.** The counters give totals, not a trace of single drains. The low mark is the simplest reading of these totals. The controller may adapt them to the load, and other access patterns are not tested.
 
-**More about the controller.** Seven further HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer and the priority of old writes.
+**More about the controller.** Nine further HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes.
 
 ## 5. Why does DDR5 pair its banks?
 
@@ -148,6 +148,7 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - **Bank partitioning and performance isolation:** on DDR5, use `ddr5/map-timing.txt` (256 groups). With `ddr5/map-bios.txt`, two programs can get different banks that still delay each other.
 - **Rowhammer and error analysis:** use `map-bios.txt`, which gives the exact physical bank.
 - **HBM2e:** both maps are equivalent.
+- **Bank partitioning does not isolate writes on HBM2e.** One thread that writes to one bank can take 60% of the read bandwidth of all other banks in the pseudo-channel ([9-bank-isolation](hbm2e/9-bank-isolation/README.md)).
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
 - **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/row-size-test.txt`).
 
