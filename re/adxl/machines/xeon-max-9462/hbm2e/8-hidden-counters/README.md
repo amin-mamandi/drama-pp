@@ -18,7 +18,7 @@ Each meaning is checked against a documented counter or a load with a known effe
 | `0x50` | `1`, `2` | `4`, `0x80` | drains started by age, by queue level | test 7 |
 | `0x52` | `2` | `1` | cycles in a forced drain | nonzero only with drains |
 | `0x14` | `1`, `2`, `4`, `8` | `0x10`-`0x80` | writes by age class | test 7 |
-| `0x02` | `1`, `2` | `0x10`, `0x20` | row activations for reads, for writes | sum = all activations |
+| `0x02` | `1`, `2` | `0x10`, `0x20` | row activations for reads, for writes | sum = all activations under load. On an idle channel, most activations for reads count under umask `8` instead, so use `0xff` there |
 | `0x12` (PCH0), `0x15` (PCH1) | `1`, `2`, `4` ... `0x20` | same | cycles with at least 1, 2, 4 ... 32 reads in the queue | equals the occupancy counter with a threshold |
 | `0x22` | `1`, `2`, `4` ... `0x40` | not found | the same for writes, up to 64 | equals the occupancy counter with a threshold |
 | `0x45` | `4` | `0x20` | refresh commands | test 6 |

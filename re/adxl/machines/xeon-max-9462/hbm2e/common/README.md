@@ -4,7 +4,7 @@
 |---|---|---|
 | [1-read-latency](../1-read-latency/README.md) | Do writes delay reads? | Yes, mostly the slowest reads, also on the other pseudo-channel. Not on another channel. |
 | [2-read-queue-depth](../2-read-queue-depth/README.md) | How many reads can wait? | At most 35 per pseudo-channel, shared by all banks. |
-| [3-row-policy](../3-row-policy/README.md) | How long does a row stay open? | About 80 ns after the read starts. |
+| [3-row-policy](../3-row-policy/README.md) | Which page policy is used? | Open page with an idle timer: a row closes about 80-110 ns after its last access. |
 | [4-row-hit-priority](../4-row-hit-priority/README.md) | Can row hits starve a row miss? | Not at the load we could create: about 75 ns extra delay. |
 | [5-channel-coupling](../5-channel-coupling/README.md) | Do the two pseudo-channels drain together? | Yes. |
 | [6-drain-timer](../6-drain-timer/README.md) | Is the drain timer tied to refresh? | No. It fits an age limit of about 4 us. |
