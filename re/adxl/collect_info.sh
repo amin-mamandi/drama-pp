@@ -119,8 +119,8 @@ save adxl-present   adxl_present
 if [ "$use_adxl" -eq 1 ]; then
     loaded=0
     if [ ! -e /proc/adxl_xlate ]; then
-        if [ -f "$here/adxl_xlate.ko" ]; then
-            insmod "$here/adxl_xlate.ko" && loaded=1
+        if [ -f "$here/build/adxl_xlate.ko" ]; then
+            insmod "$here/build/adxl_xlate.ko" && loaded=1
         else
             echo "  skipped ADXL: adxl_xlate.ko is not built (run make first)"
         fi

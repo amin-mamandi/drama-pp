@@ -91,7 +91,7 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 |---|---|
 | `insmod`: No such device | The BIOS does not provide ADXL. |
 | `insmod`: Key was rejected / Operation not permitted | Secure Boot blocks unsigned modules. |
-| `insmod`: Invalid module format | The kernel changed. Run `make clean && make load`. |
+| `insmod`: Invalid module format | The kernel changed. Run `make load` again to rebuild it. |
 | `insmod`: File exists | The module is already loaded. |
 | Build fails, headers not found | Install the headers, for example `linux-headers-$(uname -r)`. |
 
@@ -101,7 +101,8 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 |---|---|
 | `adxl_xlate.c`, `Makefile` | kernel module that creates `/proc/adxl_xlate` |
 | `adxl_check.py` | recovers the layout and checks maps |
+| `pair_bw.cpp` | measures if bank pairs share bandwidth (`make pair_bw`); options depend on the machine |
 | `collect_info.sh` | saves all useful information about a machine |
-| `machines/` | maps, results and logs, one directory per machine |
+| `machines/` | maps and results, by machine and memory type |
 
 Recorded machines: [Intel Xeon CPU Max 9462](machines/xeon-max-9462/README.md)

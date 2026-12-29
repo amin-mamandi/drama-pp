@@ -409,7 +409,8 @@ def run(args):
 
     offset = args.offset
     if offset is None:
-        offset = find_offset(samples, ident)
+        # Row bits help: bank functions may use only bits below the offset.
+        offset = find_offset(samples, ident + inside)
     elif not 0 <= offset <= min(a for a, _ in samples):
         raise Error("--offset must be between 0 and the lowest sampled address")
     fits = report_layout(samples, ident, inside, offset)

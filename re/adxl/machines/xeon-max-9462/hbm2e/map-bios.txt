@@ -1,0 +1,20 @@
+[0x100000000-0xffffffffffffffff]
+offset 0x80000000
+# MemoryControllerId[0]
+9 15 23
+# MemoryControllerId[1]
+10 16 24
+# ChannelId[0]
+8 14 22
+# Bank[0]
+15
+# Bank[1]
+17
+# BankGroup[0]
+12
+# BankGroup[1]
+14
+# ChipSelect[0]
+6
+# ChipSelect[1], ChipId[0]
+18
