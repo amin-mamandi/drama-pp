@@ -11,6 +11,7 @@
 | [7-write-priority](../7-write-priority/README.md) | When does a write get a higher priority? | By age: at about 1.9, 2.4 and 2.8 us. A drain starts at about 4 us, or at 55 entries. |
 | [8-hidden-counters](../8-hidden-counters/README.md) | Which undocumented counters are useful? | A list, with checks. Best: commands per bank, and drain mode. |
 | [9-bank-isolation](../9-bank-isolation/README.md) | Which banks lose reads when another program writes? | All banks of the pseudo-channel. The target bank can lose 99%. |
+| [10-core-to-wpq](../10-core-to-wpq/README.md) | Where do writes wait before the WPQ? | In the TOR (26 per CHA), the CHA ingress queue, then the core. Then even L3 hits and DDR5 reads of other cores wait. |
 
 The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 
@@ -33,10 +34,10 @@ The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 ## Repeat
 
 ```bash
-common/run.sh             # all tests, about one to two minutes, no root
+common/run.sh             # all tests, a few minutes, no root
 common/run.sh 3 6         # only tests 3 and 6
 OUT=run2 common/run.sh    # keep the main results, write to run2/ in each test
-MEM=ddr5 common/run.sh    # the same tests on DDR5, results in ../ddr5/<test>/
+MEM=ddr5 common/run.sh    # tests 1 to 9 on DDR5, results in ../ddr5/<test>/
 ```
 
 This needs 4 GiB in 2 MiB pages on node 4, `perf_event_paranoid` at 0 or lower, and matplotlib.

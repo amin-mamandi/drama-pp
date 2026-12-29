@@ -40,7 +40,7 @@ This test uses two hidden counters: read and write commands **per bank**, and co
 - **Writes to one bank make drains long.** One bank serves a write only about every 60 ns. A drain that must empty one bank's writes takes much longer than one that uses many banks at once. At 0.87 GB/s, the controller spends 69% of the time in drains, and the other banks keep about 40% of their reads.
 - **The target bank suffers even more.** At 0.68 GB/s, writes use only about two thirds of what the bank can do, yet almost no reads get through. Lack of bank time does not explain this. A likely reason is that old writes get priority (test 7), and this bank always has old writes.
 - **At high rates, the controller also mixes writes with reads.** Above about 1 GB/s, many writes leave outside of drains. This explains why the watermark test found no sharp low mark.
-- **Bank partitioning does not protect against writes.** The program in another bank still loses up to 60%. Test 5 shows that even the other pseudo-channel is affected. Only another channel is safe.
+- **Bank partitioning does not protect against writes.** The program in another bank still loses up to 60%. Test 5 shows that even the other pseudo-channel is affected. Another channel is safe only while the WPQ is not full all the time: [test 10](../10-core-to-wpq/README.md) shows that a full WPQ also slows other channels, DDR5 and L3 hits.
 
 ## Limits
 

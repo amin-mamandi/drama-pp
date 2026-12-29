@@ -1,0 +1,159 @@
+ 22:23:07 up 36 days,  7:09, 10 users,  load average: 2.06, 1.17, 1.27
+Tue Dec 29 10:23:07 PM UTC 2026
+memory: 4 GB in reserved 2 MB pages
+row conflicts: typical pair 697 cycles, same bank about 804, threshold 750
+512 rows in one bank; uncore_hbm_4 pseudo-channel 0 gets 91% of the test writes
+traffic of other programs on this channel: 0.007 GB/s
+10 of 40 CHAs serve the lines of this node
+
+part 1, latency of dependent reads, idle: L1 1.9 ns L2 5.5 ns L3 25.1 ns DDR5 101.0 ns
+
+part 2, one core has at most 16 loads in progress (fill buffers)
+
+part 3, one burst to one bank, highest level in each queue:
+ CHAs  burst |  WPQ  TOR  ingress | ns until the core has taken all writes
+    1      8 |    7    8        4 | 10
+    1     16 |   15   16        3 | 18
+    1     32 |   29   20        3 | 36
+    1     48 |   44   20        3 | 41
+    1     56 |   51   21        3 | 47
+    1     64 |   57   23        8 | 56
+    1     72 |   63   23        3 | 63
+    1     80 |   63   23        3 | 73
+    1     88 |   63   23        3 | 80
+    1     96 |   63   26       12 | 93
+    1    104 |   63   26       15 | 102
+    1    112 |   63   26        7 | 113
+    1    128 |   63   26        8 | 128
+    1    144 |   63   26        7 | 176
+    1    160 |   63   26        7 | 255
+    1    192 |   64   26        9 | 438
+    1    224 |   64   26        7 | 1227
+    1    256 |   64   26        7 | 3028
+    1    320 |   64   26        7 | 6837
+    1    384 |   64   26        8 | 10785
+    1    448 |   64   26        8 | 14640
+    1    512 |   64   26        9 | 18682
+   10      8 |    6   10        3 | 10
+   10     16 |   15   17        0 | 18
+   10     32 |   30   28        5 | 33
+   10     48 |   44   37       10 | 42
+   10     56 |   52   40       10 | 57
+   10     64 |   59   41       10 | 69
+   10     72 |   63   43       10 | 80
+   10     80 |   63   46       10 | 92
+   10     88 |   63   44       10 | 104
+   10     96 |   63   46       10 | 115
+   10    104 |   63   49       10 | 125
+   10    112 |   64   54       10 | 145
+   10    128 |   63   61       10 | 168
+   10    144 |   63   76       10 | 206
+   10    160 |   64   88       10 | 238
+   10    192 |   64  119       10 | 371
+   10    224 |   64  151       10 | 510
+   10    256 |   64  182       10 | 634
+   10    320 |   64  255       13 | 900
+   10    384 |   64  260       19 | 1240
+   10    448 |   64  260       37 | 6519
+   10    512 |   64  260       47 | 12623
+  writes held by the path (one CHA) when the core has issued the last write of a burst:
+    other hardware thread left alone:  256: 206 (busy 0%) 320: 205 (busy 0%) 384: 206 (busy 0%) 448: 207 (busy 0%) 512: 206 (busy 0%)
+    other hardware thread kept busy:   256: 149 (busy 100%) 320: 150 (busy 100%) 384: 150 (busy 100%) 448: 150 (busy 100%) 512: 150 (busy 100%)
+    other hardware thread left alone:  256: 206 (busy 0%) 320: 208 (busy 0%) 384: 207 (busy 0%) 448: 204 (busy 0%) 512: 205 (busy 0%)
+    other hardware thread kept busy:   256: 150 (busy 100%) 320: 150 (busy 100%) 384: 150 (busy 100%) 448: 149 (busy 100%) 512: 148 (busy 100%)
+
+part 4, constant load on one bank, average entries:
+kind   CHAs threads | wr GB/s |   WPQ   RPQ | TOR, CHA0 ingr., CHA0 |  TOR, sum  ingr., sum | us in TOR
+writes    1       1 |    1.05 |  62.6   0.0 |      38.7         6.6 |      38.8         6.6 | 2.35
+writes    1       2 |    1.05 |  62.7   0.0 |      25.9        14.5 |      25.9        14.5 | 1.57
+writes    1       4 |    1.05 |  62.7   0.0 |      25.9        30.6 |      26.0        30.6 | 0.95
+writes    1       8 |    1.05 |  62.7   0.0 |      25.9        30.9 |      26.0        30.9 | 1.56
+writes    1      12 |    1.05 |  62.7   0.0 |      25.9        30.9 |      25.9        30.9 | 1.50
+writes   10       1 |    1.05 |  62.7   0.0 |      17.2         0.3 |     145.8         6.0 | 8.72
+writes   10       2 |    1.05 |  62.6   0.0 |      19.0         1.4 |     155.3        13.3 | 9.29
+writes   10       4 |    1.05 |  62.4   0.0 |      22.8         1.1 |     176.2        28.0 | 10.63
+writes   10       8 |    1.05 |  62.7   0.0 |      20.2         2.8 |     172.8        54.3 | 10.50
+writes   10      12 |    1.05 |  62.7   0.0 |      20.6         2.9 |     171.2        49.6 | 10.36
+reads     1       1 |    0.00 |   0.0  11.7 |       1.2         0.1 |       1.2         0.1 | 0.03
+reads     1       2 |    0.00 |   0.1  24.6 |       3.4         0.1 |       3.4         0.1 | 0.09
+reads     1       4 |    0.00 |   0.1  33.5 |      21.4         6.1 |      21.4         6.1 | 0.53
+reads     1       8 |    0.00 |   0.1  33.7 |      25.8        29.8 |      25.8        29.8 | 0.65
+reads     1      12 |    0.00 |   0.1  33.7 |      25.8        30.7 |      25.8        30.7 | 0.65
+reads    10       1 |    0.00 |   0.0  10.9 |       0.1         0.0 |       1.3         0.0 | 0.02
+reads    10       2 |    0.00 |   0.1  24.0 |       0.3         0.0 |       3.1         0.0 | 0.08
+reads    10       4 |    0.00 |   0.1  33.3 |       2.7         0.0 |      25.6         0.0 | 0.62
+reads    10       8 |    0.00 |   0.1  33.6 |       6.7         0.0 |      64.6         0.0 | 1.58
+reads    10      12 |    0.00 |   0.1  33.7 |       8.1         0.0 |      75.4         0.0 | 1.69
+  writes in the TOR of one CHA, share of time with at least N: 24: 99.692% 25: 99.623% 26: 92.374% 27: 0.000% 28: 0.000%
+
+part 5, two CHAs write to the same full WPQ:
+threads on CHA 0, 1 | waiting (TOR + ingress) | writes/us
+               1, 1 |       32.6       32.6 |  8.21  8.21
+               2, 1 |       40.6       32.6 |  8.21  8.21
+               3, 1 |       48.3       32.6 |  8.21  8.21
+               6, 1 |       56.7        3.3 | 11.91  4.50
+
+part 6, reads of another core: median, 90%, 99% latency (ns)
+idle (CHA 0: TOR 0.0, ingress 0.0)
+  HBM, same pseudo-channel, other bank   | CHA 0   129   144   347 | others   129   144   347
+  HBM, other channel                     | CHA 0   129   144   339 | others   129   144   343
+  DDR5                                   | CHA 0   106   138   270 | others   107   136   276
+  L3 hit                                 | CHA 0    39   104   154 | others    39    42   129
+  L3 hit, core of another cluster        |    39    42   125
+  one core, reads/us: HBM, same pseudo-channel, other bank 18; HBM, other channel 18; DDR5 19; L3 hit 455;
+1 writer, 1.0 GB/s, not full (CHA 0: TOR 1.2, ingress 0.0)
+  HBM, same pseudo-channel, other bank   | CHA 0   144   170   362 | others   144   170   361
+  HBM, other channel                     | CHA 0   129   145   344 | others   129   144   341
+  DDR5                                   | CHA 0   106   136   279 | others   107   136   281
+  L3 hit                                 | CHA 0    38    39    40 | others    39    41    42
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 12; HBM, other channel 18; DDR5 19; L3 hit 454;
+1 writer, one CHA (CHA 0: TOR 25.8, ingress 6.6)
+  HBM, same pseudo-channel, other bank   | CHA 0   651   901  1107 | others   160   174   391
+  HBM, other channel                     | CHA 0   582   721   942 | others   129   144   341
+  DDR5                                   | CHA 0   544   750   874 | others   107   135   268
+  L3 hit                                 | CHA 0   499   707   785 | others    39    41    42
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 10; HBM, other channel 10; DDR5 11; L3 hit 89;
+4 writers, one CHA (CHA 0: TOR 25.9, ingress 30.3)
+  HBM, same pseudo-channel, other bank   | CHA 0  2189  2330  2465 | others   382   587   740
+  HBM, other channel                     | CHA 0  2141  2282  4559 | others   381   404   616
+  DDR5                                   | CHA 0  2083  2233  2356 | others   381   427   589
+  L3 hit                                 | CHA 0  1922  2147  2219 | others   382   584   591
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 2; HBM, other channel 2; DDR5 2; L3 hit 3;
+1 writer, all CHAs (CHA 0: TOR 16.5, ingress 0.2)
+  HBM, same pseudo-channel, other bank   | CHA 0   164   179  1534 | others   166  2067  5468
+  HBM, other channel                     | CHA 0   131   151  1476 | others   132  1951  5387
+  DDR5                                   | CHA 0   108   145   736 | others   110  1849  5420
+  L3 hit                                 | CHA 0    39    39   294 | others    39  1722  5272
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 2; HBM, other channel 2; DDR5 2; L3 hit 16;
+4 writers, all CHAs (CHA 0: TOR 22.3, ingress 2.5)
+  HBM, same pseudo-channel, other bank   | CHA 0   165   258  4406 | others   172  6908 13456
+  HBM, other channel                     | CHA 0   132   325  5373 | others   133  6584 12380
+  DDR5                                   | CHA 0   108   176  3270 | others   111  7056 14013
+  L3 hit                                 | CHA 0    39   843  8382 | others    39  6376 13344
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 1; HBM, other channel 1; DDR5 1; L3 hit 7;
+1 reader, one CHA (CHA 0: TOR 1.2, ingress 0.1)
+  HBM, same pseudo-channel, other bank   | CHA 0   130   146   351 | others   130   149   349
+  HBM, other channel                     | CHA 0   129   144   341 | others   129   144   344
+  DDR5                                   | CHA 0   106   137   292 | others   107   136   272
+  L3 hit                                 | CHA 0    38    39    40 | others    39    41    42
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 18; HBM, other channel 18; DDR5 19; L3 hit 453;
+10 readers, one CHA (CHA 0: TOR 25.8, ingress 30.5)
+  HBM, same pseudo-channel, other bank   | CHA 0  3028  4816  6564 | others   459   738  1757
+  HBM, other channel                     | CHA 0  2653  4389  6134 | others   190   406  1150
+  DDR5                                   | CHA 0  1516  3150  4968 | others   207   410  1150
+  L3 hit                                 | CHA 0  1338  2822  4704 | others   170   470  1320
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 3; HBM, other channel 3; DDR5 3; L3 hit 5;
+10 readers, all CHAs (CHA 0: TOR 7.4, ingress 0.0)
+  HBM, same pseudo-channel, other bank   | CHA 0  2759  5710  7537 | others  2736  5123  7304
+  HBM, other channel                     | CHA 0   133   556  3222 | others   134  1424  3856
+  DDR5                                   | CHA 0   107   139   263 | others   109   137   271
+  L3 hit                                 | CHA 0    39    39    40 | others    39    41    42
+  L3 hit, core of another cluster        |    39    41    42
+  one core, reads/us: HBM, same pseudo-channel, other bank 5; HBM, other channel 16; DDR5 19; L3 hit 455;

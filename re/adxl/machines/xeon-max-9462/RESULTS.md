@@ -120,7 +120,7 @@ The period stays the same while the write rate changes. The highest level (in us
 
 **DDR5** drains differently ([ddr5/7-write-priority](ddr5/7-write-priority/README.md)). A drain starts at 23 of 40 entries, or about every 3.9 us at low rates. Above about 1.2 GB/s, drains always start 0.65 us after the last one ends, so the queue grows well past 23 before the next drain.
 
-**More about the controller.** All nine tests were repeated on DDR5, with a comparison in [ddr5/README.md](ddr5/README.md#controller-tests). The nine HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes.
+**More about the controller.** All nine tests were repeated on DDR5, with a comparison in [ddr5/README.md](ddr5/README.md#controller-tests). The nine HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes. A tenth test, on HBM2e only, follows [writes from the core to the WPQ](hbm2e/10-core-to-wpq/README.md).
 
 ## 5. Why does DDR5 pair its banks?
 
@@ -154,6 +154,7 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - **HBM2e:** both maps are equivalent.
 - **Bank partitioning does not isolate writes on HBM2e.** One thread that writes to one bank can take 60% of the read bandwidth of all other banks in the pseudo-channel ([9-bank-isolation](hbm2e/9-bank-isolation/README.md)).
 - **The same holds on DDR5.** One thread that writes 0.69 GB/s to one bank takes 75% of the read bandwidth of the other tested banks, even in the other DIMM ([9-bank-isolation](ddr5/9-bank-isolation/README.md)).
+- **A full WPQ hurts the whole SNC cluster (HBM2e).** Writes then fill the request tables of the L3 slices. One thread that floods one bank cuts the L3-hit throughput of another core from 454 to 16 reads/us, and DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). Below about 1 GB/s per bank, this does not happen.
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
 - **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/row-size-test.txt`).
 
