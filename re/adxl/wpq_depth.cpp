@@ -73,6 +73,30 @@ static inline void spin(u64 cycles) {
     while (__rdtsc() < end) _mm_pause();
 }
 
+// Allocate 2 MB pages: reserved huge pages if there are enough, otherwise
+// transparent huge pages. Every page is touched.
+static char* allocate(size_t bytes) {
+    void* p = mmap(nullptr, bytes, PROT_READ | PROT_WRITE,
+                   MAP_PRIVATE | MAP_ANONYMOUS | MAP_HUGETLB | (21 << 26) | MAP_POPULATE, -1, 0);
+    if (p != MAP_FAILED) {
+        printf("memory: %zu GB in reserved 2 MB pages\n", bytes >> 30);
+        return static_cast<char*>(p);
+    }
+    p = mmap(nullptr, bytes + kPage, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) die("cannot allocate memory");
+    char* mem = reinterpret_cast<char*>((uintptr_t(p) + kPage - 1) & ~uintptr_t(kPage - 1));
+    madvise(mem, bytes, MADV_HUGEPAGE);
+    for (size_t o = 0; o < bytes; o += 4096) mem[o] = 1;
+
+    std::ifstream smaps("/proc/self/smaps_rollup");
+    std::string word;
+    size_t huge_kb = 0;
+    while (smaps >> word) if (word == "AnonHugePages:") smaps >> huge_kb;
+    if (huge_kb < (bytes >> 10)) die("the kernel did not provide enough 2 MB pages; reserve huge pages");
+    printf("memory: %zu GB in transparent 2 MB pages\n", bytes >> 30);
+    return mem;
+}
+
 // ---- memory accesses ---------------------------------------------------------
 
 // Time alternating loads from a and b. Two rows of one bank give the largest time.
@@ -241,10 +265,7 @@ int main(int argc, char** argv) {
     pin(cpu);
 
     const size_t bytes = gb << 30;
-    char* mem = static_cast<char*>(mmap(nullptr, bytes, PROT_READ | PROT_WRITE,
-        MAP_PRIVATE | MAP_ANONYMOUS | MAP_HUGETLB | (21 << 26) | MAP_POPULATE, -1, 0));
-    if (mem == MAP_FAILED) die("cannot allocate " + std::to_string(gb) + " GB of 2 MB huge pages");
-    for (size_t o = 0; o < bytes; o += kPage) mem[o] = 1;
+    char* mem = allocate(bytes);
 
     const std::vector<char*> rows = find_bank_rows(mem, bytes, flips, want);
     printf("rows found in one bank: %zu\n", rows.size());

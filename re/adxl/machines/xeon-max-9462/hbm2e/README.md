@@ -48,7 +48,7 @@ The programs are shared with DDR5, so their source is in the [`adxl`](../../../R
 ./run.sh -n 5 bios    # check the maps on another HBM node
 ```
 
-New results go to `logs/<date-time>-node<N>/`. The bandwidth test needs 7 GiB of free 2 MiB hugepages on the node, and the queue test needs 4 GiB. The queue test was made while another user had a job on the machine, but that job did not use HBM.
+New results go to `logs/<date-time>-node<N>/`. The bandwidth test needs 7 GiB of free 2 MiB hugepages on the node, and the queue test needs 4 GiB, reserved or transparent. The queue test was made while another user had a job on the machine, but that job did not use HBM.
 
 To check the maps with the saved BIOS answers, without root, run this from the `adxl` directory:
 

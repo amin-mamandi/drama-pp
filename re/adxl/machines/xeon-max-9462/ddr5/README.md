@@ -23,6 +23,7 @@ Apply these to `physical address - 0x80000000`.
 
 - **512 physical banks:** 2 channels x 2 sub-channels x 2 DIMMs x 2 ranks x 32 banks.
 - **256 banks by timing:** two banks that differ only in BA1 behave almost as one. Writing to both gives about 1.05x the bandwidth of one, in all 256 pairs. Independent banks give about 2x. The likely cause is the memory controller, but Intel does not document it.
+- **40-entry write pending queue** per sub-channel: with one bank flooded, the occupancy counter reaches 40 entries and never 41, in two runs (`wpq-depth.txt`, `wpq-depth-run2.txt`). Another user had a job on the machine, which adds noise to the timing part but cannot raise the limit.
 - **8 KiB rows:** 7 column bits x 64 B lines. Timing confirms it, by flipping one address bit at a time (`row-size-test.txt`).
 - **`row_size` is misleading here:** it reports 4 KiB, because its default 2 MiB window cannot reach column bit 24.
 
@@ -50,7 +51,7 @@ make unload
 make pair_bw
 sudo numactl -N 2 -m 2 build/pair_bw -P $D/map-bios.txt -c 16 -g 160 -o $D/pair-bandwidth.csv
 
-# Measure the write pending queue (no root; run on an idle machine)
+# Measure the write pending queue (no root)
 make wpq_depth
 numactl -N 2 -m 2 build/wpq_depth -u uncore_imc -F 8,9,20 -c 16 -g 16 -o $D/wpq-depth.csv | tee $D/wpq-depth.txt
 ```
