@@ -1,0 +1,15 @@
+# The repository-wide rules ignore every Makefile; this one is source.
+!Makefile
+
+# Kernel module build output
+*.ko
+*.mod
+*.mod.c
+*.cmd
+.*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+
+# Large raw dumps written by the first version of adxl_check.py
+machines/*/logs/*/*raw*.txt
