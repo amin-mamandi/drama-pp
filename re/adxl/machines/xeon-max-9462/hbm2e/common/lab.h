@@ -1,4 +1,5 @@
-// Shared by the HBM2e controller tests: memory of one pseudo-channel, load
+// Shared by the controller tests (HBM2e; DDR5 with -DDDR5): memory of one
+// pseudo-channel (HBM2e) or sub-channel (DDR5, called pch here too), load
 // generators and latency probes. See wpq_common.h for the uncore counters.
 #ifndef LAB_H
 #define LAB_H
@@ -7,7 +8,27 @@
 static const u64 kReadCas = 0xcf05, kPreRead[2] = {0x0103, 0x1003}, kPreIdle[2] = {0x0803, 0x8003};
 // Not in the Intel event list for this CPU. Same code as DRAM_REFRESH.HIGH on
 // earlier Xeons; the measured rate fits the HBM2e refresh rate.
+#ifdef DDR5
+static const u64 kRefresh[2] = {0x0245, 0x1045};
+#else
 static const u64 kRefresh[2] = {0x0445, 0x2045};
+#endif
+
+// What differs between the two memories. A line is two read or write commands on
+// HBM2e and one on DDR5.
+#ifdef DDR5
+static const char* const kUnits = "uncore_imc";
+// Refreshes per round: 4 ranks x 4 same-bank refreshes (one bank of each bank group).
+static const int kLineCommands = 1, kQueue = 40, kRefreshGroups = 16, kMarkFrom = 16;
+static const size_t kBytes = 8UL << 30;
+static const std::vector<int> kFlips = {8, 9, 20};
+#else
+static const char* const kUnits = "uncore_hbm";
+static const int kLineCommands = 2, kQueue = 64, kRefreshGroups = 32, kMarkFrom = 52;
+static const size_t kBytes = 4UL << 30;
+static const std::vector<int> kFlips = {8, 9, 10};
+#endif
+static const double kCommandBytes = 64.0 / kLineCommands;
 
 static const size_t kOtherPch = 1UL << 6, kOtherChannel = 1UL << 8;
 typedef std::vector<char*> Lines;
@@ -21,6 +42,18 @@ static inline size_t spread(size_t i, const std::vector<size_t>& groups) {
     for (size_t k = 0; k < groups.size(); ++k) if (i >> k & 1) m ^= groups[k];
     return m;
 }
+#ifdef DDR5
+// 32 of the 128 banks: bank group bits 0 and 1, DIMM and rank here. Bit 4 of the
+// index selects a second set of pages, because its address bits are above a page.
+static inline size_t bank_mask(size_t b) {
+    static const std::vector<size_t> g = {bits({9}), bits({20}), bits({16}), bits({15})};
+    return spread(b, g);
+}
+static inline size_t column_mask(size_t c) {    // 16 of the 128 lines of one row
+    static const std::vector<size_t> g = {bits({7}), bits({10}), bits({11}), bits({12})};
+    return spread(c, g);
+}
+#else
 static inline size_t bank_mask(size_t b) {      // the 32 banks of one pseudo-channel
     static const std::vector<size_t> g = {bits({12}), bits({8, 14}), bits({9, 15}), bits({17}), bits({18})};
     return spread(b, g);
@@ -29,13 +62,65 @@ static inline size_t column_mask(size_t c) {    // the 16 lines of one row
     static const std::vector<size_t> g = {bits({7}), bits({11}), bits({13}), bits({10, 16})};
     return spread(c, g);
 }
+#endif
 
 // Row r of the reference bank; all rows are in one bank of one pseudo-channel.
+// Hidden per-bank read counter that follows reads of these lines (0: none). It is
+// 0xb0 + 2 * rank (+ 1 for PCH1), umask 0x40 + bank (0x80 + bank for PCH1). Writes: + 8.
+__attribute__((unused)) static u64 bank_counter(const Unit& u, int pch, const Lines& lines) {
+    std::atomic<bool> stop(false);
+    std::thread t([&] {
+        for (size_t i = 0; !stop; i = (i + 1) % lines.size()) { (void)*(volatile char*)lines[i]; _mm_clflush(lines[i]); _mm_mfence(); }
+    });
+    usleep(300);
+    u64 best = 0;
+    double top = 1e6;
+    for (int rank = 0; rank < 4; ++rank)
+        for (int b = 0; b < 32; b += 4) {
+            std::vector<std::pair<Unit, u64>> e;
+            for (int k = 0; k < 4; ++k) e.push_back({u, u64(0xb0 + 2 * rank + pch) | u64((pch ? 0x80 : 0x40) + b + k) << 8});
+            const std::vector<double> r = rates(e, 1);
+            for (int k = 0; k < 4; ++k) if (r[k] > top) { top = r[k]; best = e[k].second; }
+        }
+    stop = true;
+    t.join();
+    return best;
+}
+
+#ifdef DDR5
+// Timing cannot separate two banks that differ only in BA1. Keep the pages of one
+// physical bank, found with the per-bank counter, and use 4 rows of each page.
+static inline Lines one_physical_bank(const Unit& u, int pch, const Lines& pages, size_t want) {
+    const u64 code = bank_counter(u, pch, {pages[0], flip(pages[0], 1UL << 17)});
+    if (!code) die("no per-bank counter reacts");
+    Lines rows;
+    size_t kept = 0;
+    for (char* p : pages) {
+        std::atomic<bool> stop(false);
+        std::thread t([&] { while (!stop) { (void)*(volatile char*)p; _mm_clflush(p); _mm_mfence(); } });
+        const double r = rates({{u, code}}, 1)[0];
+        stop = true;
+        t.join();
+        if (r < 1e6) continue;
+        ++kept;
+        for (size_t k = 0; k < 4; ++k) rows.push_back(flip(p, k << 17));
+    }
+    printf("%zu of %zu pages are in the same physical bank (counter 0x%02x, umask 0x%02x)\n", kept, pages.size(), int(code & 255), int(code >> 8));
+    if (rows.size() < want) die("too few rows in one physical bank");
+    std::mt19937_64 rng(11);
+    std::shuffle(rows.begin(), rows.end(), rng);
+    rows.resize(want);
+    return rows;
+}
+#endif
+
 struct Lab {
     Lines rows;
+    Lines more;                             // DDR5: the same for a bank in other pages
     Unit unit;
     int pch;
-    char* at(size_t row, size_t bank, size_t column = 0) const { return flip(rows[row], bank_mask(bank) ^ column_mask(column)); }
+    bool b_high(size_t bank) const { return !more.empty() && (bank & 16); }
+    char* at(size_t row, size_t bank, size_t column = 0) const { return flip((b_high(bank) ? more : rows)[row], bank_mask(bank) ^ column_mask(column)); }
     // Lines of rows r with r % parts == part, in all banks, shuffled.
     Lines lines(size_t part, size_t parts, size_t extra = 0) const {
         Lines l;
@@ -49,23 +134,32 @@ struct Lab {
 
 __attribute__((target("avx512f"))) static inline Lab make_lab(int cpu, size_t want = 512) {
     pin(cpu);
-    const size_t bytes = 4UL << 30;
     Lab lab;
-    lab.rows = find_bank_rows(allocate(bytes), bytes, {8, 9, 10}, want);
-    if (lab.rows.size() < want) die("too few rows found");
+    char* mem = allocate(kBytes);
+#ifdef DDR5
+    const size_t find = want * 3 / 4;               // pages; half of them are in the other BA1 bank
+#else
+    const size_t find = want;
+#endif
+    lab.rows = find_bank_rows(mem, kBytes, kFlips, find);
+    if (lab.rows.size() < find) die("too few rows found");
     // Find the counter unit: write to the bank and look for the inserts.
-    const std::vector<Unit> units = find_units("uncore_hbm");
-    std::atomic<bool> stop(false);
-    std::thread t([&] {
-        pin(cpu);
-        for (size_t i = 0; !stop; i = (i + 1) % lab.rows.size()) write_line(lab.rows[i]);
-        _mm_sfence();
-    });
+    const std::vector<Unit> units = find_units(kUnits);
     std::vector<std::pair<Unit, u64>> all;
     for (const Unit& u : units) for (u64 e : kInserts) all.push_back({u, e});
-    const std::vector<double> ins = rates(all, 30);
-    stop = true;
-    t.join();
+    auto inserts_of = [&](const Lines& rows) {
+        std::atomic<bool> stop(false);
+        std::thread t([&] {
+            pin(cpu);
+            for (size_t i = 0; !stop; i = (i + 1) % rows.size()) write_line(rows[i]);
+            _mm_sfence();
+        });
+        const std::vector<double> r = rates(all, 30);
+        stop = true;
+        t.join();
+        return r;
+    };
+    const std::vector<double> ins = inserts_of(lab.rows);
     const size_t hot = std::max_element(ins.begin(), ins.end()) - ins.begin();
     double total = 0;
     for (double x : ins) total += x;
@@ -74,6 +168,33 @@ __attribute__((target("avx512f"))) static inline Lab make_lab(int cpu, size_t wa
     lab.pch = int(hot % 2);
     printf("%zu rows in one bank; %s pseudo-channel %d gets %.0f%% of the test writes\n", lab.rows.size(),
            lab.unit.name.c_str(), lab.pch, 100 * ins[hot] / total);
+#ifdef DDR5
+    // A second bank whose pages differ: no page offset makes it conflict with the first.
+    for (int seed = 2; lab.more.empty(); ++seed) {
+        if (seed > 40) die("no second bank found");
+        std::vector<size_t> order(kBytes / kPage);
+        for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+        std::mt19937_64 rng(seed);
+        std::shuffle(order.begin(), order.end(), rng);
+        char* anchor = mem + order[0] * kPage;
+        const double same = pair_latency(lab.rows[0], lab.rows[1]);
+        double worst = 0;
+        for (size_t c = 0; c < 8; ++c) worst = std::max(worst, pair_latency(lab.rows[0], flip(anchor, (c & 1) << 8 | (c >> 1 & 1) << 9 | (c >> 2 & 1) << 20)));
+        if (worst > 0.93 * same) continue;
+        lab.more = find_bank_rows(mem, kBytes, kFlips, find, seed);
+        if (lab.more.size() < find) die("too few rows found in the second bank");
+        std::vector<double> x = inserts_of(lab.more);
+        if (size_t(std::max_element(x.begin(), x.end()) - x.begin()) != hot) {
+            for (char*& p : lab.more) p = flip(p, kOtherChannel);
+            x = inserts_of(lab.more);
+        }
+        if (size_t(std::max_element(x.begin(), x.end()) - x.begin()) != hot) die("the second bank is not in the same sub-channel");
+    }
+    lab.rows = one_physical_bank(lab.unit, lab.pch, lab.rows, want);
+    lab.more = one_physical_bank(lab.unit, lab.pch, lab.more, want);
+#endif
+    const std::vector<double> quiet = rates({{lab.unit, 0xff05}}, 200);
+    printf("traffic of other programs on this channel: %.3f GB/s\n", quiet[0] * kCommandBytes * 1e-9);
     return lab;
 }
 

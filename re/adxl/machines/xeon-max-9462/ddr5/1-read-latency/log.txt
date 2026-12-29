@@ -1,0 +1,37 @@
+ 21:40:10 up 36 days,  6:26, 12 users,  load average: 1.97, 1.19, 2.44
+Tue Dec 29 09:40:10 PM UTC 2026
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 587 cycles, same bank about 749, threshold 668
+384 rows in one bank; uncore_imc_1 pseudo-channel 0 gets 94% of the test writes
+row conflicts: typical pair 644 cycles, same bank about 795, threshold 720
+191 of 384 pages are in the same physical bank (counter 0xb0, umask 0x4f)
+196 of 384 pages are in the same physical bank (counter 0xb0, umask 0x52)
+traffic of other programs on this channel: 0.018 GB/s
+load            gap probe target       rd     wr |   mean    p50    p90    p99  p99.9 (ns)
+idle             -1 same             0.02   0.01 |    119    107    139    292    312
+idle             -1 other_pch        0.00   0.00 |    119    107    132    269    310
+idle             -1 other_channel    0.00   0.00 |    119    107    136    270    313
+reads            -1 same            13.45   0.01 |    379    348    574    847   1124
+reads            -1 other_pch       13.44   0.01 |    252    248    336    445    526
+reads            -1 other_channel   13.42   0.01 |    121    110    138    270    316
+reads+writes    800 same            12.69   0.22 |    397    359    619    950   1296
+reads+writes    800 other_pch       12.70   0.22 |    259    254    358    467    561
+reads+writes    800 other_channel   12.69   0.22 |    122    110    139    270    316
+reads+writes    400 same            12.25   0.44 |    405    364    644   1017   1405
+reads+writes    400 other_pch       12.26   0.44 |    261    255    370    485    580
+reads+writes    400 other_channel   12.26   0.44 |    122    110    139    270    316
+reads+writes    250 same            11.71   0.70 |    411    367    670   1102   1522
+reads+writes    250 other_pch       11.70   0.70 |    259    255    373    482    581
+reads+writes    250 other_channel   11.70   0.70 |    122    110    140    270    316
+reads+writes    180 same            11.32   0.96 |    426    381    693   1167   1613
+reads+writes    180 other_pch       11.31   0.97 |    267    264    386    494    599
+reads+writes    180 other_channel   11.33   0.97 |    122    110    140    271    316
+reads+writes    160 same            11.22   1.09 |    432    388    698   1184   1661
+reads+writes    160 other_pch       11.22   1.08 |    270    266    392    499    604
+reads+writes    160 other_channel   11.22   1.08 |    122    110    141    270    316
+reads+writes    120 same            10.92   1.44 |    449    409    716   1202   1719
+reads+writes    120 other_pch       10.92   1.44 |    284    279    416    523    637
+reads+writes    120 other_channel   10.93   1.44 |    122    110    141    270    316
+reads+writes     85 same            10.34   2.04 |    484    456    759   1254   1815
+reads+writes     85 other_pch       10.33   2.04 |    309    298    467    575    695
+reads+writes     85 other_channel   10.33   2.04 |    122    110    141    274    318

@@ -49,7 +49,7 @@ int main() {
             const double hclk = rates({{lab.unit, kHclk}}, 10)[0];
             const std::vector<double> s = rates({{lab.unit, kInserts[lab.pch]}, {lab.unit, kOccupancy[lab.pch]}, {lab.unit, kReadInserts[lab.pch]}, {lab.unit, kOccupancy[lab.pch] | at_least(1) | kEdge}}, ms);
             const std::vector<double> t = rates({{lab.unit, kReadOccupancy[lab.pch] | at_least(1)}, {lab.unit, kRefresh[lab.pch]}}, 20);
-            const double in_queue = s[1] / hclk / s[0] * 1e6, period = 1e6 / s[3], refresh = 32e6 / t[1];
+            const double in_queue = s[1] / hclk / s[0] * 1e6, period = 1e6 / s[3], refresh = kRefreshGroups * 1e6 / t[1];
             printf("%7d %11.2f | %7.2f %6.1f%% %7.2f | %11.2f %17.2f | %.3f\n", readers, 1e6 / s[0], s[2] * 64e-9, 100 * t[0] / hclk, s[1] / hclk, in_queue, period, refresh);
             fprintf(f, "%d,%d,%.4f,%.3f,%.4f,%.3f,%.4f,%.4f,%.4f\n", readers, gap, 1e6 / s[0], s[2] * 64e-9, t[0] / hclk, s[1] / hclk, in_queue, period, refresh);
         }

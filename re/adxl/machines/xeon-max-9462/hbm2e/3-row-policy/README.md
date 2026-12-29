@@ -1,6 +1,6 @@
 # Which page policy does the controller use?
 
-**Answer:** open page with a **short idle timer**. A row stays open while accesses to it keep coming. The controller closes it about 80-110 ns after the last one. For programs with few row hits, this looks almost like a closed-page memory.
+**Answer:** open page with a **short, fixed idle timer**. A row stays open while accesses to it keep coming. The controller closes it about 80-110 ns after the last one. For programs with few row hits, this looks almost like a closed-page memory.
 
 The setup shared by all tests is in [common/README.md](../common/README.md).
 
@@ -17,6 +17,8 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 
 - One thread reads or writes one line at a fixed interval, either in one row or in random rows of one bank.
 - Counters give the lines per row activation, the commands with auto-precharge, and the reason for each precharge: a conflict (another row is needed) or the idle timer (Intel calls it "page table").
+
+**Reads per visit (`adapt.cpp`).** One read at a time, at a fixed interval. Each row gets K reads before the next row. If the controller learned that reads return to a row, activations per read would fall with K.
 
 ## Results
 
@@ -47,6 +49,8 @@ Steady reads (`policy.csv`). The last two columns are precharges per activation:
 - Writes change at about the same intervals. They stay at 4 lines per activation below 90 ns, because this thread cannot write faster than one line per 89 ns.
 - A second run gave the same picture. The largest difference is at the 80 ns edge (22 and 32 lines per activation).
 
+**No adaptation** (`plot-adapt.pdf`): there are 1.02-1.07 activations per read for every K from 1 to 64 and every interval from 100 to 1000 ns, in both runs. [DDR5](../../ddr5/3-row-policy/README.md) falls to about 0.5 in the same test.
+
 ## Reasoning
 
 - **The row closes after about 80 ns.** From that delay on, the advantage of the same row and the penalty of another row disappear within 10-40 ns.
@@ -61,7 +65,7 @@ Steady reads (`policy.csv`). The last two columns are precharges per activation:
 ## Limits
 
 - The delay is measured at the CPU. It equals the delay at the controller only if both reads take the same path, which is likely here.
-- We saw no sign that the timer adapts to the access pattern, but we tested only pairs and steady streams. A change between patterns, or a mix of them, could still show it.
+- The timer does not adapt in the patterns we tested, which use one bank and one thread. A busy channel could behave differently.
 - The steady streams ran on an idle channel, on pseudo-channel 0 only.
 - Some points near 10 us are slower in some runs, for all three cases. We did not find the cause. They do not change the result.
 
@@ -71,6 +75,7 @@ Steady reads (`policy.csv`). The last two columns are precharges per activation:
 |---|---|
 | `test.cpp`, `plot.py` | the test with pairs, and its plot |
 | `policy.cpp`, `policy.txt`, `policy.csv` | the test with steady streams, its output and its data |
+| `adapt.cpp`, `adapt.txt`, `adapt.csv`, `plot-adapt.pdf` | the test with several reads per row, its output, data and plot |
 | `log.txt` | full output, with date and machine load |
 | `plot.pdf` | the plot |
 | `run2/` | data of a second, identical run |

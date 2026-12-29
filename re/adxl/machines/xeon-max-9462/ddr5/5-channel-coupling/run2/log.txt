@@ -1,0 +1,20 @@
+ 21:43:14 up 36 days,  6:29, 11 users,  load average: 2.80, 2.17, 2.61
+Tue Dec 29 09:43:14 PM UTC 2026
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 641 cycles, same bank about 762, threshold 702
+384 rows in one bank; uncore_imc_0 pseudo-channel 0 gets 94% of the test writes
+row conflicts: typical pair 634 cycles, same bank about 777, threshold 705
+197 of 384 pages are in the same physical bank (counter 0xb0, umask 0x59)
+177 of 384 pages are in the same physical bank (counter 0xb0, umask 0x40)
+traffic of other programs on this channel: 0.014 GB/s
+load on A            B gap |   A rd   A wr A RPQ>0   A WPQ |   B rd   B wr B RPQ>0   B WPQ B period us (rises through level 4)
+none                   400 |   0.00   0.00    0.0%     0.0 |  10.82   0.44   99.8%    11.1      5.87
+reads                  400 |  11.08   0.00   98.6%     0.1 |  10.60   0.43   99.8%    11.2      5.83
+reads+slow_writes      400 |  10.35   0.43   98.6%    10.9 |  10.59   0.43   99.8%    11.1      5.86
+reads+fast_writes      400 |   8.86   2.01   98.7%    23.6 |  10.32   0.43   99.8%     3.1      0.76
+C:reads+fast_writes    400 |   0.00   0.00    0.0%     0.0 |  10.81   0.44   99.8%    11.1      5.86
+none                   250 |   0.00   0.00    0.0%     0.0 |  10.36   0.70   99.8%    17.9    459.48
+reads                  250 |  11.17   0.00   98.6%     0.1 |  10.12   0.69   99.8%    18.0    722.03
+reads+slow_writes      250 |  10.34   0.43   98.5%    10.1 |  10.12   0.69   99.8%    17.9    297.30
+reads+fast_writes      250 |   8.85   2.01   98.5%    23.6 |  10.10   0.69   99.8%     5.2      0.60
+C:reads+fast_writes    250 |   0.00   0.00    0.0%     0.0 |  10.36   0.70   99.8%    17.9    361.01

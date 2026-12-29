@@ -7,6 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, LogLocator
 
+DDR5 = "ddr5" in os.getcwd().split(os.sep)      # run.sh plots in the results directory
 COLORS = ["#17648a", "#c35c30", "#c1121f", "#000000", "#6a994e", "#a7c957", "#e09f3e", "#6c4675"]
 LINE = dict(marker="o", ms=2.2, lw=1.1)
 plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.labelsize": 8,

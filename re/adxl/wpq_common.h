@@ -110,11 +110,11 @@ __attribute__((target("avx512f"))) static inline void write_line(char* p) {
 }
 
 // Return one line in each of `want` rows that share a bank with the first page.
-static inline std::vector<char*> find_bank_rows(char* mem, size_t bytes, const std::vector<int>& flips, size_t want) {
+static inline std::vector<char*> find_bank_rows(char* mem, size_t bytes, const std::vector<int>& flips, size_t want, int seed = 1) {
     const size_t pages = bytes / kPage, combos = 1UL << flips.size();
     std::vector<size_t> order(pages);
     for (size_t i = 0; i < pages; ++i) order[i] = i;
-    std::mt19937_64 rng(1);
+    std::mt19937_64 rng(seed);
     std::shuffle(order.begin(), order.end(), rng);
     char* anchor = mem + order[0] * kPage;
 

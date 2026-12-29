@@ -1,0 +1,70 @@
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 641 cycles, same bank about 752, threshold 697
+384 rows in one bank; uncore_imc_0 pseudo-channel 0 gets 93% of the test writes
+row conflicts: typical pair 635 cycles, same bank about 778, threshold 707
+197 of 384 pages are in the same physical bank (counter 0xb0, umask 0x59)
+177 of 384 pages are in the same physical bank (counter 0xb0, umask 0x40)
+traffic of other programs on this channel: 0.012 GB/s
+kind   pattern  every ns |  lines/us lines/ACT | commands with auto-precharge | precharges per ACT: conflict, idle (page table)
+read   one_row        30 |     32.06      4.99 |   0.0% |  0.01  1.54
+read   one_row        40 |     25.06      2.99 |   0.0% |  0.00  0.97
+read   one_row        50 |     20.11      2.46 |   0.0% |  0.00  0.94
+read   one_row        60 |     16.74      2.42 |   0.0% |  0.00  0.91
+read   one_row        70 |     14.33      2.51 |   0.0% |  0.00  0.89
+read   one_row        75 |     13.41      2.42 |   0.0% |  0.00  0.95
+read   one_row        80 |     12.71      2.20 |   0.0% |  0.00  0.87
+read   one_row        85 |     11.78      2.33 |   0.0% |  0.00  0.86
+read   one_row        90 |     11.13      2.57 |   0.0% |  0.00  0.87
+read   one_row       100 |     10.02      2.32 |   0.0% |  0.00  0.82
+read   one_row       110 |      9.11      2.29 |   0.0% |  0.00  0.84
+read   one_row       120 |      8.34      2.48 |   0.0% |  0.00  0.84
+read   one_row       130 |      7.70      2.46 |   0.0% |  0.00  0.86
+read   one_row       150 |      6.67      2.39 |   0.0% |  0.00  0.74
+read   one_row       200 |      5.00      2.33 |   0.0% |  0.00  0.75
+read   one_row       400 |      2.50      2.06 |   0.0% |  0.00  0.53
+read   one_row      1000 |      1.00      1.30 |   0.0% |  0.00  0.03
+read   random         60 |     16.73      0.99 |   0.0% |  0.52  0.48
+read   random         70 |     14.33      0.99 |   0.0% |  0.19  0.79
+read   random         75 |     13.34      0.99 |   0.0% |  0.14  0.85
+read   random         80 |     12.53      0.98 |   0.0% |  0.11  0.87
+read   random         85 |     11.71      0.97 |   0.0% |  0.08  0.89
+read   random         90 |     11.14      0.98 |   0.0% |  0.06  0.92
+read   random        100 |     10.02      0.98 |   0.0% |  0.04  0.93
+read   random        110 |      9.10      0.98 |   0.0% |  0.02  0.96
+read   random        120 |      8.36      0.98 |   0.0% |  0.01  0.97
+read   random        130 |      7.70      0.98 |   0.0% |  0.01  0.97
+read   random        150 |      6.67      0.98 |   0.0% |  0.00  0.98
+read   random        200 |      5.00      0.96 |   0.0% |  0.00  0.97
+read   random        400 |      2.51      0.95 |   0.0% |  0.00  0.98
+read   random       1000 |      1.00      0.88 |   0.0% |  0.00  0.95
+write  one_row        30 |     11.32      4.17 |   0.0% |  0.01  0.95
+write  one_row        40 |     11.44      3.99 |   0.0% |  0.01  0.83
+write  one_row        50 |     11.44      3.83 |   0.0% |  0.01  0.82
+write  one_row        60 |     11.44      3.88 |   0.0% |  0.00  0.71
+write  one_row        70 |     11.44      4.13 |   0.0% |  0.00  0.78
+write  one_row        75 |     11.44      3.83 |   0.0% |  0.01  0.92
+write  one_row        80 |     11.46      3.47 |   0.0% |  0.01  0.85
+write  one_row        85 |     11.44      3.61 |   0.0% |  0.01  0.82
+write  one_row        90 |     11.26      3.38 |   0.0% |  0.01  0.86
+write  one_row       100 |     10.05      3.01 |   0.0% |  0.00  0.83
+write  one_row       110 |      9.14      3.22 |   0.0% |  0.00  0.73
+write  one_row       120 |      8.39      3.02 |   0.0% |  0.00  0.86
+write  one_row       130 |      7.77      2.75 |   0.0% |  0.00  0.72
+write  one_row       150 |      6.71      2.98 |   0.0% |  0.00  0.60
+write  one_row       200 |      5.07      3.28 |   0.0% |  0.00  0.74
+write  one_row       400 |      2.55      3.33 |   0.0% |  0.00  0.20
+write  one_row      1000 |      1.05      1.05 |   0.0% |  0.00  0.01
+write  random         60 |     10.91      0.97 |   0.0% |  0.84  0.13
+write  random         70 |     10.91      0.96 |   0.0% |  0.83  0.12
+write  random         75 |     10.91      0.94 |   0.0% |  0.81  0.12
+write  random         80 |     10.93      0.97 |   0.0% |  0.83  0.13
+write  random         85 |     10.92      0.95 |   0.0% |  0.82  0.12
+write  random         90 |     10.91      0.97 |   0.0% |  0.84  0.12
+write  random        100 |     10.04      0.96 |   0.0% |  0.26  0.70
+write  random        110 |      9.14      0.97 |   0.0% |  0.11  0.86
+write  random        120 |      8.38      0.94 |   0.0% |  0.04  0.89
+write  random        130 |      7.74      0.97 |   0.0% |  0.02  0.94
+write  random        150 |      6.71      0.98 |   0.0% |  0.01  0.95
+write  random        200 |      5.04      0.98 |   0.0% |  0.00  0.95
+write  random        400 |      2.55      0.98 |   0.0% |  0.00  0.94
+write  random       1000 |      1.08      1.00 |   0.0% |  0.00  1.01

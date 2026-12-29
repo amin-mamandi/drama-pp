@@ -9,6 +9,8 @@
 | Banks separated by timing | **256** | **512** |
 | Write bandwidth of two banks that differ in the upper bank bit | 1.05x one bank | 1.98x one bank |
 | Write pending queue per pseudo-channel | 40 entries | 64 entries |
+| Write drain starts at | 23 entries | 55 entries |
+| Page policy | open page, adaptive idle timer | open page, fixed idle timer |
 | Row size | 8 KiB | 1 KiB (BIOS only) |
 
 On DDR5, pairs of banks behave almost as one bank. On HBM2e, the tested pairs are independent. [RESULTS.md](RESULTS.md) explains the measurements and the reasoning.
@@ -22,4 +24,5 @@ Both directories use the same file names:
 | `bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
 | `pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
 | `wpq-depth*.txt`, `wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
-| `wpq-watermark*.txt`, `wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs, HBM2e only |
+| `wpq-watermark*.txt`, `wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
+| `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller; the code is in `hbm2e/` |

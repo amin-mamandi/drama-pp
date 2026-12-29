@@ -50,7 +50,7 @@ Each meaning is checked against a documented counter or a load with a known effe
 
 - Intel can change or remove undocumented events. They may mean something else on another CPU.
 - The scan covers event codes `0x00`-`0xfe` with one umask bit at a time. Codes that need several bits are only searched for `0xb0`-`0xbf`.
-- The events are tested on HBM2e, not on the DDR5 counters.
+- This page is about HBM2e. Most codes also work on DDR5, with some differences: [DDR5 page](../../ddr5/8-hidden-counters/README.md).
 
 ## Files
 

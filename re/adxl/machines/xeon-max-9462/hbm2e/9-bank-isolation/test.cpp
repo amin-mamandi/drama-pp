@@ -4,11 +4,21 @@
 
 // Per-bank command counter of pseudo-channel 0: event b0 (reads) or b8 (writes),
 // plus 2 for the second stack ID; umask 0x40 | bank group << 2 | bank.
-static u64 bank_code(char* line, bool write) {
+#ifdef DDR5
+static u64 bank_code(const Lab& lab, size_t bank, bool write) {
+    static std::vector<u64> known(32);              // looked up once, before any load
+    if (!known[bank]) known[bank] = bank_counter(lab.unit, lab.pch, {lab.at(0, bank), lab.at(1, bank)});
+    if (!known[bank]) die("no per-bank counter reacts");
+    return known[bank] + (write ? 8 : 0);
+}
+#else
+static u64 bank_code(const Lab& lab, size_t bank, bool write) {
+    char* line = lab.at(0, bank);
     const size_t m = uintptr_t(line) & (kPage - 1);
     return ((write ? 0xb8 : 0xb0) | (m >> 18 & 1) << 1) |
            (0x40 | (m >> 14 & 1) << 3 | (m >> 12 & 1) << 2 | (m >> 17 & 1) << 1 | (m >> 15 & 1)) << 8;
 }
+#endif
 
 // Commands by type and drain mode, all in million per second.
 struct Modes { double read, read_drain, write, write_drain, cycles, by_age, by_level; };
@@ -22,6 +32,8 @@ int main() {
     Lab lab = make_lab(kProbeCpu);
     if (lab.pch) die("this test needs pseudo-channel 0; run it again");
     const Unit& u = lab.unit;
+    for (size_t b = 0; b < 8; ++b) (void)bank_code(lab, b, false);
+    const double hclk = rates({{u, kHclk}}, 20)[0] * 1e-6, gb = kCommandBytes * 1e-3;
 
     // Part 1: eight readers, each in its own bank (0-7). One writer.
     FILE* f = open_csv("banks.csv");
@@ -55,12 +67,12 @@ int main() {
                 const double wr = rates({{u, kInserts[0]}}, 20)[0] * 64e-9;
                 printf("%-22s %6d %6.2f |", c.name, c.load ? gap : 0, wr);
                 for (size_t b = 0; b < readers; ++b) {
-                    const std::vector<double> x = rates({{u, bank_code(lab.at(0, b), false)}, {u, bank_code(lab.at(0, b), true)}}, 15);
-                    printf(" %5.2f", x[0] * 32e-9);
-                    fprintf(f, "%s,%d,%.3f,%zu,%.4f,%.4f\n", c.name, c.load ? gap : 0, wr, b, x[0] * 32e-9, x[1] * 32e-9);
+                    const std::vector<double> x = rates({{u, bank_code(lab, b, false)}, {u, bank_code(lab, b, true)}}, 15);
+                    printf(" %5.2f", x[0] * kCommandBytes * 1e-9);
+                    fprintf(f, "%s,%d,%.3f,%zu,%.4f,%.4f\n", c.name, c.load ? gap : 0, wr, b, x[0] * kCommandBytes * 1e-9, x[1] * kCommandBytes * 1e-9);
                 }
                 const Modes m = modes(u);
-                printf(" | %.2f %.2f %4.1f%%\n", m.by_age, m.by_level, m.cycles / 8);
+                printf(" | %.2f %.2f %4.1f%%\n", m.by_age, m.by_level, 100 * m.cycles / hclk);
             }
     }
     fclose(f);
@@ -79,8 +91,8 @@ int main() {
         load.gap = gap;
         usleep(5000);
         const Modes m = modes(u);
-        const double t = m.cycles / 800, wr = (m.write + m.write_drain) * 0.032, share = m.write_drain / (m.write + m.write_drain);
-        const double v[4] = {m.read * .032 / (1 - t), m.read_drain * .032 / t, m.write * .032 / (1 - t), m.write_drain * .032 / t};
+        const double t = m.cycles / hclk, wr = (m.write + m.write_drain) * gb, share = m.write_drain / (m.write + m.write_drain);
+        const double v[4] = {m.read * gb / (1 - t), m.read_drain * gb / t, m.write * gb / (1 - t), m.write_drain * gb / t};
         printf("%5d %6.2f %8.1f%% | %5.2f / %5.2f | %5.2f / %5.2f | %6.2f %6.2f   | %.0f%%\n", gap, wr, 100 * t, v[0], v[1], v[2], v[3], m.by_age, m.by_level, 100 * share);
         fprintf(f, "%d,%.3f,%.4f,%.3f,%.3f,%.3f,%.3f,%.4f,%.4f,%.4f\n", gap, wr, t, v[0], v[1], v[2], v[3], m.by_age, m.by_level, share);
     }

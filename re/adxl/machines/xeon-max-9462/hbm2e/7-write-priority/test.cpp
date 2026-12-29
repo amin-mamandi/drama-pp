@@ -85,15 +85,15 @@ int main() {
     // High mark: level-triggered drains per burst, next to how many bursts reach level N.
     f = open_csv("high-mark.csv");
     fprintf(f, "burst,level_drains_per_burst,level,bursts_that_reach_it\n");
-    printf("high mark: per burst, level-triggered drains, then rises to level 52, 53, ... 64\n");
+    printf("high mark: per burst, level-triggered drains, then rises to level %d ... %d\n", kMarkFrom, kQueue);
     g_stop = false;
     std::thread t(burster, kWriterCpu[0], std::cref(burst_rows), u64(period * 1000 * ghz));
-    for (int n = 54; n <= 68; ++n) {
+    for (int n = kMarkFrom + 2; n <= kQueue + 4; ++n) {
         g_burst = n;
         usleep(1000);
         const double starts = rates({{lab.unit, 0x0250}}, 60)[0] * period * 1e-6;
         printf("%3d %6.3f |", n, starts);
-        for (int level = 52; level <= 64; ++level) {
+        for (int level = kMarkFrom; level <= kQueue; ++level) {
             const double x = rates({{lab.unit, kOccupancy[0] | at_least(level) | kEdge}}, 25)[0] * period * 1e-6;
             fprintf(f, "%d,%.4f,%d,%.4f\n", n, starts, level, x);
             printf(" %5.2f", x);

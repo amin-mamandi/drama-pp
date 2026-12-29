@@ -1,7 +1,7 @@
 # Write queue of pseudo-channel B, for different loads on pseudo-channel A.
 import sys
 sys.path.insert(0, "../common")
-from plotstyle import COLORS, LINE, legend, log_axis, panels, rows, save
+from plotstyle import COLORS, DDR5, LINE, legend, log_axis, panels, rows, save
 
 data = [r for r in rows("levels.csv") if r["pch"] == "B"]
 names = {"none": "no load", "reads": "A: reads", "reads+slow_writes": "A: reads, slow writes",
@@ -14,9 +14,12 @@ for color, (key, name) in zip(order, names.items()):
 share.set(xlabel="Queue level N in B (entries)", ylabel="Time with at least N entries (%)", xlim=(0, 50), ylim=(0, 103))
 legend(share, "Extra load; B: reads and 0.69 GB/s writes")
 for k, (gap, name) in enumerate(((400, "0.43"), (250, "0.69"))):
-    y = [next(1 / r["rises_per_us"] for r in data if r["load_on_a"] == key and r["b_gap_cycles"] == gap and r["level"] == 4) for key in names]
+    if DDR5:        # the queue does not empty between drains, so show its average level
+        y = [sum(r["share_of_cycles"] for r in data if r["load_on_a"] == key and r["b_gap_cycles"] == gap) for key in names]
+    else:
+        y = [next(1 / r["rises_per_us"] for r in data if r["load_on_a"] == key and r["b_gap_cycles"] == gap and r["level"] == 4) for key in names]
     period.bar([i + (k - .5) * .38 for i in range(len(y))], y, .36, color=COLORS[k], label=name)
 period.set_xticks(range(len(names)), ["none", "A: reads", "A: slow\nwrites", "A: fast\nwrites", "other\nchannel"], fontsize=6.5)
-period.set(xlabel="Extra load", ylabel="Time between drains of B (us)")
+period.set(xlabel="Extra load", ylabel="Average entries in the queue of B" if DDR5 else "Time between drains of B (us)")
 legend(period, "Write rate of B (GB/s)")
 save(fig)

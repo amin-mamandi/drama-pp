@@ -27,6 +27,38 @@ Apply these to `physical address - 0x80000000`.
 - **8 KiB rows:** 7 column bits x 64 B lines. Timing confirms it, by flipping one address bit at a time (`row-size-test.txt`).
 - **`row_size` is misleading here:** it reports 4 KiB, because its default 2 MiB window cannot reach column bit 24.
 
+## Controller tests
+
+The nine tests from HBM2e, repeated on DDR5 on 2026-12-29:
+
+| Test | DDR5 | HBM2e |
+|---|---|---|
+| [1-read-latency](1-read-latency/README.md): p99 of reads, without and with 2 GB/s writes | 847, 1254 ns | 1158, 1754 ns |
+| [2-read-queue-depth](2-read-queue-depth/README.md) | 35 entries | 35 entries |
+| [3-row-policy](3-row-policy/README.md) | open page, idle timer **adapts** | open page, fixed idle timer (80-110 ns) |
+| [4-row-hit-priority](4-row-hit-priority/README.md): delay of a row miss | about 60 ns | about 75 ns |
+| [5-channel-coupling](5-channel-coupling/README.md): both sub-channels drain together | yes | yes |
+| [6-drain-timer](6-drain-timer/README.md): refresh of one bank | every **1.95 us** | every 3.90 us |
+| [7-write-priority](7-write-priority/README.md): drain starts at | **23** of 40 entries | 55 of 64 entries |
+| 7: write age classes change at | 1.4, 1.6, 2.0 us | 1.9, 2.4, 2.8 us |
+| [8-hidden-counters](8-hidden-counters/README.md) | same codes, except refresh | see its page |
+| [9-bank-isolation](9-bank-isolation/README.md): reads left in other banks, one-bank writer | **25%** at 0.69 GB/s | 36-41% at about 0.9 GB/s |
+
+**Setup:**
+
+- 8 GiB in 2 MiB pages on **node 0** (the bank and queue-depth tests above used node 2), with CPUs of node 0.
+- The tests ran on an idle machine. Other programs used 0.01-0.26 GB/s of the tested channel.
+- Each run uses 32 of the 128 banks of a sub-channel, in both DIMMs and both ranks. Per-bank counters keep the rows of the main bank in one physical bank, because timing cannot separate BA1 pairs.
+- The code is shared with HBM2e, in [hbm2e/common](../hbm2e/common/README.md).
+
+```bash
+# from the xeon-max-9462 directory, no root, about 2.5 minutes for all tests
+MEM=ddr5 hbm2e/common/run.sh          # results go to ddr5/<test>/
+MEM=ddr5 hbm2e/common/run.sh 7 9      # only tests 7 and 9
+```
+
+`wpq-watermark.txt`, `wpq-watermark.csv` and `-run2` are the write drain sweep (14 and 8 readers). Its automatic summary finds no marks on DDR5, because the queue overshoots the high mark. Use test 7 instead.
+
 ## Which map to use
 
 - `map-bios.txt` (512 IDs) for the exact physical bank, such as Rowhammer or error analysis

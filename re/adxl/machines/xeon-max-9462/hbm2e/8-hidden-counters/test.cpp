@@ -47,7 +47,7 @@ int main() {
             load.gap = writes ? 250 : -1;
             usleep(2000);
             const double all = mega(u, writes ? 0xf005 : 0xcf05, 5);
-            printf("bank bits 0x%05zx:", bank_mask(b));
+            printf("bank %2zu, bits 0x%05zx:", size_t(b), bank_mask(b));
             for (size_t i = 0; i < codes.size(); i += 4) {
                 std::vector<std::pair<Unit, u64>> ev;
                 for (size_t k = i; k < std::min(i + 4, codes.size()); ++k) ev.push_back({u, codes[k]});
@@ -81,7 +81,7 @@ int main() {
         usleep(2000);
         if (b < 0) { codes = active(u, 0xb0, 0xb7); printf("other pseudo-channel, reads: %zu codes react\n", codes.size()); continue; }
         const double all = mega(u, 0xcf05, 5);
-        printf("bank bits 0x%05zx:", bank_mask(b));
+        printf("bank %2zu, bits 0x%05zx:", size_t(b), bank_mask(b));
         for (size_t i = 0; i < codes.size(); i += 4) {
             std::vector<std::pair<Unit, u64>> ev;
             for (size_t k = i; k < std::min(i + 4, codes.size()); ++k) ev.push_back({u, codes[k]});
