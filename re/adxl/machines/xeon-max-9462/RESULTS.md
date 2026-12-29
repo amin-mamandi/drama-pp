@@ -8,6 +8,7 @@
 | Banks that timing can separate | **256** | **512** |
 | Two banks that differ only in the upper bank bit | act as **one** (1.05x) | act as **two** (1.98x) |
 | Write pending queue (WPQ) per pseudo-channel | **40 entries** | **64 entries** |
+| Write drain marks, estimated: high / low | not measured | **about 58 / about 45 entries** |
 | Row size | 8 KiB | 1 KiB |
 
 - On DDR5, banks work in pairs. Two banks that differ only in bank address bit BA1 share the throughput of one bank.
@@ -80,7 +81,42 @@ A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that
 
 **Consequence.** One core that writes to one bank, at about 0.7 GB/s on DDR5 or 1.05 GB/s on HBM2e, keeps the queue of the whole pseudo-channel nearly full. At those rates, a full queue takes about 3.7 us (DDR5) or 3.9 us (HBM2e) to drain.
 
-## 4. Why does DDR5 pair its banks?
+## 4. When does the HBM2e queue drain?
+
+A controller that prefers reads lets writes wait in the WPQ. It starts to drain at a *high mark* and returns to reads at a *low mark*. Intel does not document these marks, and we found no counter event for them.
+
+**Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
+
+**Result.** There are two ways to drain:
+
+| Write rate | What starts a drain | Behavior |
+|---|---|---|
+| up to about 0.96 GB/s | time | the queue drains to nearly empty about every **4.3 us** |
+| above about 1.1 GB/s | queue level | the queue moves mostly between about **45 and 58** entries |
+
+The period stays the same while the write rate changes. The highest level (in use for at least 1% of the time) follows the rate, as expected from a timer (14 readers):
+
+| Write rate (GB/s) | 0.22 | 0.43 | 0.69 | 0.87 | 0.96 |
+|---|---|---|---|---|---|
+| Time between drains (us) | 4.4 | 4.3 | 4.2 | 4.1 | 4.4 |
+| Highest level | 14 | 27 | 41 | 52 | 55 |
+
+**Reasoning: high mark, about 58.**
+
+- With timed drains, the queue reaches 55 entries and the 4.3 us period does not change. The high mark is therefore above about 55.
+- At slightly higher rates, the regular drains to empty become much rarer. Something else now starts the drains.
+- At high rates, the number of rises jumps at levels 57-59, for 8, 11 and 14 readers and on both tested pseudo-channels.
+- The queue still reaches 64, because writes keep arriving when a drain starts.
+
+**Reasoning: low mark, about 45.**
+
+- At high rates, the queue rarely rises through levels below 36, and often through every level from 50 to 56. So most drains stop between 36 and 50.
+- Half of the drains stop below 44-46, in every load that reaches the high mark.
+- The change is gradual, not a step. Either the controller does not stop at one fixed level, or writes still in progress blur it.
+
+**What is not proven.** The counters give totals, not a trace of single drains. The marks are the simplest reading of these totals. The controller may adapt them to the load, and other access patterns are not tested.
+
+## 5. Why does DDR5 pair its banks?
 
 **What the data rules out:**
 
@@ -105,7 +141,7 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 
 **How to test it.** Measure a system with one DIMM per channel, which has 64 banks per sub-channel. If the pairs then reach about 2x, the pairing depends on the number of banks. If they stay near 1x, the controller always pairs them.
 
-## 5. What this means in practice
+## 6. What this means in practice
 
 - **Bank partitioning and performance isolation:** on DDR5, use `ddr5/map-timing.txt` (256 groups). With `ddr5/map-bios.txt`, two programs can get different banks that still delay each other.
 - **Rowhammer and error analysis:** use `map-bios.txt`, which gives the exact physical bank.
@@ -113,21 +149,23 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
 - **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/row-size-test.txt`).
 
-## 6. Limits
+## 7. Limits
 
 - Only node 2 (DDR5) and node 4 (HBM2e) are tested in full.
 - The WPQ depth is measured on two pseudo-channels per memory type.
 - Another user had a job on the machine during the WPQ tests. HBM2e was almost idle, but DDR5 was in use. This affects the DDR5 burst timing, not the depth.
+- The drain marks are estimates for one access pattern, on two HBM2e pseudo-channels. DDR5 is not measured.
 - The HBM2e row size comes from the BIOS only.
 - The cause of the pairing is a hypothesis.
 
-## 7. Where the data is
+## 8. Where the data is
 
 | Result | Files, in `ddr5/` and `hbm2e/` | Tool |
 |---|---|---|
 | Address functions and bank count | `map-bios.txt`, `map-timing.txt`, `bios-answers.csv.gz` | `adxl_check.py`, `measure` |
 | Pair bandwidth | `pair-bandwidth.csv` | `pair_bw` |
 | WPQ depth | `wpq-depth.txt`, `wpq-depth.csv`, and `-run2` | `wpq_depth` |
+| WPQ drain marks | `hbm2e/wpq-watermark.txt`, `hbm2e/wpq-watermark.csv`, and `-run2` | `wpq_watermark`, `wpq_watermark_summary.py` |
 | DDR5 row size | `ddr5/row-size-test.txt` | `ninth` (not in this directory) |
 
 The commands to repeat each test are in the [DDR5](ddr5/README.md) and [HBM2e](hbm2e/README.md) pages.

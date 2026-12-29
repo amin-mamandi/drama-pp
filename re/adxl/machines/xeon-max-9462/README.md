@@ -22,3 +22,4 @@ Both directories use the same file names:
 | `bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
 | `pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
 | `wpq-depth*.txt`, `wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
+| `wpq-watermark*.txt`, `wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs, HBM2e only |

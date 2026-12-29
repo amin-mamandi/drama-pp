@@ -2,13 +2,14 @@
 #
 # Repeat the HBM2e tests on one HBM node of the Xeon Max 9462.
 #
-#   ./run.sh [-n NODE] [-o DIR] [bios] [bandwidth] [wpq]
+#   ./run.sh [-n NODE] [-o DIR] [bios] [bandwidth] [wpq] [watermark]
 #
 #   bios       BIOS answers, map and map check      (sudo, loads adxl_xlate)
 #   bandwidth  bandwidth of 256 bank pairs          (sudo)
 #   wpq        depth of the write pending queue     (no root)
+#   watermark  when the queue starts and stops draining (no root, uses 15 CPUs)
 #
-# With no test named, all three run. The default node is 4. Results go to a new
+# With no test named, all four run. The default node is 4. Results go to a new
 # directory, logs/<date-time>-node<N>/, so the reference results are kept.
 # Run on an idle machine.
 
@@ -23,12 +24,12 @@ while getopts "n:o:h" opt; do
     case $opt in
         n) node=$OPTARG ;;
         o) out=$OPTARG ;;
-        h) sed -n '3,13s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        h) sed -n '3,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) exit 2 ;;
     esac
 done
 shift $((OPTIND - 1))
-[ $# -gt 0 ] || set -- bios bandwidth wpq
+[ $# -gt 0 ] || set -- bios bandwidth wpq watermark
 
 case $node in
     4|5|6|7) ;;
@@ -36,7 +37,7 @@ case $node in
 esac
 for test in "$@"; do
     case $test in
-        bios|bandwidth|wpq) ;;
+        bios|bandwidth|wpq|watermark) ;;
         *) echo "error: unknown test: $test" >&2; exit 2 ;;
     esac
 done
@@ -72,6 +73,18 @@ run_wpq() {
     make -C "$adxl" wpq_depth
     numactl -N "$cpu_node" -m "$node" "$adxl/build/wpq_depth" -u uncore_hbm -F 8,9,10 \
         -c "$cpu" -o "$out/wpq-depth.csv" | tee "$out/wpq-depth.txt"
+}
+
+run_watermark() {
+    # The writer comes first. Its hyperthread (b+32) comes last, so it idles longest.
+    local b=$((cpu_node * 8)) cpus o
+    cpus=$((b + 1))
+    for o in 2 3 5 6 7 0 4 34 35 36 37 38 39 33; do cpus+=",$((b + o))"; done
+    make -C "$adxl" wpq_watermark
+    numactl -N "$cpu_node" -m "$node" "$adxl/build/wpq_watermark" -u uncore_hbm -F 8,9,10 \
+        -B 12,8+14,9+15,17,18 -c "$cpus" -R 8,14 -G 500,250,190,180,160,120,100,85 -t 5 \
+        -o "$out/wpq-watermark.csv" > "$out/wpq-watermark.txt"
+    "$adxl/wpq_watermark_summary.py" "$out/wpq-watermark.csv" | tee "$out/wpq-watermark-summary.txt"
 }
 
 for test in "$@"; do

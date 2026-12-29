@@ -103,6 +103,9 @@ This saves the CPU, NUMA, DIMM, BIOS, kernel and hugepage details, the physical 
 | `adxl_check.py` | recovers the layout and checks maps |
 | `pair_bw.cpp` | measures if bank pairs share bandwidth (`make pair_bw`); options depend on the machine |
 | `wpq_depth.cpp` | measures the depth of the write pending queue with timing and uncore counters (`make wpq_depth`) |
+| `wpq_watermark.cpp` | measures when the write pending queue starts and stops draining (`make wpq_watermark`) |
+| `wpq_watermark_summary.py` | turns the CSV file of `wpq_watermark` into estimates |
+| `wpq_common.h` | code shared by the two `wpq_*` programs |
 | `collect_info.sh` | saves all useful information about a machine |
 | `machines/` | maps and results, by machine and memory type |
 

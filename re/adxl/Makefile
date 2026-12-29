@@ -4,7 +4,8 @@
 #   make load       build and insert the module (uses sudo)
 #   make unload     remove the module (uses sudo)
 #   make pair_bw    build build/pair_bw, the bandwidth test (optional)
-#   make wpq_depth  build build/wpq_depth, the write queue test (optional)
+#   make wpq_depth  build build/wpq_depth, the write queue depth test (optional)
+#   make wpq_watermark  build the write queue watermark test (optional)
 #
 # All output goes to build/. Delete that directory to start over.
 #
@@ -39,10 +40,10 @@ $(BUILD)/pair_bw: pair_bw.cpp ../bank_mapping.h
 	@mkdir -p $(BUILD)
 	$(CXX) -O3 -std=c++17 -Wall -I.. $< -o $@
 
-wpq_depth: $(BUILD)/wpq_depth
+wpq_depth wpq_watermark: %: $(BUILD)/%
 
-$(BUILD)/wpq_depth: wpq_depth.cpp
+$(BUILD)/wpq_%: wpq_%.cpp wpq_common.h
 	@mkdir -p $(BUILD)
 	$(CXX) -O2 -std=c++17 -Wall -pthread $< -o $@
 
-.PHONY: all module load unload pair_bw wpq_depth
+.PHONY: all module load unload pair_bw wpq_depth wpq_watermark
