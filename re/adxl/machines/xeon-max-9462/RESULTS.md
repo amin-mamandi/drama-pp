@@ -132,14 +132,22 @@ The period stays the same while the write rate changes. The highest level (in us
 - hidden counters
 - bank isolation under writes
 
-We repeated these nine tests on DDR5. [ddr5/README.md](ddr5/README.md#controller-tests) compares the two memories.
+We repeated these nine tests and tests 10 to 13 on DDR5. [ddr5/README.md](ddr5/README.md#controller-tests) compares the two memories.
 
-Four more tests ran on HBM2e only:
+Tests 10 to 13 follow the path from the core:
 
 - [Test 10](hbm2e/10-core-to-wpq/README.md) follows writes from the core to the WPQ.
 - [Test 11](hbm2e/11-wpq-hits/README.md) examines lines that are still in the WPQ.
 - [Test 12](hbm2e/12-full-tor/README.md) examines the counters of a full TOR.
 - [Test 13](hbm2e/13-l3-hit-wait/README.md) shows that even L3 hits then wait in the ingress queue of the CHA.
+
+Tests 14 to 18 ran on HBM2e only. They ask what a control mechanism must measure, and how fast it must react:
+
+- [Test 14](hbm2e/14-same-queue-more-banks/README.md): the WPQ level alone does not show the harm. The number of banks matters.
+- [Test 15](hbm2e/15-rows-not-requests/README.md): a write costs about 52 ns of bank time for a new row, plus 9 ns per line.
+- [Test 16](hbm2e/16-who-is-the-cause/README.md): the core with the highest bandwidth is often not the cause.
+- [Test 17](hbm2e/17-pause-the-writer/README.md): a fast, short pause of the writers protects other cores at almost no cost.
+- [Test 18](hbm2e/18-how-fast/README.md): the harm starts within 0.4-1.1 us.
 
 The [CHA map](cha-map/README.md) gives the CHA of each address and the place of each CHA on the chip.
 
@@ -175,13 +183,13 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - **HBM2e:** both maps are equivalent.
 - **Bank partitioning does not isolate writes on HBM2e.** One thread that writes to one bank can take 60% of the read bandwidth of all other banks in the pseudo-channel ([9-bank-isolation](hbm2e/9-bank-isolation/README.md)).
 - **The same holds on DDR5.** One thread wrote 0.69 GB/s to one bank. It took 75% of the read bandwidth of the other tested banks, even in the other DIMM ([9-bank-isolation](ddr5/9-bank-isolation/README.md)).
-- **A full WPQ hurts the whole SNC cluster (HBM2e).** Writes then fill the request tables of the L3 slices. In the test, one thread flooded one bank. The L3-hit throughput of another core fell from 454 to 16 reads/us, and its DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). Below about 1 GB/s per bank, this does not happen.
+- **A full WPQ hurts the whole SNC cluster.** Writes then fill the request tables of the L3 slices. In the test, one thread flooded one bank. The L3-hit throughput of another core fell from 454 to 16 reads/us, and its DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). With one writer to one bank, this does not happen below about 1 GB/s. DDR5 behaves in the same way, with a limit of about 0.7 GB/s ([ddr5/10-core-to-wpq](ddr5/10-core-to-wpq/README.md)).
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
 - **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/logs/row-size-test.txt`).
 
 ## 7. Limits
 
-- We tested only node 2 (DDR5) and node 4 (HBM2e) in full. The nine controller tests ran on nodes 0 and 4.
+- We tested only node 2 (DDR5) and node 4 (HBM2e) in full. The controller tests ran on nodes 0 and 4.
 - We measured the WPQ depth on two pseudo-channels per memory type.
 - Another user had a job on the machine during the WPQ tests. HBM2e was almost idle, but DDR5 was in use. This affects the DDR5 burst timing, not the depth.
 - We measured the drain marks for one access pattern, on two HBM2e pseudo-channels. On DDR5 the high mark comes from bursts to one bank.

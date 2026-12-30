@@ -29,7 +29,7 @@ Apply these to `physical address - 0x80000000`.
 
 ## Controller tests
 
-We repeated the nine tests from HBM2e on DDR5 on 2026-12-29:
+We repeated tests 1 to 13 from HBM2e on DDR5 on 2026-12-29 and 2026-12-30:
 
 | Test | DDR5 | HBM2e |
 |---|---|---|
@@ -43,16 +43,22 @@ We repeated the nine tests from HBM2e on DDR5 on 2026-12-29:
 | 7: write age classes change at | 1.4, 1.6, 2.0 us | 1.9, 2.4, 2.8 us |
 | [8-hidden-counters](8-hidden-counters/README.md) | same codes, except refresh | see its page |
 | [9-bank-isolation](9-bank-isolation/README.md): reads left in other banks, one-bank writer | **25%** at 0.69 GB/s | 36-41% at about 0.9 GB/s |
+| [10-core-to-wpq](10-core-to-wpq/README.md): L3 hits of another core, one-bank writer | 446 to **15** reads/us | 454 to 16 reads/us |
+| 10: TOR entries for writes, per CHA | 26 | 26 |
+| [11-wpq-hits](11-wpq-hits/README.md): a second write merges for | about 1 us | about 2 us |
+| 11: read of a waiting line | sends the full read | sends half of the read |
+| [12-full-tor](12-full-tor/README.md): rejects at a full TOR | none | none |
+| [13-l3-hit-wait](13-l3-hit-wait/README.md): L3 hit latency with 1 / 4 writers, one CHA | 0.68 / 2.6-2.9 us | 0.45 / 1.8 us |
 
 **Setup:**
 
-- 8 GiB in 2 MiB pages on **node 0** (the bank and queue-depth tests above used node 2), with CPUs of node 0.
+- 8 GiB (tests 10, 12 and 13: 7 GiB) in 2 MiB pages on **node 0** (the bank and queue-depth tests above used node 2), with CPUs of node 0.
 - The tests ran on an idle machine. Other programs used 0.01-0.26 GB/s of the tested channel.
 - Each run uses 32 of the 128 banks of a sub-channel, in both DIMMs and both ranks. Per-bank counters keep the rows of the main bank in one physical bank, because timing cannot separate BA1 pairs.
 - DDR5 and HBM2e share the code in [hbm2e/common](../hbm2e/common/README.md).
 
 ```bash
-# from the xeon-max-9462 directory, no root, about 2.5 minutes for all tests
+# from the xeon-max-9462 directory, no root, about 4 minutes for all tests
 MEM=ddr5 hbm2e/common/run.sh          # data goes to ddr5/<test>/logs/, figures to ddr5/<test>/
 MEM=ddr5 hbm2e/common/run.sh 7 9      # only tests 7 and 9
 ```

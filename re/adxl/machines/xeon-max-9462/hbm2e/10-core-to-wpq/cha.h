@@ -1,6 +1,7 @@
 // CHA counters, and the CHA (home agent and L3 slice) that each line belongs to.
 #ifndef CHA_H
 #define CHA_H
+#define LAB_GB 7         // DDR5 only: leave some of the 8 GiB of huge pages for the other memory of these tests
 #include "../common/lab.h"
 
 // CHA events have a long umask: bits 0-7 go to config bits 8-15, the rest to bits 32 up.
@@ -11,6 +12,16 @@ static const u64 kTorWriteInserts = cha_event(0x35, 0xc867ff01);    // TOR_INSER
 static const u64 kTorCores = cha_event(0x36, 0xc001ff01);           // TOR_OCCUPANCY.IA: all requests of cores
 static const u64 kIngress = 0x0111;                                 // RXC_OCCUPANCY.IRQ of earlier Xeons; not in the list for this CPU
 static const int kMaxLevel = 31;                                    // the threshold field of CHA counters has 5 bits
+
+// One bank with random rows takes one write per kBankNs. At kNotFullGap cycles between
+// writes, one writer stays a little below that rate, so the WPQ does not stay full.
+#ifdef DDR5
+static const double kBankNs = 91.5, kFullGbps = 0.68;
+static const int kNotFullGap = 262;
+#else
+static const double kBankNs = 61, kFullGbps = 1.03;
+static const int kNotFullGap = 175;
+#endif
 
 struct Chas {
     std::vector<Unit> units;                                        // those that get lines of this node

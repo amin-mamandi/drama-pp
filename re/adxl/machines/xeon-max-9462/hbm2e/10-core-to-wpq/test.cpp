@@ -152,7 +152,7 @@ int main() {
         FILE* f = open_csv("bursts.csv");
         fprintf(f, "chas,burst,wpq_peak,tor_peak,ingress_peak,issue_ns\n");
         printf("\npart 3, one burst to one bank, highest level in each queue:\n%5s %6s | %4s %4s %8s | %s\n", "CHAs", "burst", "WPQ", "TOR", "ingress", "ns until the core has taken all writes");
-        const double period = 60;                       // us
+        const double period = kBankNs > 80 ? 90 : 60;    // us; longer than one bank needs for the longest burst
         double bank_rate;                               // writes per us of one bank, when flooded
         {
             Load l;
@@ -276,6 +276,15 @@ int main() {
         fclose(f);
     }
 
+#ifdef DDR5
+    const char* const kOtherBankName = "DDR5, same sub-channel, other bank", *const kOtherChannelName = "DDR5, other channel", *const kOtherMemoryName = "HBM";
+    char* other_memory = memory_on(4, 256UL << 20);
+    const char* const kNotFull = "1 writer, 0.66 GB/s, not full";
+#else
+    const char* const kOtherBankName = "HBM, same pseudo-channel, other bank", *const kOtherChannelName = "HBM, other channel", *const kOtherMemoryName = "DDR5";
+    char* other_memory = ddr;
+    const char* const kNotFull = "1 writer, 1.0 GB/s, not full";
+#endif
     // ---- Part 6: who waits? Reads of other cores, split by CHA --------------------------
     struct Target { const char* name; Lines hot, rest; bool l3; };
     std::vector<Target> targets;
@@ -287,12 +296,12 @@ int main() {
     Lines x;
     for (size_t r = 0; r < 512; ++r) for (int b = 1; b < 16; ++b) x.push_back(lab.at(r, b));
     std::shuffle(x.begin(), x.end(), rng);
-    add("HBM, same pseudo-channel, other bank", x, false);
+    add(kOtherBankName, x, false);
     for (char*& p : x) p = flip(p, kOtherChannel);
-    add("HBM, other channel", x, false);
+    add(kOtherChannelName, x, false);
     x.clear();
-    for (int i = 0; i < 8000; ++i) x.push_back(ddr + (rng() % (4UL << 20)) * 64);
-    add("DDR5", x, false);
+    for (int i = 0; i < 8000; ++i) x.push_back(other_memory + (rng() % (4UL << 20)) * 64);
+    add(kOtherMemoryName, x, false);
     x.clear();
     for (size_t i = 0; i < (8UL << 20) / 64; ++i) x.push_back(cached + 64 * i);
     std::shuffle(x.begin(), x.end(), rng);
@@ -309,7 +318,7 @@ int main() {
     FILE* g = open_csv("throughput.csv");
     fprintf(g, "flood,target,reads_per_us\n");
     printf("\npart 6, reads of another core: median, 90%%, 99%% latency (ns)\n");
-    for (const Flood& w : std::vector<Flood>{{"idle", 0, false, false, 0}, {"1 writer, 1.0 GB/s, not full", 1, false, false, 175}, {"1 writer, one CHA", 1, false, false, 0}, {"4 writers, one CHA", 4, false, false, 0},
+    for (const Flood& w : std::vector<Flood>{{"idle", 0, false, false, 0}, {kNotFull, 1, false, false, kNotFullGap}, {"1 writer, one CHA", 1, false, false, 0}, {"4 writers, one CHA", 4, false, false, 0},
              {"1 writer, all CHAs", 1, false, true, 0}, {"4 writers, all CHAs", 4, false, true, 0}, {"1 reader, one CHA", 1, true, false, 0}, {"10 readers, one CHA", 10, true, false, 0}, {"10 readers, all CHAs", 10, true, true, 0}}) {
         Load l;
         l.gap = w.gap;

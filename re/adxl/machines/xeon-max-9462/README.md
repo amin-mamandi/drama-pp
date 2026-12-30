@@ -54,7 +54,7 @@ Both memory directories use the same file names:
 | `logs/pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
 | `logs/wpq-depth*.txt`, `logs/wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
 | `logs/wpq-watermark*.txt`, `logs/wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
-| `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller. The code is in `hbm2e/` |
+| `1-read-latency/` to `13-l3-hit-wait/` (HBM2e: to `18-how-fast/`) | tests of the memory controller. The code is in `hbm2e/` |
 
 [cha-map/](cha-map/README.md) shows which CHA (L3 slice) serves an address, and where the CHAs and cores are on the chip.
 

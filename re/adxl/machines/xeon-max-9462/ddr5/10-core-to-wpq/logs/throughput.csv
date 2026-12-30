@@ -1,0 +1,37 @@
+flood,target,reads_per_us
+"idle","DDR5, same sub-channel, other bank",18.56
+"idle","DDR5, other channel",18.56
+"idle","HBM",18.78
+"idle","L3 hit",446.05
+"1 writer, 0.66 GB/s, not full","DDR5, same sub-channel, other bank",15.98
+"1 writer, 0.66 GB/s, not full","DDR5, other channel",18.58
+"1 writer, 0.66 GB/s, not full","HBM",18.75
+"1 writer, 0.66 GB/s, not full","L3 hit",443.68
+"1 writer, one CHA","DDR5, same sub-channel, other bank",7.21
+"1 writer, one CHA","DDR5, other channel",8.82
+"1 writer, one CHA","HBM",8.73
+"1 writer, one CHA","L3 hit",62.76
+"4 writers, one CHA","DDR5, same sub-channel, other bank",1.87
+"4 writers, one CHA","DDR5, other channel",1.91
+"4 writers, one CHA","HBM",1.86
+"4 writers, one CHA","L3 hit",3.64
+"1 writer, all CHAs","DDR5, same sub-channel, other bank",1.40
+"1 writer, all CHAs","DDR5, other channel",1.47
+"1 writer, all CHAs","HBM",1.54
+"1 writer, all CHAs","L3 hit",14.82
+"4 writers, all CHAs","DDR5, same sub-channel, other bank",0.42
+"4 writers, all CHAs","DDR5, other channel",0.47
+"4 writers, all CHAs","HBM",0.48
+"4 writers, all CHAs","L3 hit",6.55
+"1 reader, one CHA","DDR5, same sub-channel, other bank",18.59
+"1 reader, one CHA","DDR5, other channel",18.64
+"1 reader, one CHA","HBM",18.82
+"1 reader, one CHA","L3 hit",446.35
+"10 readers, one CHA","DDR5, same sub-channel, other bank",2.08
+"10 readers, one CHA","DDR5, other channel",2.08
+"10 readers, one CHA","HBM",2.04
+"10 readers, one CHA","L3 hit",2.46
+"10 readers, all CHAs","DDR5, same sub-channel, other bank",3.91
+"10 readers, all CHAs","DDR5, other channel",18.21
+"10 readers, all CHAs","HBM",18.84
+"10 readers, all CHAs","L3 hit",444.06

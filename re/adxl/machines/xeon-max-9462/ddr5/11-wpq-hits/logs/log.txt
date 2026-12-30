@@ -1,0 +1,124 @@
+ 01:28:00 up 36 days, 10:14, 10 users,  load average: 2.12, 1.29, 1.12
+Wed Dec 30 01:28:00 AM UTC 2026
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 653 cycles, same bank about 831, threshold 742
+384 rows in one bank; uncore_imc_0 pseudo-channel 0 gets 94% of the test writes
+row conflicts: typical pair 642 cycles, same bank about 753, threshold 697
+204 of 384 pages are in the same physical bank (counter 0xb0, umask 0x50)
+199 of 384 pages are in the same physical bank (counter 0xb0, umask 0x57)
+traffic of other programs on this channel: 0.012 GB/s
+per-bank counters: reads 0xb0, writes 0xb8, umask 0x50
+
+0 readers in other banks; commands to bank 0 per round (one line = 1)
+case                        delay | reads writes | read hit write hit | inserts entries | read latency p50, p90 (ns)
+write                         0.2 |  0.00   1.00 |     0.00      0.00 |    1.94   0.007 | 0 0
+read                          0.2 |  1.00   0.00 |     0.00      0.00 |    1.06   0.005 | 133 166
+write, read it                0.2 |  1.00   1.00 |     0.01      0.00 |    1.93   0.007 | 114 138
+write, read it                0.5 |  1.00   1.00 |     0.00      0.00 |    1.95   0.007 | 131 161
+write, read it                1.0 |  1.06   1.06 |     0.00      0.00 |    1.93   0.007 | 131 164
+write, read it                1.5 |  1.02   1.02 |     0.00      0.00 |    2.13   0.008 | 131 164
+write, read it                2.0 |  1.00   1.00 |     0.00      0.00 |    1.93   0.007 | 131 167
+write, read it                2.5 |  1.00   1.00 |     0.00      0.00 |    2.06   0.008 | 132 163
+write, read it                3.0 |  1.00   1.00 |     0.00      0.00 |    1.99   0.007 | 132 164
+write, read it                3.5 |  1.00   1.00 |     0.00      0.00 |    1.98   0.007 | 132 164
+write, read it                4.0 |  1.00   1.00 |     0.00      0.00 |    1.94   0.007 | 131 165
+write, read it                5.0 |  1.00   1.00 |     0.00      0.00 |    1.95   0.007 | 132 166
+write, read it               10.0 |  1.00   1.00 |     0.00      0.00 |    1.94   0.007 | 132 161
+write, read another line      0.2 |  1.00   1.00 |     0.00      0.00 |    2.07   0.007 | 151 202
+write, read another line      0.5 |  1.00   1.00 |     0.00      0.00 |    1.94   0.007 | 150 173
+write, read another line      1.0 |  1.00   1.00 |     0.00      0.00 |    1.98   0.007 | 150 170
+write, read another line      1.5 |  1.00   1.00 |     0.00      0.00 |    1.93   0.007 | 135 173
+write, read another line      2.0 |  1.00   1.00 |     0.00      0.00 |    1.93   0.007 | 133 169
+write, read another line      2.5 |  1.06   1.06 |     0.00      0.00 |    1.93   0.007 | 134 166
+write, read another line      3.0 |  1.02   1.02 |     0.00      0.00 |    1.94   0.007 | 133 164
+write, read another line      3.5 |  1.05   1.01 |     0.00      0.00 |    1.94   0.007 | 133 165
+write, read another line      4.0 |  1.00   1.00 |     0.00      0.00 |    1.93   0.007 | 133 166
+write, read another line      5.0 |  1.00   1.00 |     0.00      0.00 |    1.95   0.007 | 134 166
+write, read another line     10.0 |  1.00   1.00 |     0.00      0.00 |    1.94   0.007 | 134 170
+write, write it again         0.2 |  0.00   2.00 |     0.00      0.01 |    2.93   0.009 | 0 0
+write, write it again         0.5 |  0.00   2.00 |     0.00      0.00 |    2.92   0.009 | 0 0
+write, write it again         1.0 |  0.00   2.00 |     0.00      0.00 |    2.93   0.009 | 0 0
+write, write it again         1.5 |  0.00   2.00 |     0.00      0.00 |    2.92   0.010 | 0 0
+write, write it again         2.0 |  0.00   2.00 |     0.00      0.00 |    2.94   0.010 | 0 0
+write, write it again         2.5 |  0.00   2.00 |     0.00      0.00 |    2.93   0.010 | 0 0
+write, write it again         3.0 |  0.00   2.00 |     0.00      0.00 |    2.92   0.010 | 0 0
+write, write it again         3.5 |  0.00   2.00 |     0.00      0.00 |    2.92   0.010 | 0 0
+write, write it again         4.0 |  0.09   2.08 |     0.00      0.00 |    2.93   0.010 | 0 0
+write, write it again         5.0 |  0.02   2.01 |     0.00      0.00 |    2.94   0.010 | 0 0
+write, write it again        10.0 |  0.00   2.00 |     0.00      0.00 |    2.92   0.010 | 0 0
+
+4 readers in other banks; commands to bank 0 per round (one line = 1)
+case                        delay | reads writes | read hit write hit | inserts entries | read latency p50, p90 (ns)
+write                         0.2 |  0.00   1.00 |     0.21      0.00 |    2.71   0.224 | 0 0
+read                          0.2 |  1.00   0.00 |     0.01      0.00 |    1.80   0.160 | 132 250
+write, read it                0.2 |  1.00   1.00 |     1.22      0.00 |    2.81   0.242 | 116 233
+write, read it                0.5 |  1.00   1.00 |     1.16      0.00 |    2.86   0.250 | 116 236
+write, read it                1.0 |  1.00   1.00 |     1.08      0.00 |    2.81   0.243 | 120 238
+write, read it                1.5 |  1.00   1.00 |     0.90      0.00 |    2.85   0.246 | 124 266
+write, read it                2.0 |  1.00   1.00 |     0.58      0.00 |    2.82   0.243 | 133 290
+write, read it                2.5 |  1.00   1.00 |     0.32      0.00 |    2.82   0.244 | 133 276
+write, read it                3.0 |  1.00   1.00 |     0.26      0.00 |    2.84   0.244 | 130 248
+write, read it                3.5 |  1.00   1.00 |     0.26      0.00 |    2.83   0.246 | 130 250
+write, read it                4.0 |  1.00   1.00 |     0.26      0.00 |    2.87   0.248 | 130 246
+write, read it                5.0 |  1.00   1.00 |     0.27      0.00 |    2.81   0.244 | 130 254
+write, read it               10.0 |  1.00   1.00 |     0.26      0.00 |    2.82   0.243 | 129 244
+write, read another line      0.2 |  1.00   1.00 |     0.25      0.00 |    2.83   0.244 | 132 244
+write, read another line      0.5 |  1.00   1.00 |     0.26      0.00 |    2.82   0.246 | 132 253
+write, read another line      1.0 |  1.00   1.00 |     0.26      0.00 |    2.81   0.244 | 132 249
+write, read another line      1.5 |  1.00   1.00 |     0.25      0.00 |    2.82   0.244 | 139 289
+write, read another line      2.0 |  1.00   1.00 |     0.27      0.00 |    2.82   0.245 | 146 316
+write, read another line      2.5 |  1.00   1.00 |     0.25      0.00 |    2.81   0.246 | 137 279
+write, read another line      3.0 |  1.00   1.00 |     0.25      0.00 |    3.44   0.293 | 132 253
+write, read another line      3.5 |  1.00   1.00 |     0.25      0.00 |    2.83   0.245 | 133 256
+write, read another line      4.0 |  1.00   1.00 |     0.26      0.00 |    2.81   0.244 | 133 251
+write, read another line      5.0 |  1.00   1.00 |     0.26      0.00 |    2.82   0.244 | 134 251
+write, read another line     10.0 |  1.00   1.00 |     0.25      0.00 |    2.91   0.254 | 131 251
+write, write it again         0.2 |  0.00   1.05 |     1.21      0.96 |    3.80   0.247 | 0 0
+write, write it again         0.5 |  0.00   1.10 |     1.16      0.91 |    3.81   0.251 | 0 0
+write, write it again         1.0 |  0.00   1.17 |     1.10      0.84 |    3.83   0.259 | 0 0
+write, write it again         1.5 |  0.00   1.36 |     0.98      0.70 |    3.83   0.267 | 0 0
+write, write it again         2.0 |  0.00   1.68 |     0.69      0.42 |    3.81   0.292 | 0 0
+write, write it again         2.5 |  0.00   1.96 |     0.51      0.08 |    3.83   0.320 | 0 0
+write, write it again         3.0 |  0.00   2.00 |     0.48      0.00 |    3.81   0.328 | 0 0
+write, write it again         3.5 |  0.00   2.00 |     0.48      0.00 |    3.81   0.329 | 0 0
+write, write it again         4.0 |  0.00   2.00 |     0.49      0.00 |    3.82   0.329 | 0 0
+write, write it again         5.0 |  0.00   2.00 |     0.50      0.00 |    3.83   0.331 | 0 0
+write, write it again        10.0 |  0.00   2.00 |     0.50      0.00 |    3.82   0.332 | 0 0
+
+11 readers in other banks; commands to bank 0 per round (one line = 1)
+case                        delay | reads writes | read hit write hit | inserts entries | read latency p50, p90 (ns)
+write                         0.2 |  0.00   1.00 |     0.32      0.00 |    2.86   0.297 | 0 0
+read                          0.2 |  1.00   0.00 |     0.02      0.00 |    1.85   0.194 | 276 394
+write, read it                0.2 |  1.00   1.00 |     1.32      0.00 |    2.85   0.296 | 260 376
+write, read it                0.5 |  1.00   1.00 |     1.31      0.00 |    2.85   0.297 | 259 370
+write, read it                1.0 |  1.00   1.00 |     1.30      0.00 |    2.86   0.297 | 264 383
+write, read it                1.5 |  1.00   1.00 |     1.11      0.00 |    2.85   0.297 | 276 465
+write, read it                2.0 |  1.00   1.00 |     0.64      0.00 |    2.85   0.296 | 301 506
+write, read it                2.5 |  1.00   1.00 |     0.35      0.00 |    2.85   0.297 | 294 439
+write, read it                3.0 |  1.00   1.00 |     0.32      0.00 |    2.85   0.297 | 279 399
+write, read it                3.5 |  1.00   1.00 |     0.32      0.00 |    2.91   0.302 | 277 387
+write, read it                4.0 |  1.00   1.00 |     0.33      0.00 |    2.86   0.297 | 275 389
+write, read it                5.0 |  1.00   1.00 |     0.33      0.00 |    2.85   0.295 | 274 387
+write, read it               10.0 |  1.00   1.00 |     0.36      0.00 |    2.85   0.296 | 276 396
+write, read another line      0.2 |  1.00   1.00 |     0.36      0.00 |    2.85   0.295 | 278 394
+write, read another line      0.5 |  1.00   1.00 |     0.33      0.00 |    2.85   0.297 | 278 393
+write, read another line      1.0 |  1.00   1.00 |     0.32      0.00 |    2.85   0.297 | 275 401
+write, read another line      1.5 |  1.00   1.00 |     0.33      0.00 |    2.85   0.296 | 299 524
+write, read another line      2.0 |  1.00   1.00 |     0.37      0.00 |    2.85   0.296 | 324 570
+write, read another line      2.5 |  1.00   1.00 |     0.35      0.00 |    2.85   0.297 | 299 465
+write, read another line      3.0 |  1.00   1.00 |     0.32      0.00 |    2.87   0.298 | 282 403
+write, read another line      3.5 |  1.00   1.00 |     0.32      0.00 |    2.85   0.296 | 278 393
+write, read another line      4.0 |  1.00   1.00 |     0.32      0.00 |    2.86   0.298 | 276 391
+write, read another line      5.0 |  1.00   1.00 |     0.33      0.00 |    2.85   0.297 | 279 390
+write, read another line     10.0 |  1.00   1.00 |     0.33      0.00 |    2.85   0.296 | 277 390
+write, write it again         0.2 |  0.00   1.00 |     1.32      1.00 |    3.85   0.296 | 0 0
+write, write it again         0.5 |  0.00   1.00 |     1.32      1.00 |    3.85   0.296 | 0 0
+write, write it again         1.0 |  0.00   1.00 |     1.32      0.99 |    3.86   0.298 | 0 0
+write, write it again         1.5 |  0.00   1.14 |     1.19      0.94 |    3.84   0.301 | 0 0
+write, write it again         2.0 |  0.00   1.56 |     0.86      0.64 |    3.84   0.332 | 0 0
+write, write it again         2.5 |  0.00   1.93 |     0.59      0.18 |    3.85   0.376 | 0 0
+write, write it again         3.0 |  0.00   2.00 |     0.60      0.01 |    3.85   0.397 | 0 0
+write, write it again         3.5 |  0.00   2.00 |     0.61      0.00 |    3.84   0.398 | 0 0
+write, write it again         4.0 |  0.01   2.00 |     0.64      0.00 |    3.86   0.400 | 0 0
+write, write it again         5.0 |  0.00   2.00 |     0.60      0.00 |    3.85   0.399 | 0 0
+write, write it again        10.0 |  0.00   2.00 |     0.64      0.00 |    3.85   0.397 | 0 0

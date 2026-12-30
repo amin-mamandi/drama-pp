@@ -48,7 +48,7 @@ int main() {
     fprintf(g, "case,requests,level,share_of_cycles\n");
     struct Kind { const char* name; u64 umask; };
     const std::vector<Kind> kinds = {{"all", 0xc001ffff}, {"cores", 0xc001ff01}, {"non-temporal writes", 0xc867ff01}};
-    for (const Case& c : std::vector<Case>{{"idle", 0, 0, 0, 0}, {"1 writer, not full", 1, 0, 175, 0}, {"4 writers", 4, 0, 0, 0}, {"8 readers", 0, 8, 0, 0},
+    for (const Case& c : std::vector<Case>{{"idle", 0, 0, 0, 0}, {"1 writer, not full", 1, 0, kNotFullGap, 0}, {"4 writers", 4, 0, 0, 0}, {"8 readers", 0, 8, 0, 0},
              {"6 evictors", 0, 0, 0, 6}, {"4 writers, 1 evictor", 4, 0, 0, 1}, {"4 writers, 6 evictors", 4, 0, 0, 6}}) {
         Load l;
         l.gap = c.gap;

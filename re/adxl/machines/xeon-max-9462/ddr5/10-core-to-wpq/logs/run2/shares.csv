@@ -1,0 +1,5 @@
+threads_cha0,threads_cha1,waiting_cha0,waiting_cha1,writes_per_us_cha0,writes_per_us_cha1
+1,1,32.66,32.69,5.425,5.437
+2,1,40.61,32.66,5.437,5.426
+3,1,49.20,32.78,5.436,5.424
+6,1,56.70,4.63,7.774,3.080

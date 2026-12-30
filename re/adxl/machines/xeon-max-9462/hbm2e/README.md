@@ -42,7 +42,7 @@ Apply these to `physical address - 0x80000000`.
 | [wpq-watermark-queue-level.pdf](wpq-watermark-queue-level.pdf) | second run: share of time with at least N writes in the queue |
 | [wpq-watermark-drain-period.pdf](wpq-watermark-drain-period.pdf) | second run: time between two drains to nearly empty |
 | [wpq-watermark-drain-marks.pdf](wpq-watermark-drain-marks.pdf) | second run: how often the queue rises to each level |
-| `1-read-latency/` to `13-l3-hit-wait/` | tests of the memory controller and the path to it, each with README, code, figures and `logs/` |
+| `1-read-latency/` to `18-how-fast/` | tests of the memory controller and the path to it, each with README, code, figures and `logs/` |
 | `common/` | [overview](common/README.md), shared code and run script of these tests |
 | `run.sh` | repeats the bank, bandwidth and write queue tests |
 

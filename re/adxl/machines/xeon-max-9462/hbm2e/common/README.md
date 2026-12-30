@@ -15,6 +15,11 @@
 | [11-wpq-hits](../11-wpq-hits/README.md) | What happens to a line that is still in the WPQ? | A read saves one of its two DRAM commands. A second write merges, up to about 2-3 us. |
 | [12-full-tor](../12-full-tor/README.md) | What do the counters show when a TOR is full? | The reject counters show nothing. The TOR has more than 26 entries, but writes get only 26. |
 | [13-l3-hit-wait](../13-l3-hit-wait/README.md) | Where does an L3 hit wait when the WPQ is full? | In the CHA ingress queue, behind older requests. In the TOR it takes only 12 ns. |
+| [14-same-queue-more-banks](../14-same-queue-more-banks/README.md) | Is a full WPQ enough to hurt other cores? | No. With one writer, one bank leaves 3% of the L3 hits, and 16 banks leave 81%, at the same WPQ level. |
+| [15-rows-not-requests](../15-rows-not-requests/README.md) | Does the harm follow the writes or the rows? | The bank time: about 52 ns per row plus 9 ns per line. |
+| [16-who-is-the-cause](../16-who-is-the-cause/README.md) | Is the core with the highest bandwidth the cause? | No. 4 x 17 GB/s is harmless, and 1.05 GB/s to one bank is not. |
+| [17-pause-the-writer](../17-pause-the-writer/README.md) | Does a short pause of the writers help? | Yes, for 0.3% of the write rate, if it comes fast enough. A software monitor is too slow. |
+| [18-how-fast](../18-how-fast/README.md) | How fast does the harm start? | In 0.4-1.1 us. It lasts until the bank has written the burst. |
 
 The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 
@@ -44,7 +49,7 @@ The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 common/run.sh             # all tests, a few minutes, no root
 common/run.sh 3 6         # only tests 3 and 6
 OUT=run2 common/run.sh    # keep the main results, write to logs/run2/ in each test
-MEM=ddr5 common/run.sh    # tests 1 to 9 on DDR5, results in ../ddr5/<test>/
+MEM=ddr5 common/run.sh    # tests 1 to 13 on DDR5, results in ../ddr5/<test>/
 ../plot-all.sh             # draw all figures again, no measurements
 ```
 
@@ -52,4 +57,4 @@ This needs 4 GiB in 2 MiB pages on node 4, `perf_event_paranoid` at 0 or lower, 
 
 Each test also has its own `run.sh`. Data goes to `<test>/logs/`, figures to `<test>/*.pdf`.
 
-`lab.h` has the shared code. The plot style is in [`plotstyle.py`](../../../../plotstyle.py): every plot fits one column of a two-column paper, and `save()` puts the legend where nothing is drawn. Each run tests one pseudo-channel. The memory that the kernel gives determines which one.
+`lab.h` has the shared code. `victim.h` has the writers and the victim core of tests 14 to 18. The plot style is in [`plotstyle.py`](../../../../plotstyle.py): every plot fits one column of a two-column paper, and `save()` puts the legend where nothing is drawn. Each run tests one pseudo-channel. The memory that the kernel gives determines which one.

@@ -9,7 +9,7 @@
 
 static const std::vector<int> kWriters = {1, 2, 3, 5};
 static const u64 kHitInserts = cha_event(0x35, 0xc817fd01), kHitOccupancy = cha_event(0x36, 0xc817fd01);    // IA_HIT_DRD
-static const double kDrainNs = 61;                      // a full bank takes one write per 61 ns (test 10)
+static const double kDrainNs = kBankNs;                 // a full bank takes one write in this time (test 10)
 
 static inline void demote(char* p) { asm volatile(".byte 0x0f, 0x1c, 0x00" : : "a"(p)); }   // cldemote: L2 -> L3
 static double sum(const std::vector<double>& v) { double s = 0; for (double x : v) s += x; return s; }
@@ -67,7 +67,7 @@ int main() {
     printf("\n%4s %7s %5s | %5s %7s | %8s %8s | %7s %7s %7s | %8s %10s %9s\n", "CHAs", "writers", "GB/s", "TOR", "ingress", "loads/us", "hits/us", "mean", "median", "99%", "in TOR", "before TOR", "expected");
     struct Case { int all, writers, gap; };
     double idle[2] = {0, 0}, idle_tor[2] = {0, 0};
-    for (const Case& c : std::vector<Case>{{0, 0, 0}, {0, 1, 175}, {0, 1, 0}, {0, 2, 0}, {0, 3, 0}, {0, 4, 0}, {1, 0, 0}, {1, 1, 175}, {1, 1, 0}, {1, 2, 0}, {1, 4, 0}}) {
+    for (const Case& c : std::vector<Case>{{0, 0, 0}, {0, 1, kNotFullGap}, {0, 1, 0}, {0, 2, 0}, {0, 3, 0}, {0, 4, 0}, {1, 0, 0}, {1, 1, kNotFullGap}, {1, 1, 0}, {1, 2, 0}, {1, 4, 0}}) {
         Load l;
         l.gap = c.gap;
         for (int i = 0; i < c.writers; ++i) {
@@ -138,9 +138,9 @@ int main() {
         // Requests ahead of the read: the average of the queue without the read itself.
         const double ahead = ingress - inserts * std::max(before, 0.) * 1e-9, expected = c.all ? 0 : ahead * kDrainNs;
         printf("%4d %7d %5.2f | %5.1f %7.1f | %8.2f %8.2f | %7.0f %7.0f %7.0f | %8.1f %10.0f ", c.all ? 10 : 1, c.writers, gb, tor, ingress, loads * 1e-6, inserts * 1e-6, mean, quantile(ns, .5), quantile(ns, .99), in_tor, before);
-        if (c.all || !tor || gb < 1.03) printf("%9s   (%d windows)\n", "-", quiet); else printf("%9.0f   (%d windows)\n", expected, quiet);
+        if (c.all || !tor || gb < kFullGbps) printf("%9s   (%d windows)\n", "-", quiet); else printf("%9.0f   (%d windows)\n", expected, quiet);
         fprintf(f, "%d,%d,%.3f,%.2f,%.2f,%.3f,%.3f,%.1f,%.1f,%.1f,%.2f,%.1f,", c.all ? 10 : 1, c.writers, gb, tor, ingress, loads * 1e-6, inserts * 1e-6, mean, quantile(ns, .5), quantile(ns, .99), in_tor, before);
-        if (c.all || gb < 1.03) fprintf(f, ",%d\n", quiet); else fprintf(f, "%.1f,%d\n", expected, quiet);
+        if (c.all || gb < kFullGbps) fprintf(f, ",%d\n", quiet); else fprintf(f, "%.1f,%d\n", expected, quiet);
     }
     fclose(f);
 }

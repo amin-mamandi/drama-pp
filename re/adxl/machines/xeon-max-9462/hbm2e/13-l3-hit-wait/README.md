@@ -54,7 +54,7 @@ This continues [test 10](../10-core-to-wpq/README.md), which explains the CHA, t
 - The expected wait is 4-6% too high with 2 to 4 writers. We did not look for the reason.
 - With all ten CHAs, up to about 20% of the counted hits come from other programs. This affects only the time in the TOR, not the latency.
 - "Before the TOR" also includes any wait on the way to the CHA. With one CHA, the queue length explains all of it.
-- We tested one reader with one read at a time, and only HBM2e writers.
+- We tested one reader with one read at a time, and HBM2e writers. The [DDR5 page](../../ddr5/13-l3-hit-wait/README.md) has the results for DDR5 writers.
 
 ## Figures
 

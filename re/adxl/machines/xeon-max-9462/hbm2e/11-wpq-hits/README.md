@@ -35,7 +35,7 @@ The table is for 11 readers. It gives the commands to bank 0 per round:
 - **A read hit does not force the write to leave.** The average number of WPQ entries is the same with and without the read.
 - **A merge does not restart the age.** A write that is repeated after 2 us leaves at about the same time as one that is not repeated. Restarting would keep it about 2 us longer, and the counter shows 0.1-0.2 us.
 - **Old writes do not merge.** At 3.5 us, two thirds of the second writes still find the first one in the queue, but none merges. So the queue finds the line and refuses the merge. This fits the higher priorities that a write gets at about 1.9, 2.4 and 2.8 us ([test 7](../7-write-priority/README.md)). The controller seems to lock an entry that will leave soon.
-- **The hit events work on HBM2e, with a umask.** Intel lists them only for DDR5, without one. On HBM2e, use umask 1 for PCH0 and 2 for PCH1. `WPQ_WRITE_HIT` (`0x24`) counts one per second write that finds the line. `WPQ_READ_HIT` (`0x23`) is less clear. It rises by one for a read hit **and** for a write that can merge. It stops at about 3 us, when the read still saves a command. It also counts about 0.24 per single write, for an unknown reason.
+- **The hit events work on HBM2e, with a umask.** Intel lists them only for DDR5, without one. DDR5 needs the umask too. On HBM2e, use umask 1 for PCH0 and 2 for PCH1. `WPQ_WRITE_HIT` (`0x24`) counts one per second write that finds the line. `WPQ_READ_HIT` (`0x23`) is less clear. It rises by one for a read hit **and** for a write that can merge. It stops at about 3 us, when the read still saves a command. It also counts about 0.24 per single write, for an unknown reason.
 
 ## What this means
 
@@ -45,7 +45,7 @@ The table is for 11 readers. It gives the commands to bank 0 per round:
 ## Limits
 
 - We checked the hit events on one pseudo-channel (PCH0). We expect umask 2 for PCH1, but did not test it.
-- We tested non-temporal full-line writes, single reads, and one bank. We did not test DDR5.
+- We tested non-temporal full-line writes, single reads, and one bank. The [DDR5 page](../../ddr5/11-wpq-hits/README.md) has the results for DDR5.
 
 ## Figures
 

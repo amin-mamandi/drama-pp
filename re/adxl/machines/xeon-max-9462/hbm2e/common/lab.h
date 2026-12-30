@@ -20,7 +20,10 @@ static const u64 kRefresh[2] = {0x0445, 0x2045};
 static const char* const kUnits = "uncore_imc";
 // Refreshes per round: 4 ranks x 4 same-bank refreshes (one bank of each bank group).
 static const int kLineCommands = 1, kQueue = 40, kRefreshGroups = 16, kMarkFrom = 16;
-static const size_t kBytes = 8UL << 30;
+#ifndef LAB_GB
+#define LAB_GB 8
+#endif
+static const size_t kBytes = size_t(LAB_GB) << 30;
 static const std::vector<int> kFlips = {8, 9, 20};
 #else
 static const char* const kUnits = "uncore_hbm";

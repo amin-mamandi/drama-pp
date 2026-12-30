@@ -10,8 +10,8 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if [ $# -eq 0 ]; then
-    set -- 1 2 3 4 5 6 7 8 9
-    [ "${MEM:-hbm2e}" = ddr5 ] || set -- "$@" 10 11 12 13    # checked on HBM2e only
+    set -- 1 2 3 4 5 6 7 8 9 10 11 12 13
+    [ "${MEM:-hbm2e}" = ddr5 ] || set -- "$@" 14 15 16 17 18    # checked on HBM2e only
 fi
 case ${MEM:-hbm2e} in
     hbm2e) node=4 flags="" ;;

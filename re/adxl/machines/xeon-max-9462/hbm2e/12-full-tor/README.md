@@ -6,7 +6,7 @@ This continues [test 10](../10-core-to-wpq/README.md), which explains the CHA, t
 
 ## Methodology
 
-- **Load on one CHA:** 1 or 4 writers, or 8 readers, all use one HBM bank. "Evictors" are cores that store to many DDR5 lines. Dirty lines then leave their L2 caches. This adds stores and writebacks to the same CHA.
+- **Load on one CHA:** 1 or 4 writers, or 8 readers, all use one HBM bank. "Evictors" are cores that store to many other HBM2e lines. Dirty lines then leave their L2 caches. This adds stores and writebacks to the same CHA.
 - **Rejects:** we count all 16 reasons of `RxC_IRQ0_REJECT` (`0x18`) and `RxC_IRQ1_REJECT` (`0x19`), and the total (`RxC_INSERTS.IRQ_REJ`, `0x13` umask 2).
 - **TOR levels:** we measure the share of time with at least N entries, for all requests, and for full-line writes only.
 
@@ -40,6 +40,7 @@ The table gives the share of time with at least N entries:
 - The threshold field of a CHA counter ends at 31. The TOR has at least 30 entries, but this method cannot find the full size.
 - We measure the reasons one after another, so their sum does not have to equal the total. For readers, most rejects have no reason in these two lists.
 - We did not test I/O requests.
+- [DDR5](../../ddr5/12-full-tor/README.md) gives the same limits.
 
 ## Figures
 

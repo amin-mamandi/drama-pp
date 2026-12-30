@@ -44,7 +44,7 @@ int main() {
     Lines lines, others;                                // all in bank 0, one line per row
     for (size_t r = 0; r < 256; ++r) { lines.push_back(lab.at(r, 0)); others.push_back(lab.at(r + 256, 0)); }
     const u64 reads = bank_counter(lab.unit, lab.pch, lines), writes = reads + 8;
-    const u64 pch = u64(1 + lab.pch) << 8;              // WPQ_READ_HIT and WPQ_WRITE_HIT need a umask on HBM2e: 1 for PCH0, 2 for PCH1
+    const u64 pch = u64(1 + lab.pch) << 8;              // WPQ_READ_HIT and WPQ_WRITE_HIT need a umask: 1 for PCH0, 2 for PCH1. Umask 0 never counts
     if (!reads) die("no per-bank counter reacts");
     printf("per-bank counters: reads 0x%02x, writes 0x%02x, umask 0x%02x\n", int(reads & 255), int(writes & 255), int(reads >> 8));
 
@@ -63,7 +63,7 @@ int main() {
             load.threads.emplace_back(reader, std::ref(load), i, kReaderCpus[i], l);
         }
         usleep(5000);
-        printf("\n%d readers in other banks; commands to bank 0 per round (one line = 2 commands)\n%-26s %6s | %5s %6s | %8s %9s | %7s %7s | %s\n", n, "case", "delay", "reads", "writes", "read hit", "write hit", "inserts", "entries", "read latency p50, p90 (ns)");
+        printf("\n%d readers in other banks; commands to bank 0 per round (one line = %d)\n%-26s %6s | %5s %6s | %8s %9s | %7s %7s | %s\n", n, kLineCommands, "case", "delay", "reads", "writes", "read hit", "write hit", "inserts", "entries", "read latency p50, p90 (ns)");
         for (int second : {kNothing, kReadOnly, kReadSame, kReadOther, kWriteSame})
             for (double us : {.2, .5, 1., 1.5, 2., 2.5, 3., 3.5, 4., 5., 10.}) {
                 if (second <= kReadOnly && us > .2) continue;

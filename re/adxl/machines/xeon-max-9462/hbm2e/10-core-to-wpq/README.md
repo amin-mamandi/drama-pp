@@ -106,7 +106,7 @@ A core in the next SNC cluster that reads its own L3 slices sees no change (39 n
 - We infer from the size which stage of the core holds a write. We do not count it directly.
 - We did not test a core in another SNC cluster that reads memory of this cluster.
 - With all ten CHAs, the "held" method does not give a constant value, so we use only the one-CHA value.
-- One bank with random rows is the worst case. We tested only HBM, not DDR5.
+- One bank with random rows is the worst case. [DDR5](../../ddr5/10-core-to-wpq/README.md) behaves in the same way.
 
 ## Figures
 
