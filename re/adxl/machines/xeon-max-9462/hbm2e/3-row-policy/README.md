@@ -1,8 +1,8 @@
 # Which page policy does the controller use?
 
-**Answer:** open page with a **short, fixed idle timer**. A row stays open while accesses to it keep coming. The controller closes it about 80-110 ns after the last one. For programs with few row hits, this looks almost like a closed-page memory.
+**Answer:** the controller uses open page with a **short, fixed idle timer**. A row stays open while accesses to it keep coming. The controller closes it about 80-110 ns after the last one. For programs with few row hits, this looks almost like a closed-page memory.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## Methodology
 
@@ -11,14 +11,15 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 - Start a read of line A, wait a set time, then measure a read of line B. The first read is a prefetch, so the CPU does not wait for its data.
 - B is in the same row as A, in another row of the same bank, or in another bank.
 - While A's row is open, a read of the same row is fast, and a read of another row in that bank is slow. Once the row is closed, all three cases take the same time.
-- 1,500 pairs per point, on an idle channel and with 1 or 6 readers on the other 31 banks.
+- The test measures 1,500 pairs per point, on an idle channel and with 1 or 6 readers on the other 31 banks.
 
 **A steady stream (`policy.cpp`).**
 
 - One thread reads or writes one line at a fixed interval, either in one row or in random rows of one bank.
-- Counters give the lines per row activation, the commands with auto-precharge, and the reason for each precharge: a conflict (another row is needed) or the idle timer (Intel calls it "page table").
+- Counters give the lines per row activation and the commands with auto-precharge.
+- Counters also give the reason for each precharge. The reason is a conflict (an access needs another row) or the idle timer (Intel calls it "page table").
 
-**Reads per visit (`adapt.cpp`).** One read at a time, at a fixed interval. Each row gets K reads before the next row. If the controller learned that reads return to a row, activations per read would fall with K.
+**Reads per visit (`adapt.cpp`).** The test sends one read at a time, at a fixed interval. Each row gets K reads before the next row. If the controller learned that reads return to a row, activations per read would fall with K.
 
 ## Results
 
@@ -49,7 +50,7 @@ Steady reads (`logs/policy.csv`). The last two columns are precharges per activa
 - Writes change at about the same intervals. They stay at 4 lines per activation below 90 ns, because this thread cannot write faster than one line per 89 ns.
 - A second run gave the same picture. The largest difference is at the 80 ns edge (22 and 32 lines per activation).
 
-**No adaptation** (`activations-per-read.pdf`): there are 1.02-1.07 activations per read for every K from 1 to 64 and every interval from 100 to 1000 ns, in both runs. [DDR5](../../ddr5/3-row-policy/README.md) falls to about 0.5 in the same test.
+**No adaptation** (`activations-per-read.pdf`): both runs give 1.02-1.07 activations per read. This holds for every K from 1 to 64 and every interval from 100 to 1000 ns. [DDR5](../../ddr5/3-row-policy/README.md) falls to about 0.5 in the same test.
 
 ## Reasoning
 
@@ -64,7 +65,7 @@ Steady reads (`logs/policy.csv`). The last two columns are precharges per activa
 
 ## Limits
 
-- The delay is measured at the CPU. It equals the delay at the controller only if both reads take the same path, which is likely here.
+- We measure the delay at the CPU. It equals the delay at the controller only if both reads take the same path, which is likely here.
 - The timer does not adapt in the patterns we tested, which use one bank and one thread. A busy channel could behave differently.
 - The steady streams ran on an idle channel, on pseudo-channel 0 only.
 - Some points near 10 us are slower in some runs, for all three cases. We did not find the cause. They do not change the result.
@@ -74,7 +75,7 @@ Steady reads (`logs/policy.csv`). The last two columns are precharges per activa
 | Figure | Shows |
 |---|---|
 | [second-read-latency.pdf](second-read-latency.pdf) | latency of a second read against its delay after the first one, on an idle and on a busy channel |
-| [activations-per-read.pdf](activations-per-read.pdf) | row activations per read, when a row is read several times in a row |
+| [activations-per-read.pdf](activations-per-read.pdf) | row activations per read, when one row gets several reads in sequence |
 
 ## Files
 

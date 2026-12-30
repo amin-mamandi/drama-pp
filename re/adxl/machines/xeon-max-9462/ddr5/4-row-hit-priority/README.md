@@ -1,8 +1,8 @@
 # DDR5: can row hits starve a row miss?
 
-**Answer:** not at the load we could create. Eight threads that read one open row add about **60 ns** to the mean latency of a row miss in the same bank (132 to 192 ns). HBM2e adds about 75 ns.
+**Answer:** not at the load we could create. Eight threads that read one open row delay a row miss in the same bank by about **60 ns** (mean latency, 132 to 192 ns). HBM2e adds about 75 ns.
 
-Same test as on HBM2e: [method and code](../../hbm2e/4-row-hit-priority/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
+This is the same test as on HBM2e: [method and code](../../hbm2e/4-row-hit-priority/README.md). The setup is in [ddr5/README.md](../README.md#controller-tests).
 
 | 8 competing threads read | Mean probe latency | p99 |
 |---|---|---|
@@ -23,4 +23,4 @@ Same test as on HBM2e: [method and code](../../hbm2e/4-row-hit-priority/README.m
 
 ## Files
 
-`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/4-row-hit-priority](../../hbm2e/4-row-hit-priority/README.md). Data: `logs/latency.csv`, `logs/log.txt`. `logs/run2/` is a second run.
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/4-row-hit-priority](../../hbm2e/4-row-hit-priority/README.md). The data is in `logs/latency.csv`, `logs/log.txt`. `logs/run2/` is a second run.

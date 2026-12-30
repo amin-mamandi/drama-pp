@@ -1,8 +1,8 @@
 # DDR5: do writes delay reads?
 
-**Answer:** yes, mostly the slowest reads, as on HBM2e. The other sub-channel is also affected. Another channel is not.
+**Answer:** yes. Writes delay mostly the slowest reads, as on HBM2e. They also delay reads on the other sub-channel, but not on another channel.
 
-Same test as on HBM2e: [method and code](../../hbm2e/1-read-latency/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
+This is the same test as on HBM2e: [method and code](../../hbm2e/1-read-latency/README.md). The setup is in [ddr5/README.md](../README.md#controller-tests).
 
 | Probe reads go to | p99, reads only | p99, with 2.0 GB/s writes |
 |---|---|---|
@@ -23,4 +23,4 @@ Same test as on HBM2e: [method and code](../../hbm2e/1-read-latency/README.md). 
 
 ## Files
 
-`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/1-read-latency](../../hbm2e/1-read-latency/README.md). Data: `logs/summary.csv`, `logs/distribution.csv`, `logs/trace.csv`, `logs/log.txt`. `logs/run2/` is a second run.
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/1-read-latency](../../hbm2e/1-read-latency/README.md). The data is in `logs/summary.csv`, `logs/distribution.csv`, `logs/trace.csv`, `logs/log.txt`. `logs/run2/` is a second run.

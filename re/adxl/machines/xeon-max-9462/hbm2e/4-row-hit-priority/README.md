@@ -2,7 +2,7 @@
 
 **Answer:** not at the load we could create. A stream of row hits delays a row miss in the same bank by only about **75 ns** on average. We could not measure whether there is a fixed limit on row hits.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## Methodology
 
@@ -31,7 +31,7 @@ With 8 competing threads:
 
 - **Rows stay open for a steady stream.** Without the probe, one activation serves about 120 reads.
 - **A waiting row miss ends the streak soon.** Row hits arrive at 66 million per second, so only about 5 of them fit into the extra 75 ns. If hits always went first, the probe would wait much longer.
-- **Row misses are the worse neighbor.** Each one occupies the bank for about 52 ns (19 million per second), so a queue of them delays the probe far more than row hits do.
+- **Row misses are the worse neighbor.** Each one occupies the bank for about 52 ns (19 million per second). A queue of them therefore delays the probe far more than row hits do.
 - **The bank is the cause, not the bus.** The same stream on another bank adds no delay.
 
 ## Limits

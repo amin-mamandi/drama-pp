@@ -2,7 +2,7 @@
 
 **Answer:** each SNC cluster has 10 CHAs, and an exact formula gives the CHA of a line: 7 XOR hash bits select an entry of a table with 128 entries. It predicted **all 128,000 test lines**. The 40 CHAs form an 8 x 8 grid with 24 places where no CHA is visible. Each core shares its tile with one CHA, and 8 CHAs have no usable core.
 
-CHA: home agent, one per L3 slice. The CHA decides in which TOR a request waits ([test 10](../hbm2e/10-core-to-wpq/README.md)).
+A CHA is a home agent. Each L3 slice has one. The CHA decides in which TOR a request waits ([test 10](../hbm2e/10-core-to-wpq/README.md)).
 
 ## Address to CHA
 
@@ -20,11 +20,11 @@ CHA: home agent, one per L3 slice. The CHA decides in which TOR a request waits 
 
 - The table is in `logs/table.csv`. In each cluster, CHAs 0-7 have 13 entries each (10.2% of the lines) and CHAs 8-9 have 12 (9.4%).
 - `cha_hash.h` has the function in C: `cha_of_address(physical, node)`.
-- Without root, the physical address is hidden. Within one 2 MiB page, the bits above 20 only add a constant to the hash, so a test of 128 lines is enough to find it.
+- Without root, the physical address is hidden. Within one 2 MiB page, the bits above 20 only add a constant to the hash. A test of 128 lines is enough to find this constant.
 
 ## Placement
 
-CHA/core. `-`: no usable core. `.`: no CHA seen.
+Each entry is CHA/core. `-` means no usable core. `.` means that we saw no CHA.
 
 ```text
     0/0      .      1/-     2/1    20/16   21/17     .     22/18
@@ -37,14 +37,21 @@ CHA/core. `-`: no usable core. `.`: no CHA seen.
    17/13     .     18/14   19/15   37/30   38/-      .     39/31
 ```
 
-Node 0 (and 4) is top left, node 2 (and 6) top right, node 1 (and 5) bottom left, node 3 (and 7) bottom right.
+- Nodes 0 and 4 are top left.
+- Nodes 2 and 6 are top right.
+- Nodes 1 and 5 are bottom left.
+- Nodes 3 and 7 are bottom right.
 
-**L3 hit latency:** 35 ns on the own tile, up to 42 ns inside the cluster: about 1 ns per grid step ([latency-vs-distance.pdf](latency-vs-distance.pdf)). In another cluster, 42-117 ns, 71 ns on average. The place of that cluster matters more than the distance: about 52 ns to the one above or below, 66 ns to the one beside, and 95 ns to the diagonal one ([latency-heatmap.pdf](latency-heatmap.pdf)).
+**L3 hit latency:** a hit takes 35 ns on the core's own tile, and up to 42 ns inside the cluster. This is about 1 ns per grid step ([latency-vs-distance.pdf](latency-vs-distance.pdf)). A hit in another cluster takes 42-117 ns, 71 ns on average. The place of that cluster matters more than the distance ([latency-heatmap.pdf](latency-heatmap.pdf)):
+
+- cluster above or below: about 52 ns
+- cluster beside: 66 ns
+- diagonal cluster: 95 ns
 
 ## Methodology
 
 - **CHA of a line:** write the line 40 times and see which CHA counts the requests (`TOR_INSERTS.IA_WCILF`).
-- **Hash:** the first 128 lines of a page give the table. For each higher bit, one XOR mask must fit all lines. The result is then checked on 160 pages of each of the 8 nodes, 100 random lines per page.
+- **Hash:** the first 128 lines of a page give the table. For each higher bit, one XOR mask must fit all lines. We then check the result on 160 pages of each of the 8 nodes, with 100 random lines per page.
 - **Bits above 20:** with root, the physical address of each page is known. The constants of the 1280 pages then give one equation each, for 20 unknown bits.
 - **Placement:** one core reads lines of one CHA from L3. Each mesh stop counts the messages that pass it. This gives the tiles on the way, for all 32 x 40 pairs.
   - The CHA for which a core uses no mesh stop is on the tile of that core. Each core has exactly one.
@@ -62,15 +69,15 @@ Umasks 1, 2, 4 and 8 are the two directions and the even and odd rings. We add a
 
 ## Checks
 
-- **Address function:** solved from a random half of the pages, it predicts the hash constant of all 640 others. Solved without one node, it predicts all pages of that node, for each of the 8 nodes.
+- **Address function:** we solved it from a random half of the pages. It then predicts the hash constant of all 640 others. We also solved it without one node. It then predicts all pages of that node, for each of the 8 nodes.
 - **Routes:** the grid predicts 1209 and 1210 of 1248 routes exactly (97%) in the two runs. No miss lacks a stop. All have only extra stops, almost all in the two outer columns. Some messages seem to pass their row and come back.
-- **Order of columns 1 and 2, and 5 and 6:** no row has a CHA in both columns of a pair, so the order rests on fewer routes. Latency supports it in all four clusters and both runs: a fit misses by 0.3 ns with this order, and by about 1 ns with the columns swapped.
+- **Order of columns 1 and 2, and 5 and 6:** no row has a CHA in both columns of a pair. The order therefore rests on fewer routes. Latency supports it in all four clusters and both runs. A fit has an error of 0.3 ns with this order, and of about 1 ns with the columns swapped.
 - **Two runs** give the same hash, table and placement.
 
 ## Limits
 
-- Address bits above 40 are not covered. This machine has no memory there.
-- The mesh counters are **not in Intel's list** for this CPU. Their meaning is inferred from the routes.
+- The formula does not cover address bits above 40. This machine has no memory there.
+- The mesh counters are **not in Intel's list** for this CPU. We infer their meaning from the routes.
 - The grid shows order, not physical distance. It can be mirrored, and rows or columns without any CHA would not appear.
 - Empty places can be disabled tiles, memory controllers or I/O. We cannot tell them apart.
 - Which cores and CHAs are disabled differs from chip to chip. The placement is valid **only for this CPU sample**.

@@ -1,8 +1,8 @@
 # Do writes and their drains delay reads?
 
-**Answer:** yes, mostly the slowest reads. The other pseudo-channel of the same channel is also affected. Another channel is not.
+**Answer:** yes. Writes delay mostly the slowest reads. They also delay reads on the other pseudo-channel of the same channel, but not on another channel.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## Methodology
 
@@ -11,7 +11,7 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 
 ## Results
 
-99th percentile of the read latency in ns. An idle channel has 352 ns.
+The table gives the 99th percentile of the read latency in ns. An idle channel has 352 ns.
 
 | Write rate (GB/s) | Same pseudo-channel | Other pseudo-channel | Other channel |
 |---|---|---|---|
@@ -25,7 +25,7 @@ The average on the same pseudo-channel changes much less: 308 ns with reads only
 
 ## Reasoning
 
-- **Few reads pay for the writes.** Writes raise the slowest 1% by up to 50%, but the average by at most 17%. This fits writes that are collected and then sent in batches: only the reads that arrive during a batch wait.
+- **Few reads pay for the writes.** Writes raise the slowest 1% by up to 50%, but the average by at most 17%. This fits a controller that collects writes and then sends them in batches. Only the reads that arrive during a batch wait.
 - **The pseudo-channels are not independent.** With writes on one, the slowest reads on the other get up to 1.7x slower. Test 5 shows why: both drain together.
 - **The timed drains hurt the other pseudo-channel most.** Its latency peaks at 0.96 GB/s, the highest rate with timed drains (see [RESULTS.md](../../RESULTS.md), section 4). Those drains are large. Above that rate, drains are smaller and more frequent, and the latency falls again.
 - **Other channels are safe.** To isolate programs from each other's writes, give them different channels, not only different banks or pseudo-channels.

@@ -2,11 +2,11 @@
 
 **Answer:** no. Refresh and drains have similar periods, but writes do not wait for a refresh. The data fits an **age limit of about 4 us**: when the oldest write gets that old, the queue drains.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## Methodology
 
-**Refresh interval,** measured in two independent ways on an idle channel:
+**Refresh interval.** We measure it in two independent ways on an idle channel:
 
 - the refresh counter, divided by the 32 banks
 - single reads to one bank: a read that meets a refresh is slow, so the time between slow reads is the refresh interval
@@ -20,7 +20,7 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 
 ## Results
 
-- **Refresh:** one bank is refreshed every **3.90 us** by both methods. The counter shows the same value at every load.
+- **Refresh:** both methods show that the controller refreshes one bank every **3.90 us**. The counter shows the same value at every load.
 - **Time in the queue:**
 
 | Readers | Time with reads pending | Isolated writes (every 16 us) | Frequent writes (every 0.09 us) |
@@ -35,13 +35,13 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 - **HBM2e refreshes bank by bank.** A refresh of all banks at once would give a count 32 times lower.
 - **Isolated writes wait 3.5 us, not 2 us.** A fixed clock or refresh with a period near 4 us would give about 2 us. An age limit gives a value close to the limit.
 - **Frequent writes wait 2 us, half the limit.** The oldest write starts a drain, and all newer writes leave with it. Their ages are spread evenly from 0 to the limit.
-- **The limit is about 4 us.** Isolated writes stay just below it, because some leave early in a short gap between reads. With more reads pending, the wait gets longer (2.6, 3.3, 3.5 us).
+- **The limit is about 4 us.** Isolated writes stay a little below it, because some leave early in a short gap between reads. With more reads pending, the wait gets longer (2.6, 3.3, 3.5 us).
 - **This explains the 4.3 us** between drains in the watermark test: about 4 us of waiting, plus the drain and the next arrival.
 - **Without reads, writes leave at once.** The timer matters only while reads are pending.
 
 ## Limits
 
-- The limit itself is not seen directly, only averages. "About 4 us" is an estimate.
+- We do not see the limit directly. We see only averages. "About 4 us" is an estimate.
 - It is close to the refresh interval of 3.90 us. The controller may use the same setting for both. The test only shows that the moment of a refresh does not start the drain.
 - The refresh counter event is not documented for this CPU, but the latency method gives the same interval.
 

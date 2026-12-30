@@ -2,7 +2,7 @@
 
 **Answer:** waiting writes change class at about **1.4, 1.6 and 2.0 us** (HBM2e: 1.9, 2.4 and 2.8 us). A drain starts by age about every 3.9 us, or when the queue reaches **23 of 40 entries** (HBM2e: 55 of 64). While reads are waiting, the controller then stays with reads for at least about **0.65 us** between two drains.
 
-Same test as on HBM2e: [method and code](../../hbm2e/7-write-priority/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
+This is the same test as on HBM2e: [method and code](../../hbm2e/7-write-priority/README.md). The setup is in [ddr5/README.md](../README.md#controller-tests).
 
 ## Age classes
 
@@ -16,7 +16,7 @@ The limits stay the same while the service time changes, so they are ages and no
 
 ## High mark: 23 entries
 
-Bursts of writes to one bank, without reads. Per burst:
+The test sends bursts of writes to one bank, without reads. The values are per burst:
 
 | Writes in the burst | Reaches 23 entries | Level drains started |
 |---|---|---|
@@ -27,7 +27,7 @@ Bursts of writes to one bank, without reads. Per burst:
 
 ## Shortest time between drains: 0.65 us
 
-With 12 readers and random banks (`../9-bank-isolation/logs/drains.csv`):
+This table is for 12 readers and random banks (`../9-bank-isolation/logs/drains.csv`):
 
 | Write rate (GB/s) | 0.95 | 1.08 | 1.24 | 1.44 | 1.73 | 2.04 | 2.47 |
 |---|---|---|---|---|---|---|---|
@@ -53,4 +53,4 @@ With 12 readers and random banks (`../9-bank-isolation/logs/drains.csv`):
 
 ## Files
 
-`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/7-write-priority](../../hbm2e/7-write-priority/README.md). Data: `logs/bursts.csv`, `logs/high-mark.csv`, `logs/rates.csv`, `logs/scan.csv`, `logs/scan-pch1.csv`, `logs/log.txt`. `logs/run2/` is a second run (without the scans).
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/7-write-priority](../../hbm2e/7-write-priority/README.md). The data is in `logs/bursts.csv`, `logs/high-mark.csv`, `logs/rates.csv`, `logs/scan.csv`, `logs/scan-pch1.csv`, `logs/log.txt`. `logs/run2/` is a second run (without the scans).

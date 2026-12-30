@@ -1,10 +1,10 @@
 # Hidden counters of the DDR5 controller
 
-**Answer:** the codes found on HBM2e also work on `uncore_imc`, with one exception (refresh).
+**Answer:** the codes that we found on HBM2e also work on `uncore_imc`, with one exception (refresh).
 
-Same test as on HBM2e: [method and code](../../hbm2e/8-hidden-counters/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
+This is the same test as on HBM2e: [method and code](../../hbm2e/8-hidden-counters/README.md). The setup is in [ddr5/README.md](../README.md#controller-tests).
 
-The list is in the [HBM2e page](../../hbm2e/8-hidden-counters/README.md). "PCH" there means the sub-channel here. What differs on DDR5:
+The list is in the [HBM2e page](../../hbm2e/8-hidden-counters/README.md). "PCH" there means the sub-channel here. These events differ on DDR5:
 
 | Event | On DDR5 |
 |---|---|
@@ -14,14 +14,14 @@ The list is in the [HBM2e page](../../hbm2e/8-hidden-counters/README.md). "PCH" 
 | `0x45` | refresh is umask `2` and `0x10`, not `4` and `0x20` |
 | all command events | one command per 64-byte line, not two |
 
-Checks, in both runs:
+We checked these points in both runs:
 
-- **Per bank:** each of the 32 tested banks has its own counter, with 97-101% of the commands. Tested for reads on both sub-channels and for writes on the first.
+- **Per bank:** each of the 32 tested banks has its own counter, with 97-101% of the commands. We tested reads on both sub-channels, and writes on the first.
 - **Drain split, activations, queue levels:** the sums match the documented counters within about 1%.
 
-**Useful for BA1 pairs.** Timing cannot separate two banks that differ only in BA1. These counters can. The tests here use them to keep "one bank" to one physical bank.
+**Use for BA1 pairs.** Timing cannot separate two banks that differ only in BA1. These counters can. The tests here use them to keep "one bank" to one physical bank.
 
-**Limits:** 32 of the 128 banks of a sub-channel are tested. Writes on the second sub-channel are not checked per bank.
+**Limits:** we tested 32 of the 128 banks of a sub-channel. We did not check writes on the second sub-channel per bank.
 
 ## Figures
 
@@ -32,4 +32,4 @@ Checks, in both runs:
 
 ## Files
 
-`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/8-hidden-counters](../../hbm2e/8-hidden-counters/README.md). Data: `logs/per-bank.csv`, `logs/per-bank-pch1.csv`, `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/8-hidden-counters](../../hbm2e/8-hidden-counters/README.md). The data is in `logs/per-bank.csv`, `logs/per-bank-pch1.csv`, `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.

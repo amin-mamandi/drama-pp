@@ -1,8 +1,8 @@
 # DDR5: do the two sub-channels drain together?
 
-**Answer:** yes, as on HBM2e.
+**Answer:** yes, they drain together, as on HBM2e.
 
-Same test as on HBM2e: [method and code](../../hbm2e/5-channel-coupling/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
+This is the same test as on HBM2e: [method and code](../../hbm2e/5-channel-coupling/README.md). The setup is in [ddr5/README.md](../README.md#controller-tests).
 
 Sub-channel B always gets reads and slow writes. The table gives the average number of entries in its write queue:
 
@@ -27,4 +27,4 @@ Sub-channel B always gets reads and slow writes. The table gives the average num
 
 ## Files
 
-`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/5-channel-coupling](../../hbm2e/5-channel-coupling/README.md). Data: `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/5-channel-coupling](../../hbm2e/5-channel-coupling/README.md). The data is in `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.

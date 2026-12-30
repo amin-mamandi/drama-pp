@@ -1,6 +1,6 @@
 # Full-line writes: are the experiments free of underfill reads and RFOs?
 
-**Answer (HBM2e):** yes. The experiments write each 64-byte line with **one 512-bit store** (AVX-512 `vmovntdq zmm`). They cause no partial writes, no underfill reads and no RFOs, and repeating all nine tests gives the same results. DDR5 has not been run here yet.
+**Answer (HBM2e):** yes. The experiments write each 64-byte line with **one 512-bit store** (AVX-512 `vmovntdq zmm`). These stores cause no partial writes, no underfill reads and no RFOs. We repeated all nine tests, and the results are the same. We did not run DDR5 here yet.
 
 - **Underfill read:** the memory controller reads a line from DRAM to complete a partial write.
 - **RFO** (read for ownership): the core reads a line into its cache before it changes it.
@@ -29,7 +29,7 @@ One thread writes uncached random lines of one pseudo-channel. Values are per li
 | 8-byte normal store, then flush | **1.00** | 0.01 | 0.00 | 1.00 |
 | 64-byte normal store, then flush | 0.00 | 0.00 | 0.00 | 1.00 |
 
-- **Only a line that is not completely written needs an underfill read.** The values near 1 vary by up to about 10%, because the counters are read one after the other.
+- **Only a line that is not completely written needs an underfill read.** The values near 1 vary by up to about 10%, because the test reads the counters one after the other.
 - **Eight 8-byte stores that fill a line** cost the same as one 512-bit store here, because the core combines them. The older `pair_bw` and `bank_bw` results are therefore unlikely to contain underfill reads. The 512-bit store does not depend on this combining, so it is the safer choice.
 - The 64-byte normal store asks for ownership, but does not read the data from DRAM.
 
@@ -37,10 +37,10 @@ Figures: [extra-operations.pdf](store-types/extra-operations.pdf) (this table) a
 
 ## All nine experiments again (`hbm2e/`)
 
-Counters for each complete program, from `logs/counters.csv`:
+These are the counters for each complete program, from `logs/counters.csv`:
 
 - **Partial writes: 0.000** per 1000 writes, in every test.
-- **RFOs:** 0-4 per 1000 writes, and 19 in test 1. They probably come from normal program data, such as the arrays that store latencies: test 1 stores the most. The 512-bit store itself causes none (table above).
+- **RFOs:** 0-4 per 1000 writes, and 19 in test 1. They probably come from normal program data, such as the arrays that store latencies. Test 1 stores the most latencies. The 512-bit store itself causes none (table above).
 - **Underfill reads:** 1.4-1.6 million lines per second in all of HBM2e, in every test.
 
 **The underfill reads are background activity.** `phases/` counts them in each phase of a test. The rate is the same while the program sleeps, and each one comes with one write. This looks like the controller checking its memory (patrol scrubbing), but we did not confirm the cause. It is about 0.025 million lines per second, or 1.6 MB/s, for each of the 64 pseudo-channels. That is too little to affect the tests.
@@ -69,8 +69,8 @@ Each directory has the same files as in [`../hbm2e`](../hbm2e/common/README.md),
 ./run.sh ddr5         # the same on DDR5 (not run yet)
 ```
 
-Each test runs two times. The first pass gives the results. It only adds counters that the tests do not use. The second pass counts underfill reads in the memory controllers. This shares counters with the test, so only the underfill counts are kept.
+Each test runs two times. The first pass gives the results. It adds only counters that the tests do not use. The second pass counts underfill reads in the memory controllers. This shares counters with the test, so we keep only the underfill counts.
 
 ## Limits
 
-- `pair_bw` and `bank_bw` were changed but not run again, because they need root. Their saved results are from the older stores.
+- We changed `pair_bw` and `bank_bw` but did not run them again, because they need root. Their saved results are from the older stores.

@@ -21,10 +21,10 @@ A *pseudo-channel* here is the smallest unit with its own data bus: a 32-bit sub
 
 ## 1. How many banks are there?
 
-**Method.** Two independent sources:
+**Method.** We use two independent sources:
 
 - **BIOS:** `adxl_check.py` asks the BIOS for the DRAM location of 20,000 random addresses per node.
-- **Timing:** `measure` alternates between two addresses. If they are in different rows of the same bank, each access must close one row and open the other, which is slow.
+- **Timing:** `measure` alternates between two addresses. If they are in different rows of the same bank, each access must close one row and open the other. This is slow.
 
 **Result.** On HBM2e, both give the same 9 address functions, so 512 banks. On DDR5, the BIOS gives 9 functions and timing gives 8. The missing function is `23 ^ 33`, which the BIOS reports as BA1.
 
@@ -39,7 +39,7 @@ A *pseudo-channel* here is the smallest unit with its own data bus: a 32-bit sub
 
 **Method.** `pair_bw` writes to many rows of one bank, then to two banks in turn. Every write opens a new row, so the bank itself is the limit. Two independent banks should give about 2x. The test covers all 256 pairs that differ only in the upper bank bit: BA1 (bit 23) on DDR5, and bit 17 on HBM2e.
 
-**Result.** Median over 256 pairs, with the range in brackets:
+**Result.** The table gives the median over 256 pairs, with the range in brackets:
 
 | Bandwidth compared with one bank | DDR5 | HBM2e |
 |---|---|---|
@@ -55,7 +55,7 @@ A *pseudo-channel* here is the smallest unit with its own data bus: a 32-bit sub
 - The pairing is therefore specific to BA1.
 - The other-DIMM control reaches only 1.34x. Switching the bus between DIMMs costs time, which probably explains it. We did not test this further.
 
-A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that reads behave the same way, and that the other bank bit does not:
+A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows two things. Reads behave the same way as writes. The other bank bit, BA0, does not pair banks:
 
 | DDR5, two threads | Reads | Writes |
 |---|---|---|
@@ -66,7 +66,7 @@ A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that
 
 **Method.** `wpq_depth` floods one bank from one core. Each write needs a new row, so the bank drains slowly and the queue fills. The memory controller has a counter for the number of WPQ entries in use. With a threshold N, it counts the cycles in which at least N entries are in use. The largest N that ever occurs is the depth.
 
-**Result.** Share of cycles with at least N entries in use:
+**Result.** The table gives the share of cycles with at least N entries in use:
 
 | DDR5 | Run 1 | Run 2 | | HBM2e | Run 1 | Run 2 |
 |---|---|---|---|---|---|---|
@@ -79,15 +79,15 @@ A separate two-thread test on DDR5 (`bank_bw`, not in this directory) shows that
 
 - The queue is nearly full all the time, but never passes 40 or 64. A sharp stop at the same value in every run is a hardware limit, not a lack of load.
 - Traffic from other programs can add entries. It cannot raise the limit.
-- Timing alone does not show the depth. A burst of writes is absorbed until about 300 lines on DDR5 and 400 on HBM2e, because other buffers sit in front of the WPQ. These two numbers are rough.
+- Timing alone does not show the depth. Other buffers sit in front of the WPQ. They absorb a burst of writes until about 300 lines on DDR5 and 400 on HBM2e. These two numbers are rough.
 
-**Consequence.** One core that writes to one bank, at about 0.7 GB/s on DDR5 or 1.05 GB/s on HBM2e, keeps the queue of the whole pseudo-channel nearly full. At those rates, a full queue takes about 3.7 us (DDR5) or 3.9 us (HBM2e) to drain.
+**Consequence.** One core that writes to one bank keeps the queue of the whole pseudo-channel nearly full. It writes about 0.7 GB/s on DDR5, or 1.05 GB/s on HBM2e. At those rates, a full queue takes about 3.7 us (DDR5) or 3.9 us (HBM2e) to drain.
 
 ## 4. When does the HBM2e queue drain?
 
 A controller that prefers reads lets writes wait in the WPQ. It starts to drain at a *high mark* and returns to reads at a *low mark*. Intel does not document these marks, and their events are not in Intel's list.
 
-**Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
+**Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts two things: the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
 
 **Result.** There are two ways to drain (plots: [queue level](hbm2e/wpq-watermark-queue-level.pdf), [time between drains](hbm2e/wpq-watermark-drain-period.pdf), [drain marks](hbm2e/wpq-watermark-drain-marks.pdf)):
 
@@ -106,7 +106,7 @@ The period stays the same while the write rate changes. The highest level (in us
 **Reasoning: high mark.** This test alone suggests about 58. A later test with a more direct counter shows that drains start at **55** entries, and that the queue then overshoots ([7-write-priority](hbm2e/7-write-priority/README.md)).
 
 - With timed drains, the queue reaches 55 entries and the 4.3 us period does not change. The high mark is therefore above about 55.
-- At slightly higher rates, the regular drains to empty become much rarer. Something else now starts the drains.
+- At slightly higher rates, the regular drains to empty become much rarer. Another cause now starts the drains.
 - At high rates, the number of rises jumps at levels 57-59, for 8, 11 and 14 readers and on both tested pseudo-channels.
 - The queue still reaches 64, because writes keep arriving when a drain starts.
 
@@ -120,11 +120,32 @@ The period stays the same while the write rate changes. The highest level (in us
 
 **DDR5** drains differently ([ddr5/7-write-priority](ddr5/7-write-priority/README.md)). A drain starts at 23 of 40 entries, or about every 3.9 us at low rates. Above about 1.2 GB/s, drains always start 0.65 us after the last one ends, so the queue grows well past 23 before the next drain.
 
-**More about the controller.** All nine tests were repeated on DDR5, with a comparison in [ddr5/README.md](ddr5/README.md#controller-tests). The nine HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes. A tenth test, on HBM2e only, follows [writes from the core to the WPQ](hbm2e/10-core-to-wpq/README.md). Two more, also on HBM2e only, look at [lines that are still in the WPQ](hbm2e/11-wpq-hits/README.md) and at the [counters of a full TOR](hbm2e/12-full-tor/README.md). [Test 13](hbm2e/13-l3-hit-wait/README.md) shows that even L3 hits then wait in the ingress queue of the CHA. The [CHA map](cha-map/README.md) gives the CHA of each address and the place of each CHA on the chip.
+**More about the controller.** [hbm2e/common/README.md](hbm2e/common/README.md) lists the HBM2e tests with their answers. The first nine tests cover:
+
+- read latency under writes
+- the read queue
+- the row policy
+- row hits
+- coupling of the pseudo-channels
+- the drain timer
+- the priority of old writes
+- hidden counters
+- bank isolation under writes
+
+We repeated these nine tests on DDR5. [ddr5/README.md](ddr5/README.md#controller-tests) compares the two memories.
+
+Four more tests ran on HBM2e only:
+
+- [Test 10](hbm2e/10-core-to-wpq/README.md) follows writes from the core to the WPQ.
+- [Test 11](hbm2e/11-wpq-hits/README.md) examines lines that are still in the WPQ.
+- [Test 12](hbm2e/12-full-tor/README.md) examines the counters of a full TOR.
+- [Test 13](hbm2e/13-l3-hit-wait/README.md) shows that even L3 hits then wait in the ingress queue of the CHA.
+
+The [CHA map](cha-map/README.md) gives the CHA of each address and the place of each CHA on the chip.
 
 ## 5. Why does DDR5 pair its banks?
 
-**What the data rules out:**
+**Causes that the data excludes:**
 
 | Possible cause | Evidence against it |
 |---|---|
@@ -133,7 +154,7 @@ The period stays the same while the write rate changes. The highest level (in us
 | The WPQ is too small | All banks of a pseudo-channel share the WPQ, so every pair would suffer, not only BA1 pairs. Reads show the pairing too, and they do not wait in the WPQ. |
 | The bus, the core or the test | Other bank pairs reach about 2x in the same test. |
 
-**Most likely explanation.** The controller must track the state of every bank. If two banks share one tracker, a request to one bank blocks the other. This is called *bank folding*, and is described in IBM patent US 7,516,264. It matches the data: only one specific bank bit is affected, for reads and writes alike.
+**Most likely explanation.** The controller must track the state of every bank. If two banks share one tracker, a request to one bank blocks the other. The name for this is *bank folding*. IBM patent US 7,516,264 describes it. It matches the data: the effect is on only one specific bank bit, for reads and writes alike.
 
 **Why only DDR5?** The sizes suggest a reason:
 
@@ -153,17 +174,17 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 - **Rowhammer and error analysis:** use `logs/map-bios.txt`, which gives the exact physical bank.
 - **HBM2e:** both maps are equivalent.
 - **Bank partitioning does not isolate writes on HBM2e.** One thread that writes to one bank can take 60% of the read bandwidth of all other banks in the pseudo-channel ([9-bank-isolation](hbm2e/9-bank-isolation/README.md)).
-- **The same holds on DDR5.** One thread that writes 0.69 GB/s to one bank takes 75% of the read bandwidth of the other tested banks, even in the other DIMM ([9-bank-isolation](ddr5/9-bank-isolation/README.md)).
-- **A full WPQ hurts the whole SNC cluster (HBM2e).** Writes then fill the request tables of the L3 slices. One thread that floods one bank cuts the L3-hit throughput of another core from 454 to 16 reads/us, and DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). Below about 1 GB/s per bank, this does not happen.
+- **The same holds on DDR5.** One thread wrote 0.69 GB/s to one bank. It took 75% of the read bandwidth of the other tested banks, even in the other DIMM ([9-bank-isolation](ddr5/9-bank-isolation/README.md)).
+- **A full WPQ hurts the whole SNC cluster (HBM2e).** Writes then fill the request tables of the L3 slices. In the test, one thread flooded one bank. The L3-hit throughput of another core fell from 454 to 16 reads/us, and its DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). Below about 1 GB/s per bank, this does not happen.
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
 - **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/logs/row-size-test.txt`).
 
 ## 7. Limits
 
-- Only node 2 (DDR5) and node 4 (HBM2e) are tested in full. The nine controller tests ran on nodes 0 and 4.
-- The WPQ depth is measured on two pseudo-channels per memory type.
+- We tested only node 2 (DDR5) and node 4 (HBM2e) in full. The nine controller tests ran on nodes 0 and 4.
+- We measured the WPQ depth on two pseudo-channels per memory type.
 - Another user had a job on the machine during the WPQ tests. HBM2e was almost idle, but DDR5 was in use. This affects the DDR5 burst timing, not the depth.
-- The drain marks are measured for one access pattern, on two HBM2e pseudo-channels. On DDR5 the high mark comes from bursts to one bank.
+- We measured the drain marks for one access pattern, on two HBM2e pseudo-channels. On DDR5 the high mark comes from bursts to one bank.
 - The HBM2e row size comes from the BIOS only.
 - The cause of the pairing is a hypothesis.
 

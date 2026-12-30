@@ -2,33 +2,33 @@
 
 **Answer:** the controller sorts waiting writes into four classes by **age**. The class rises at about **1.9, 2.4 and 2.8 us**. At about **4 us**, the oldest write forces a drain. Independently, a drain starts when the queue reaches **55 of 64 entries**.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## The counters
 
-These events are **not in Intel's event list** for this CPU. `scan.cpp` found them by counting all event codes under six loads. The meanings are our reading of the data. Codes are for pseudo-channel 0; those for pseudo-channel 1 are in [8-hidden-counters](../8-hidden-counters/README.md).
+These events are **not in Intel's event list** for this CPU. `scan.cpp` found them by counting all event codes under six loads. The meanings are our reading of the data. The codes are for pseudo-channel 0. The codes for pseudo-channel 1 are in [8-hidden-counters](../8-hidden-counters/README.md).
 
 | Event | Umask | Our reading | Evidence |
 |---|---|---|---|
-| `0x14` | `1`, `2`, `4`, `8` | writes that leave the queue in age class 1, 2, 3, 4 | the four add up to all writes |
-| `0x27` | `1`, `2`, `4` | write commands by priority class (two commands per write) | they add up to all write commands; class 2 begins exactly with age class 4 |
-| `0x26` | `1`, `2`, `4` | the same for read commands | they add up to all read commands |
-| `0x07` | `1`, `4`, `8` | commands in normal mode, level-triggered drain, age-triggered drain | they add up to all commands |
+| `0x14` | `1`, `2`, `4`, `8` | writes that leave the queue in age class 1, 2, 3, 4 | the sum of the four is all writes |
+| `0x27` | `1`, `2`, `4` | write commands by priority class (two commands per write) | their sum is all write commands. Class 2 begins exactly with age class 4 |
+| `0x26` | `1`, `2`, `4` | the same for read commands | their sum is all read commands |
+| `0x07` | `1`, `4`, `8` | commands in normal mode, level-triggered drain, age-triggered drain | their sum is all commands |
 | `0x50` | `1`, `2` | drains started by age, by queue level | rates match the drain periods of earlier tests |
 | `0x52` | `2` | cycles in a forced drain | nonzero only with forced drains |
 
-Intel documents one kind of priority: requests that the CPU's cache agent (CHA) marks as `ISOCH`. Those counters stayed at **zero** for our reads and writes. The priority here is therefore given inside the memory controller.
+Intel documents one kind of priority: requests that the CPU's cache agent (CHA) marks as `ISOCH`. Those counters stayed at **zero** for our reads and writes. The memory controller therefore sets the priority that we see here.
 
 ## Methodology
 
 - **Known waiting times.** One core sends a burst of writes to different rows of one bank. The bank serves one write after the other, so write number k waits k times the service time. The service time comes from the occupancy counter.
 - **Age or position?** One or two extra cores read from the same bank. The service time grows from 54 to 70 and 100 ns per write. If the class depends on age, the limits stay the same in us. If it depends on the position in the queue, they stay the same in entries.
 - **High mark.** For bursts of 54 to 68 writes, compare the number of level-triggered drains with how often the queue reaches each level.
-- **Normal load.** Writes at a set rate, with 0, 6 or 12 readers.
+- **Normal load.** One thread writes at a set rate, with 0, 6 or 12 readers.
 
 ## Results
 
-**Age limits** (run 1; run 2 is within 0.02 us):
+**Age limits** (the values are from run 1, and run 2 is within 0.02 us):
 
 | Service time (ns per write) | Class 1 to 2 (us) | 2 to 3 (us) | 3 to 4 (us) | Command priority rises (us) |
 |---|---|---|---|---|
@@ -65,9 +65,9 @@ Intel documents one kind of priority: requests that the CPU's cache agent (CHA) 
 
 ## Limits
 
-- The meaning of the events is inferred. The sums and the controlled waiting times support it, but Intel does not confirm it.
+- We infer the meaning of the events. The sums and the controlled waiting times support it, but Intel does not confirm it.
 - Command class 3 (`0x27`, umask `4`) appears only when many reads compete, about 1-2 writes per drain. We do not know its rule.
-- Reads also have priority classes. Their age limits are not measured.
+- Reads also have priority classes. We did not measure their age limits.
 - The low mark is still not a sharp value. A level-triggered drain serves about 20 writes at 2 GB/s with 12 readers.
 
 ## Figures
@@ -83,7 +83,7 @@ Intel documents one kind of priority: requests that the CPU's cache agent (CHA) 
 | File | Content |
 |---|---|
 | `run.sh` | builds and runs this test, then plots |
-| `test.cpp`, `plot.py` | the test and its plot; `plot.py` also prints the age limits |
+| `test.cpp`, `plot.py` | the test and its plots. `plot.py` also prints the age limits |
 | `scan.cpp`, `logs/scan.csv`, `logs/scan-pch1.csv` | search for the events, and all events that counted, with the load on pseudo-channel 0 or 1 |
 | `logs/log.txt` | full output, with date and machine load |
 | `logs/bursts.csv`, `logs/high-mark.csv`, `logs/rates.csv` | data of the three parts |

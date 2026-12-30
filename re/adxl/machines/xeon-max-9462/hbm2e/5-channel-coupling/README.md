@@ -2,7 +2,7 @@
 
 **Answer:** yes. When pseudo-channel A drains often, its neighbor B drains about 3 times more often too, although B's own load does not change.
 
-The setup shared by all tests is in [common/README.md](../common/README.md).
+All tests share the setup in [common/README.md](../common/README.md).
 
 ## Methodology
 
@@ -26,7 +26,7 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 
 - **A's drains also empty B.** Only A's load changed, and B's queue became less than half as full.
 - **It is not a general load effect.** The same load on another channel changes nothing. Reads on A change nothing either.
-- **Possible reason:** both pseudo-channels share one command bus and one scheduler. If one must switch to writes, it can be cheaper to let the other write at the same time. This is an explanation, not something the test proves.
+- **Possible reason:** both pseudo-channels share one command bus and one scheduler. If one must switch to writes, it can be cheaper to let the other write at the same time. This is an explanation. The test does not prove it.
 - B drains at about half the rate of A. B may skip some drains, or have too few entries for the counter to see them.
 - **Consequence:** a program with many writes on one pseudo-channel also delays reads on the other. Test 1 measures this.
 

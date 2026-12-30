@@ -1,17 +1,17 @@
 # Hidden counters of the HBM2e controller
 
-These event codes work on the `uncore_hbm` counters of the Xeon Max 9462 but are **not in Intel's event list** for this CPU. The meanings come from our tests. Setup: [common/README.md](../common/README.md).
+These event codes work on the `uncore_hbm` counters of the Xeon Max 9462 but are **not in Intel's event list** for this CPU. The meanings come from our tests. The setup is in [common/README.md](../common/README.md).
 
 Example: `perf stat -a -e uncore_hbm_4/event=0x50,umask=0x1/ sleep 1`
 
 ## Verified
 
-Each meaning is checked against a documented counter or a load with a known effect. PCH is the pseudo-channel.
+We checked each meaning against a documented counter or a load with a known effect. PCH is the pseudo-channel.
 
 | Event | Umask, PCH0 | Umask, PCH1 | Counts | Check |
 |---|---|---|---|---|
 | `0xb0`, `0xb2` (PCH0), `0xb1`, `0xb3` (PCH1) | `0x40 + bank` | `0x80 + bank` | **read commands of one bank** | 32 of 32 banks on both PCHs |
-| `0xb8`, `0xba` (PCH0), `0xb9`, `0xbb` (PCH1) | `0x40 + bank` | `0x80 + bank` | **write commands of one bank** | 32 of 32 banks on PCH0; on PCH1 only one code was seen to react |
+| `0xb8`, `0xba` (PCH0), `0xb9`, `0xbb` (PCH1) | `0x40 + bank` | `0x80 + bank` | **write commands of one bank** | 32 of 32 banks on PCH0. On PCH1 we saw only one code react |
 | `0x04` | `1`, `2` | `0x10`, `0x20` | reads **outside**, **inside** a forced drain | sum = all reads |
 | `0x04` | `4`, `8` | `0x40`, `0x80` | writes **outside**, **inside** a forced drain | sum = all writes |
 | `0x07` | `1`, `4`, `8` | `0x10`, `0x40`, `0x80` | commands in normal mode, level drain, age drain | drain modes = reads + writes inside drains of `0x04` |
@@ -33,7 +33,7 @@ Each meaning is checked against a documented counter or a load with a known effe
 
 | Event | Umask, PCH0 | Umask, PCH1 | Probably counts | Reason |
 |---|---|---|---|---|
-| `0x27`, `0x26` | `1`, `2`, `4` | `8`, `0x10`, `0x20` | write, read commands by priority class | sums are exact; write class 2 starts at the last age limit (test 7), the rule for class 3 is unknown |
+| `0x27`, `0x26` | `1`, `2`, `4` | `8`, `0x10`, `0x20` | write, read commands by priority class | sums are exact. Write class 2 starts at the last age limit (test 7). The rule for class 3 is unknown |
 | `0x51` | as `0x50` | as `0x50` | ends of drains | same rate as the starts |
 | `0x11`, `0x21` | `1` | `2` | cycles with a non-empty read, write queue | same values as `0x12`, `0x22` at level 1 |
 
@@ -49,7 +49,7 @@ Each meaning is checked against a documented counter or a load with a known effe
 ## Limits
 
 - Intel can change or remove undocumented events. They may mean something else on another CPU.
-- The scan covers event codes `0x00`-`0xfe` with one umask bit at a time. Codes that need several bits are only searched for `0xb0`-`0xbf`.
+- The scan covers event codes `0x00`-`0xfe` with one umask bit at a time. We searched for codes that need several bits only in `0xb0`-`0xbf`.
 - This page is about HBM2e. Most codes also work on DDR5, with some differences: [DDR5 page](../../ddr5/8-hidden-counters/README.md).
 
 ## Figures

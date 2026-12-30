@@ -1,7 +1,7 @@
 # Xeon Max 9462: DDR5
 
 - **Memory:** 16 x 64 GiB DDR5 RDIMM, 2Rx4, Samsung M321R8GA0BB0-CQK, two DIMMs per channel
-- **Tested:** node 2 (`0x8880000000-0xc87fffffff`). The maps are not fully verified on nodes 0, 1 and 3.
+- **Tested:** node 2 (`0x8880000000-0xc87fffffff`). We did not fully verify the maps on nodes 0, 1 and 3.
 
 ## Address layout
 
@@ -24,12 +24,12 @@ Apply these to `physical address - 0x80000000`.
 - **512 physical banks:** 2 channels x 2 sub-channels x 2 DIMMs x 2 ranks x 32 banks.
 - **256 banks by timing:** two banks that differ only in BA1 behave almost as one. Writing to both gives about 1.05x the bandwidth of one, in all 256 pairs. Independent banks give about 2x. The likely cause is the memory controller, but Intel does not document it.
 - **40-entry write pending queue** per sub-channel: with one bank flooded, the occupancy counter reaches 40 entries and never 41, in two runs (`logs/wpq-depth.txt`, `logs/wpq-depth-run2.txt`). Another user had a job on the machine, which adds noise to the timing part but cannot raise the limit.
-- **8 KiB rows:** 7 column bits x 64 B lines. Timing confirms it, by flipping one address bit at a time (`logs/row-size-test.txt`).
+- **8 KiB rows:** 7 column bits x 64 B lines. A timing test that changes one address bit at a time confirms it (`logs/row-size-test.txt`).
 - **`row_size` is misleading here:** it reports 4 KiB, because its default 2 MiB window cannot reach column bit 24.
 
 ## Controller tests
 
-The nine tests from HBM2e, repeated on DDR5 on 2026-12-29:
+We repeated the nine tests from HBM2e on DDR5 on 2026-12-29:
 
 | Test | DDR5 | HBM2e |
 |---|---|---|
@@ -49,7 +49,7 @@ The nine tests from HBM2e, repeated on DDR5 on 2026-12-29:
 - 8 GiB in 2 MiB pages on **node 0** (the bank and queue-depth tests above used node 2), with CPUs of node 0.
 - The tests ran on an idle machine. Other programs used 0.01-0.26 GB/s of the tested channel.
 - Each run uses 32 of the 128 banks of a sub-channel, in both DIMMs and both ranks. Per-bank counters keep the rows of the main bank in one physical bank, because timing cannot separate BA1 pairs.
-- The code is shared with HBM2e, in [hbm2e/common](../hbm2e/common/README.md).
+- DDR5 and HBM2e share the code in [hbm2e/common](../hbm2e/common/README.md).
 
 ```bash
 # from the xeon-max-9462 directory, no root, about 2.5 minutes for all tests
@@ -61,8 +61,8 @@ MEM=ddr5 hbm2e/common/run.sh 7 9      # only tests 7 and 9
 
 ## Which map to use
 
-- `logs/map-bios.txt` (512 IDs) for the exact physical bank, such as Rowhammer or error analysis
-- `logs/map-timing.txt` (256 IDs) for bandwidth, bank partitioning and timing
+- Use `logs/map-bios.txt` (512 IDs) when you need the exact physical bank, such as for Rowhammer or error analysis.
+- Use `logs/map-timing.txt` (256 IDs) for bandwidth, bank partitioning and timing.
 
 ## Repeat
 

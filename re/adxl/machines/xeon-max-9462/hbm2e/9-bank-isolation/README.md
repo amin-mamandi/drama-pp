@@ -1,8 +1,8 @@
 # Which banks lose read bandwidth when another program writes?
 
-**Answer:** the target bank almost completely, and the other banks of the pseudo-channel too. One thread that writes **0.68 GB/s to one bank** takes **99%** of another thread's read bandwidth in that bank. At about 0.9 GB/s, all other banks lose about **60%**. The same rate spread over 24 banks costs only 9%.
+**Answer:** the target bank loses almost all of it. The other banks of the pseudo-channel also lose read bandwidth. One thread that writes **0.68 GB/s to one bank** takes **99%** of another thread's read bandwidth in that bank. At about 0.9 GB/s, all other banks lose about **60%**. The same rate spread over 24 banks costs only 9%.
 
-This test uses two hidden counters: read and write commands **per bank**, and commands **inside or outside of drains** (event `0x04`). See [8-hidden-counters](../8-hidden-counters/README.md). Setup: [common/README.md](../common/README.md).
+This test uses two hidden counters: read and write commands **per bank**, and commands **inside or outside of drains** (event `0x04`). See [8-hidden-counters](../8-hidden-counters/README.md). The setup is in [common/README.md](../common/README.md).
 
 ## Methodology
 
@@ -11,7 +11,7 @@ This test uses two hidden counters: read and write commands **per bank**, and co
 
 ## Results
 
-**Part 1:** read bandwidth left, compared with no writes. Drain time is the share of all time.
+**Part 1:** the table gives the read bandwidth left, compared with no writes. Drain time is the share of all time.
 
 | Writes go to | Write rate (GB/s) | Bank 0 | Banks 1-7 | Time in drains |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ This test uses two hidden counters: read and write commands **per bank**, and co
 | **bank 0** | 0.68 | **1%** | 80% | 20% |
 | bank 0 | 0.90 | 1% | 39% | 60% |
 
-**Part 2:** random banks, bandwidth in GB/s:
+**Part 2:** the threads use random banks. The bandwidth is in GB/s:
 
 | Write rate | Reads outside / inside drains | Writes outside / inside drains | Writes sent in drains |
 |---|---|---|---|
@@ -45,7 +45,7 @@ This test uses two hidden counters: read and write commands **per bank**, and co
 ## Limits
 
 - Part 1 has only one thread per bank. With more read threads, the split can differ.
-- Without writes, banks 2, 3, 6 and 7 get about 20% less read bandwidth than the others. We did not look for the cause. All values are compared with the same bank without writes.
+- Without writes, banks 2, 3, 6 and 7 get about 20% less read bandwidth than the others. We did not look for the cause. We compare all values with the same bank without writes.
 - Writes are non-temporal stores to random rows, the worst case for one bank. Normal programs rarely write this way.
 
 ## Figures

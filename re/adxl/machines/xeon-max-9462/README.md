@@ -17,7 +17,7 @@ On DDR5, pairs of banks behave almost as one bank. On HBM2e, the tested pairs ar
 
 ## Figures of the chip
 
-Each fits one column of a two-column paper. Details and sources: [diagrams/](diagrams/README.md).
+Each figure fits one column of a two-column paper. The details and sources are in [diagrams/](diagrams/README.md).
 
 | Figure | Shows |
 |---|---|
@@ -42,7 +42,7 @@ Every test directory has the same layout. All measured data is in `logs/`:
   logs/       CSV data and full output; logs/run2/ is a second run
 ```
 
-`./plot-all.sh` draws all figures again from the saved data, without measuring.
+`./plot-all.sh` draws all figures again from the saved data. It does not measure.
 
 Both memory directories use the same file names:
 
@@ -54,7 +54,7 @@ Both memory directories use the same file names:
 | `logs/pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
 | `logs/wpq-depth*.txt`, `logs/wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
 | `logs/wpq-watermark*.txt`, `logs/wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
-| `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller; the code is in `hbm2e/` |
+| `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller. The code is in `hbm2e/` |
 
 [cha-map/](cha-map/README.md) shows which CHA (L3 slice) serves an address, and where the CHAs and cores are on the chip.
 

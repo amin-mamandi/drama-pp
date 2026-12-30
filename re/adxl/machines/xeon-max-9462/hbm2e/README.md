@@ -1,7 +1,7 @@
 # Xeon Max 9462: HBM2e
 
 - **Memory:** 4 x 16 GiB HBM2e in flat mode. Each stack is one NUMA node without CPUs.
-- **Tested:** node 4 (`0x4080000000-0x447fffffff`). The maps are not verified on nodes 5-7.
+- **Tested:** node 4 (`0x4080000000-0x447fffffff`). We did not verify the maps on nodes 5-7.
 
 ## Address layout
 
@@ -22,10 +22,10 @@ Apply these to `physical address - 0x80000000`.
 
 - **512 physical banks:** 4 controllers x 2 channels x 2 pseudo-channels x 2 stack IDs x 16 banks.
 - **512 banks by timing:** `logs/map-timing.txt` and `logs/map-bios.txt` contain the same 9 functions.
-- **The tested pairs are independent:** writing to two banks that differ only in the upper bank bit (17) gives about 1.98x the bandwidth of one, in all 256 pairs. The same test on DDR5 gives 1.05x.
+- **The tested pairs are independent:** we write to two banks that differ only in the upper bank bit (17). This gives about 1.98x the bandwidth of one bank, in all 256 pairs. The same test on DDR5 gives 1.05x.
 - **64-entry write pending queue** per pseudo-channel: with one bank flooded, the occupancy counter reaches 64 entries and never 65 (`logs/wpq-depth.txt`). Buffers in front of the queue take roughly 300 more writes before a core stalls.
 - **Write drain marks, estimated:** high 55 entries (test 7), low about 45 entries (estimate). At low write rates, the queue instead drains to nearly empty about every 4.3 us. See [RESULTS.md](../RESULTS.md), section 4.
-- **1 KiB rows:** 4 column bits x 64 B lines, according to the BIOS. Not confirmed by timing.
+- **1 KiB rows:** 4 column bits x 64 B lines, according to the BIOS. Timing did not confirm this.
 
 ## Files
 
@@ -57,7 +57,7 @@ The programs are shared with DDR5, so their source is in the [`adxl`](../../../R
 ./run.sh -n 5 bios    # check the maps on another HBM node
 ```
 
-New results go to `logs/<date-time>-node<N>/`. The bandwidth test needs 7 GiB of free 2 MiB hugepages on the node, and the queue tests need 4 GiB, reserved or transparent. The queue tests were made while another user had a job on the machine, but that job did not use HBM.
+New results go to `logs/<date-time>-node<N>/`. The bandwidth test needs 7 GiB of free 2 MiB hugepages on the node, and the queue tests need 4 GiB, reserved or transparent. Another user had a job on the machine during the queue tests, but that job did not use HBM.
 
 To check the maps with the saved BIOS answers, without root, run this from the `adxl` directory:
 
