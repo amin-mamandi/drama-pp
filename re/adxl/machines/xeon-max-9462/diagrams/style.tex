@@ -1,0 +1,54 @@
+% Shared style of the diagrams. The queue colors are the same as in the plots.
+% Every diagram is at most 8.45 cm wide: one column of a two-column paper (ISCA), without scaling.
+\documentclass[tikz,border=.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amssymb}
+\usetikzlibrary{arrows.meta,calc,fit,positioning,shapes.arrows}
+\definecolor{navy}{HTML}{1F3864}
+\definecolor{steel}{HTML}{3A5F9A}
+\definecolor{wpq}{HTML}{17648A}
+\definecolor{tor}{HTML}{C35C30}
+\definecolor{ingress}{HTML}{6A994E}
+\definecolor{rpq}{HTML}{6C4675}
+\definecolor{amber}{HTML}{E09F3E}
+\definecolor{dram}{HTML}{1D4A4F}
+\definecolor{dark}{HTML}{404040}
+\definecolor{mid}{HTML}{8C8C8C}
+\definecolor{pale}{HTML}{F1F3F6}
+\definecolor{readc}{HTML}{2A78B5}
+\definecolor{writec}{HTML}{C1121F}
+\tikzset{
+  every node/.style={font=\fontsize{6.2}{6.9}\selectfont,align=center,inner sep=1pt},
+  block/.style={draw=black,line width=.35pt,fill=#1,text=white},
+  block/.default=navy,
+  light/.style={draw=black,line width=.35pt,fill=#1,text=black},
+  light/.default=white,
+  group/.style={draw=black!75,line width=.6pt,dashed,dash pattern=on 2.2pt off 1.4pt},
+  gname/.style={font=\fontsize{6.4}{7}\selectfont\bfseries\itshape},
+  small/.style={font=\fontsize{5.6}{6.4}\selectfont},
+  note/.style={font=\fontsize{5.6}{6.4}\selectfont\itshape,text=black!75},
+  flow/.style={-{Stealth[length=3pt,width=3.2pt]},line width=.8pt},
+  rd/.style={flow,readc}, wr/.style={flow,writec}, da/.style={flow,mid},
+  tag/.style={circle,fill=black,text=white,inner sep=0pt,minimum size=2.4mm,font=\fontsize{5.6}{5.6}\selectfont\bfseries},
+}
+\tikzset{both/.style={{Stealth[length=2.6pt,width=3.4pt]}-{Stealth[length=2.6pt,width=3.4pt]},line width=1.3pt,mid}}
+% A box between two corners: \bx[text style]{style}{x0}{y0}{x1}{y1}{text}
+% The build stops if the text comes closer than 1.5 pt to the edge of the box.
+\makeatletter
+\newcommand{\bx}[7][]{%
+  \path[#2] (#3,#4) coordinate (box a) rectangle (#5,#6) coordinate (box b) node[midway,inner sep=1.5pt,#1] (box t) {#7};
+  \pgfextractx{\pgf@xa}{\pgfpointanchor{box a}{center}}\pgfextracty{\pgf@ya}{\pgfpointanchor{box a}{center}}%
+  \pgfextractx{\pgf@xb}{\pgfpointanchor{box b}{center}}\pgfextracty{\pgf@yb}{\pgfpointanchor{box b}{center}}%
+  \pgfextractx{\pgf@xc}{\pgfpointanchor{box t}{south west}}\pgfextracty{\pgf@yc}{\pgfpointanchor{box t}{south west}}%
+  \ifdim\pgf@xc<\pgf@xa \PackageError{diagram}{Text too wide for its box: \detokenize{#7}}{}\fi
+  \ifdim\pgf@yc<\pgf@ya \PackageError{diagram}{Text too high for its box: \detokenize{#7}}{}\fi}
+\makeatother
+% A queue: \queue{color}{x0}{y0}{x1}{y1}{slots}{used}, horizontal, filled from the right
+\newcommand{\queue}[7]{%
+  \path[fill=white] (#2,#3) rectangle (#4,#5);
+  \pgfmathsetmacro\dx{(#4-#2)/#6}
+  \ifnum#7>0 \fill[#1] ({#4-#7*\dx},#3) rectangle (#4,#5);\fi
+  \foreach \i in {1,...,\numexpr#6-1\relax} \draw[line width=.25pt] ({#2+\i*\dx},#3) -- ({#2+\i*\dx},#5);
+  \draw[line width=.5pt] (#2,#3) rectangle (#4,#5);}

@@ -19,15 +19,16 @@ for mem in $mems; do
     esac
     export UNIT
     g++ $flags -O2 -std=c++17 -Wall -pthread "$here/store-types/test.cpp" -o "$build/$mem-store-types"
-    mkdir -p "$here/store-types/$mem"
-    (cd "$here/store-types/$mem" && { uptime; date; numactl -m "$node" "$build/$mem-store-types"; } > log.txt 2>&1)
+    mkdir -p "$here/store-types/logs/$mem"
+    (cd "$here/store-types/logs/$mem" && { uptime; date; numactl -m "$node" "$build/$mem-store-types"; } > log.txt 2>&1)
     g++ $flags -O2 -std=c++17 -Wall -pthread "$here/phases/test.cpp" -o "$build/$mem-phases"
-    mkdir -p "$here/phases/$mem"
-    (cd "$here/phases/$mem" && numactl -m "$node" "$build/$mem-phases" > log.txt 2>&1)
+    mkdir -p "$here/phases/logs/$mem"
+    (cd "$here/phases/logs/$mem" && numactl -m "$node" "$build/$mem-phases" > log.txt 2>&1)
     # First pass: results, with counters that the tests do not use.
     PASS=writes MEM=$mem RESULTS=$here/$mem "$here/../hbm2e/common/run.sh" "$@"
     # Second pass: only the DRAM counters are kept.
     PASS=underfill MEM=$mem RESULTS=$tmp/$mem "$here/../hbm2e/common/run.sh" "$@" > /dev/null
-    for d in "$tmp/$mem"/*/; do cp "$d"counters-*-dram.csv "$here/$mem/$(basename "$d")/"; done
+    for d in "$tmp/$mem"/*/; do cp "$d"logs/counters-*-dram.csv "$here/$mem/$(basename "$d")/logs/"; done
 done
 "$here/summary.py"
+PYTHONDONTWRITEBYTECODE=1 "$here/store-types/plot.py"

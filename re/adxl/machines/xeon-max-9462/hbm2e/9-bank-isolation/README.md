@@ -48,11 +48,20 @@ This test uses two hidden counters: read and write commands **per bank**, and co
 - Without writes, banks 2, 3, 6 and 7 get about 20% less read bandwidth than the others. We did not look for the cause. All values are compared with the same bank without writes.
 - Writes are non-temporal stores to random rows, the worst case for one bank. Normal programs rarely write this way.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [read-bandwidth-left.pdf](read-bandwidth-left.pdf) | read bandwidth that is left, against the write rate of one thread |
+| [bandwidth-in-drains.pdf](bandwidth-in-drains.pdf) | read and write bandwidth during drains and outside of them |
+| [share-in-drains.pdf](share-in-drains.pdf) | share of all writes, and of all time, in drains |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt`, `plot.pdf` | full output, plot |
-| `banks.csv`, `drains.csv` | data of parts 1 and 2 |
-| `run2/` | data of a second, identical run |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/banks.csv`, `logs/drains.csv` | data of parts 1 and 2 |
+| `logs/run2/` | data of a second, identical run |

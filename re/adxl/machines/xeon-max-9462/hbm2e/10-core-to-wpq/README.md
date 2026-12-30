@@ -42,7 +42,7 @@ All writes go to random rows of one HBM bank, with 512-bit non-temporal stores (
 | 256 | 64 | 26 | 3.1 us |
 | 512 | 64 | 26 | 18.7 us |
 
-The ingress peak in the plot jumps between 3 and 20 in short bursts. Use its average under constant load instead.
+The ingress peak in `queue-fill.pdf` jumps between 3 and 20 in short bursts. Use its average under constant load instead.
 
 **Constant writes to one bank** (1.05 GB/s in all cases, WPQ at 63):
 
@@ -82,7 +82,7 @@ A core in the next SNC cluster that reads its own L3 slices sees no change (39 n
 - **The TOR limit is 26.** With four writers on one CHA, at least 26 entries are in use 92% of the time, and 27 never. Reads stop at the same average (25.8). The table itself is larger: [test 12](../12-full-tor/README.md) sees up to 30 entries for short times, but never more than 26 full-line writes.
 - **The TOR is not emptied by its own timer or watermark, as far as we can see.** It passes a write on as soon as the WPQ has a free entry: while the WPQ has space, a write stays less than 0.1 us in the TOR. When the WPQ is full, it stays at 63, so each free entry is used at once.
 - **The WPQ takes writes equally from each CHA, not from the oldest first.** With 3 : 1 threads, CHA 0 has more requests waiting, but both get 8.2 writes/us. The 6 : 1 case differs because CHA 1 often has nothing to send (3 waiting). We think that the full ingress queue of CHA 0 also holds back the other core, before its requests reach CHA 1.
-- **The ingress queue works in order.** An L3 hit needs no memory, but it takes as long as the queue ahead of it: about 7 requests x 61 ns = 430 ns, plus its normal latency.
+- **The ingress queue works in order.** An L3 hit needs no memory, but it takes as long as the queue ahead of it: about 7 requests x 61 ns = 430 ns, plus its normal latency. [Test 13](../13-l3-hit-wait/README.md) measures this directly.
 - **The store buffer holds the rest.** With one CHA, the path holds 204-208 writes. The WPQ, TOR and ingress queue hold about 97 of them, so about 110 are in the core. With the other hardware thread busy, the path holds 150, which is 56 fewer. Both fit a store buffer of 112 entries that two active threads share equally.
 - **Why writes are worse than reads.** Ten readers of one bank, over all CHAs, fill only about 75 TOR entries in total, so no TOR is full. One writer has far more requests under way, because stores do not wait for their data to reach memory.
 
@@ -101,15 +101,24 @@ A core in the next SNC cluster that reads its own L3 slices sees no change (39 n
 - With all ten CHAs, the "held" method does not give a constant value, so only the one-CHA value is used.
 - One bank with random rows is the worst case. HBM only; DDR5 was not tested.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [queue-fill.pdf](queue-fill.pdf) | highest level of the WPQ, the TOR and the ingress queue, against the burst size |
+| [tor-level.pdf](tor-level.pdf) | share of time with at least N writes in the TOR |
+| [other-core-reads.pdf](other-core-reads.pdf) | reads per second of another core under three loads, compared with idle |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `cha.h`, `plot.py` | the test, the CHA counters, the plot |
-| `log.txt`, `plot.pdf` | full output, plot |
-| `latency.csv`, `fill-buffers.csv` | parts 1 and 2 |
-| `bursts.csv`, `held.csv` | part 3 |
-| `steady.csv`, `tor-levels.csv` | part 4 |
-| `shares.csv` | part 5 |
-| `victims.csv`, `throughput.csv` | part 6 |
-| `run2/` | data of a second, identical run |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `cha.h`, `plot.py` | the test, the CHA counters, the plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/latency.csv`, `logs/fill-buffers.csv` | parts 1 and 2 |
+| `logs/bursts.csv`, `logs/held.csv` | part 3 |
+| `logs/steady.csv`, `logs/tor-levels.csv` | part 4 |
+| `logs/shares.csv` | part 5 |
+| `logs/victims.csv`, `logs/throughput.csv` | part 6 |
+| `logs/run2/` | data of a second, identical run |

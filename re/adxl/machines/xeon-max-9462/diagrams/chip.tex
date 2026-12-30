@@ -1,0 +1,30 @@
+% The chip: 8 x 8 mesh with cores and CHAs, four SNC clusters, and their memories.
+\input{style}
+\input{tiles}
+\definecolor{ca}{HTML}{17648A}\definecolor{cb}{HTML}{C35C30}\definecolor{cc}{HTML}{6A994E}\definecolor{cd}{HTML}{E09F3E}
+\def\none{x}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[fill=pale,draw=black,line width=.5pt] (1.55,0) rectangle (6.87,3.5);
+\begin{scope}[shift={(1.61,3.47)},x=.65cm,y=-.43cm]
+\foreach \i in {0,...,7} { \draw[mid,line width=.7pt] (.5,\i+.5) -- (7.5,\i+.5) (\i+.5,.5) -- (\i+.5,7.5); }
+\foreach \r in {0,...,7} \foreach \c in {0,...,7} \path[draw=black!35,fill=white,line width=.3pt] (\c+.07,\r+.08) rectangle +(.86,.84);
+\foreach \h/\p/\r/\c/\k in \tiles {
+  \ifx\p\none \path[draw=black,line width=.3pt,fill=\k!35] (\c+.07,\r+.08) rectangle +(.86,.84); \node[small] at (\c+.5,\r+.5) {\h};
+  \else \path[draw=black,line width=.3pt,fill=\k] (\c+.07,\r+.08) rectangle +(.86,.84);
+        \node[text=white,font=\fontsize{4.7}{5}\selectfont,inner sep=0pt] at (\c+.5,\r+.5) {\h\kern.5pt\textbar\kern.5pt C\p};\fi }
+\draw[black,line width=.8pt,dash pattern=on 2.2pt off 1.4pt] (4,0) -- (4,8) (0,4) -- (8,4);
+\end{scope}
+\newcommand{\mem}[7]{% x, y, cluster, HBM node, DDR5 node, color, side
+  \bx[font=\fontsize{5.2}{6}\selectfont\bfseries,inner ysep=.5pt]{draw=black,line width=.35pt,fill=#6,text=white}{#1}{#2+1.42}{#1+1.32}{#2+1.68}{SNC cluster #3}
+  \bx[font=\fontsize{5}{5.8}\selectfont]{block=dram}{#1}{#2+.72}{#1+1.32}{#2+1.42}{HBM2e node #4\\16 GB, 8 ch.}
+  \bx[font=\fontsize{5}{5.8}\selectfont]{light=black!12}{#1}{#2}{#1+1.32}{#2+.66}{DDR5 node #5\\256 GB, 2 ch.}
+  \foreach \q in {.33,1.07} \draw[both] ({#7},{#2+\q}) -- +(.23,0);}
+\mem{0}{1.8}{0}{4}{0}{ca}{1.32}\mem{0}{.03}{1}{5}{1}{cb}{1.32}
+\mem{7.1}{1.8}{2}{6}{2}{cc}{6.87}\mem{7.1}{.03}{3}{7}{3}{cd}{6.87}
+\path[draw=black,fill=ca,line width=.3pt] (.55,-.29) rectangle +(.25,.16); \node[right,small] at (.82,-.21) {CHA $\vert$ core (C)};
+\path[draw=black,fill=ca!35,line width=.3pt] (2.4,-.29) rectangle +(.25,.16); \node[right,small] at (2.67,-.21) {CHA, no core};
+\path[draw=black!35,fill=white,line width=.3pt] (4.45,-.29) rectangle +(.25,.16); \node[right,small] at (4.72,-.21) {no CHA seen};
+\draw[mid,line width=.7pt] (6.4,-.21) -- +(.3,0); \node[right,small] at (6.72,-.21) {mesh link};
+\end{tikzpicture}
+\end{document}

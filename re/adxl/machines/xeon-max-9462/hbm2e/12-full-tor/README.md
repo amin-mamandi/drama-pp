@@ -41,6 +41,12 @@ Share of time with at least N entries:
 - The reasons are measured one after another, so their sum does not have to equal the total. For readers, most rejects have no reason in these two lists.
 - I/O requests were not tested.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [tor-level.pdf](tor-level.pdf) | share of time with at least N requests in the TOR of one CHA, for four loads |
+
 ## Files
 
-`test.cpp`, `plot.py`: the test and its plot. `log.txt`, `rejects.csv`, `levels.csv`, `plot.pdf`: results. `run2/`: a second, identical run.
+`run.sh`: builds and runs the test, then plots. `test.cpp`, `plot.py`: the test and its plots. `logs/log.txt`, `logs/rejects.csv`, `logs/levels.csv`: results. `logs/run2/`: a second, identical run.

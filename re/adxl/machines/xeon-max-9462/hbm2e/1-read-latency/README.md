@@ -33,14 +33,22 @@ The average on the same pseudo-channel changes much less: 308 ns with reads only
 ## Limits
 
 - The probe competes with 12 readers for the CPU's own paths too. The control on another channel shows that this effect is small.
-- The time trace in the plot shows single slow reads, but no clear regular pattern.
+- The time trace (`latency-over-time.pdf`) shows single slow reads, but no clear regular pattern.
+
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [p99-vs-write-rate.pdf](p99-vs-write-rate.pdf) | 99th-percentile read latency against the write rate, for reads to the same pseudo-channel, the other pseudo-channel and another channel |
+| [latency-distribution.pdf](latency-distribution.pdf) | share of reads slower than a given latency, for four loads |
+| [latency-over-time.pdf](latency-over-time.pdf) | latency of single reads during 40 us, with reads and 1.0 GB/s of writes |
 
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `summary.csv`, `distribution.csv`, `trace.csv` | percentiles, full distribution, single reads over time |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/summary.csv`, `logs/distribution.csv`, `logs/trace.csv` | percentiles, full distribution, single reads over time |

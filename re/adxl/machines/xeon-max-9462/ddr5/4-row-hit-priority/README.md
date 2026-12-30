@@ -14,4 +14,13 @@ Same test as on HBM2e: [method and code](../../hbm2e/4-row-hit-priority/README.m
 - The probe also breaks the row hits: reads per activation fall from 13 to 7.
 - The read queue held only about 4 reads, so a stronger row-hit stream could still behave differently.
 
-Data: `latency.csv`, `plot.pdf`, `log.txt`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [row-miss-latency.pdf](row-miss-latency.pdf) | latency of a row miss against the number of competing threads |
+| [reads-per-activation.pdf](reads-per-activation.pdf) | reads served by one row activation, with and without row misses |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/4-row-hit-priority](../../hbm2e/4-row-hit-priority/README.md). Data: `logs/latency.csv`, `logs/log.txt`. `logs/run2/` is a second run.

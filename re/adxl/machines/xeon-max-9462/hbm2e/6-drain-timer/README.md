@@ -45,13 +45,20 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 - It is close to the refresh interval of 3.90 us. The controller may use the same setting for both. The test only shows that the moment of a refresh does not start the drain.
 - The refresh counter event is not documented for this CPU, but the latency method gives the same interval.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [refresh-interval.pdf](refresh-interval.pdf) | time between slow reads of one bank, and the interval from the refresh counter |
+| [write-wait.pdf](write-wait.pdf) | average time that a write waits in the queue, against the time between writes |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `refresh-gaps.csv` | time between slow reads to one bank |
-| `residence.csv` | time in the queue for every load |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/refresh-gaps.csv` | time between slow reads to one bank |
+| `logs/residence.csv` | time in the queue for every load |

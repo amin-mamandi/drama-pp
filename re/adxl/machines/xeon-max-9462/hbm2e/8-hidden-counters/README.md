@@ -39,7 +39,7 @@ Each meaning is checked against a documented counter or a load with a known effe
 
 ## React, but meaning unknown
 
-`0x13`, `0x1b`, `0x1c`, `0x29`, `0x2a`, `0x2b`, `0x55`, `0x56`, `0x57`. For example, `0x29` and `0x2a` have four umasks that react to drains, and `0x1c` umask `2` counts mostly when the queue is nearly full. The values under each load are in `../7-write-priority/scan.csv` (load on PCH0) and `scan-pch1.csv` (load on PCH1).
+`0x13`, `0x1b`, `0x1c`, `0x29`, `0x2a`, `0x2b`, `0x55`, `0x56`, `0x57`. For example, `0x29` and `0x2a` have four umasks that react to drains, and `0x1c` umask `2` counts mostly when the queue is nearly full. The values under each load are in `../7-write-priority/logs/scan.csv` (load on PCH0) and `logs/scan-pch1.csv` (load on PCH1).
 
 ## What this confirms
 
@@ -52,11 +52,19 @@ Each meaning is checked against a documented counter or a load with a known effe
 - The scan covers event codes `0x00`-`0xfe` with one umask bit at a time. Codes that need several bits are only searched for `0xb0`-`0xbf`.
 - This page is about HBM2e. Most codes also work on DDR5, with some differences: [DDR5 page](../../ddr5/8-hidden-counters/README.md).
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [per-bank-counters.pdf](per-bank-counters.pdf) | share of the commands of one bank that its hidden counter sees, for 32 banks |
+| [level-counters.pdf](level-counters.pdf) | hidden queue level counters against the documented counter |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `log.txt` | the checks and their output |
-| `per-bank.csv`, `per-bank-pch1.csv` | codes that react to each bank |
-| `levels.csv` | queue levels from both counters |
-| `run2/` | data of a second, identical run |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py`, `logs/log.txt` | the checks, their plots and output |
+| `logs/per-bank.csv`, `logs/per-bank-pch1.csv` | codes that react to each bank |
+| `logs/levels.csv` | queue levels from both counters |
+| `logs/run2/` | data of a second, identical run |

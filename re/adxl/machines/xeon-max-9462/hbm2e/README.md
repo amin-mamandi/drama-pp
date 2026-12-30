@@ -21,9 +21,9 @@ Apply these to `physical address - 0x80000000`.
 ## Results
 
 - **512 physical banks:** 4 controllers x 2 channels x 2 pseudo-channels x 2 stack IDs x 16 banks.
-- **512 banks by timing:** `map-timing.txt` and `map-bios.txt` contain the same 9 functions.
+- **512 banks by timing:** `logs/map-timing.txt` and `logs/map-bios.txt` contain the same 9 functions.
 - **The tested pairs are independent:** writing to two banks that differ only in the upper bank bit (17) gives about 1.98x the bandwidth of one, in all 256 pairs. The same test on DDR5 gives 1.05x.
-- **64-entry write pending queue** per pseudo-channel: with one bank flooded, the occupancy counter reaches 64 entries and never 65 (`wpq-depth.txt`). Buffers in front of the queue take roughly 300 more writes before a core stalls.
+- **64-entry write pending queue** per pseudo-channel: with one bank flooded, the occupancy counter reaches 64 entries and never 65 (`logs/wpq-depth.txt`). Buffers in front of the queue take roughly 300 more writes before a core stalls.
 - **Write drain marks, estimated:** high 55 entries (test 7), low about 45 entries (estimate). At low write rates, the queue instead drains to nearly empty about every 4.3 us. See [RESULTS.md](../RESULTS.md), section 4.
 - **1 KiB rows:** 4 column bits x 64 B lines, according to the BIOS. Not confirmed by timing.
 
@@ -31,17 +31,19 @@ Apply these to `physical address - 0x80000000`.
 
 | File | Content |
 |---|---|
-| `map-bios.txt`, `map-timing.txt` | the bank map, from the BIOS and from timing |
-| `bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
-| `bios-check.txt` | address layout, and the check of both maps |
-| `pair-bandwidth.csv` | write bandwidth of 256 bank pairs |
-| `wpq-depth.txt`, `wpq-depth.csv` | write pending queue test |
-| `wpq-depth-run2.txt`, `wpq-depth-run2.csv` | second run of the same test |
-| `wpq-watermark.txt`, `wpq-watermark.csv` | write drain test with 14 readers |
-| `wpq-watermark-run2.txt`, `wpq-watermark-run2.csv` | the same test on another pseudo-channel, with 8, 11 and 14 readers |
-| `wpq-watermark.pdf` | plot of the second run, made with `wpq_watermark_plot.py` |
-| `1-read-latency/` to `12-full-tor/` | tests of the memory controller and the path to it, each with README, data and plot |
-| `common/` | [overview](common/README.md), shared code and run script of these nine tests |
+| `logs/map-bios.txt`, `logs/map-timing.txt` | the bank map, from the BIOS and from timing |
+| `logs/bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
+| `logs/bios-check.txt` | address layout, and the check of both maps |
+| `logs/pair-bandwidth.csv` | write bandwidth of 256 bank pairs |
+| `logs/wpq-depth.txt`, `logs/wpq-depth.csv` | write pending queue test |
+| `logs/wpq-depth-run2.txt`, `logs/wpq-depth-run2.csv` | second run of the same test |
+| `logs/wpq-watermark.txt`, `logs/wpq-watermark.csv` | write drain test with 14 readers |
+| `logs/wpq-watermark-run2.txt`, `logs/wpq-watermark-run2.csv` | the same test on another pseudo-channel, with 8, 11 and 14 readers |
+| [wpq-watermark-queue-level.pdf](wpq-watermark-queue-level.pdf) | second run: share of time with at least N writes in the queue |
+| [wpq-watermark-drain-period.pdf](wpq-watermark-drain-period.pdf) | second run: time between two drains to nearly empty |
+| [wpq-watermark-drain-marks.pdf](wpq-watermark-drain-marks.pdf) | second run: how often the queue rises to each level |
+| `1-read-latency/` to `13-l3-hit-wait/` | tests of the memory controller and the path to it, each with README, code, figures and `logs/` |
+| `common/` | [overview](common/README.md), shared code and run script of these tests |
 | `run.sh` | repeats the bank, bandwidth and write queue tests |
 
 The programs are shared with DDR5, so their source is in the [`adxl`](../../../README.md) directory: `adxl_check.py`, `adxl_xlate.c`, `pair_bw.cpp`, `wpq_depth.cpp`, `wpq_watermark.cpp` and `wpq_watermark_summary.py`.
@@ -61,5 +63,5 @@ To check the maps with the saved BIOS answers, without root, run this from the `
 
 ```bash
 D=machines/xeon-max-9462/hbm2e
-./adxl_check.py -l $D/bios-answers.csv.gz -m $D/map-bios.txt -m $D/map-timing.txt
+./adxl_check.py -l $D/logs/bios-answers.csv.gz -m $D/logs/map-bios.txt -m $D/logs/map-timing.txt
 ```

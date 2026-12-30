@@ -14,6 +14,7 @@
 # Run on an idle machine.
 
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 adxl=$(cd "$here/../../.." && pwd)
@@ -59,13 +60,13 @@ run_bios() {
         loaded=1
     fi
     sudo "$adxl/adxl_check.py" -N "$node" -s "$out/bios-answers.csv.gz" -w "$out/map-bios.txt" \
-        -m "$here/map-bios.txt" -m "$here/map-timing.txt" | tee "$out/bios-check.txt" || true
+        -m "$here/logs/map-bios.txt" -m "$here/logs/map-timing.txt" | tee "$out/bios-check.txt" || true
     if [ "$loaded" -eq 1 ]; then make -C "$adxl" unload; fi
 }
 
 run_bandwidth() {
     make -C "$adxl" pair_bw
-    sudo numactl -N "$cpu_node" -m "$node" "$adxl/build/pair_bw" -P "$here/map-bios.txt" \
+    sudo numactl -N "$cpu_node" -m "$node" "$adxl/build/pair_bw" -P "$here/logs/map-bios.txt" \
         -x 17 -C 12,18 -R 21 -g 7 -c "$cpu" -o "$out/pair-bandwidth.csv" | tee "$out/pair-bandwidth.txt"
 }
 
@@ -73,6 +74,7 @@ run_wpq() {
     make -C "$adxl" wpq_depth
     numactl -N "$cpu_node" -m "$node" "$adxl/build/wpq_depth" -u uncore_hbm -F 8,9,10 \
         -c "$cpu" -o "$out/wpq-depth.csv" | tee "$out/wpq-depth.txt"
+    "$adxl/wpq_depth_plot.py" "$out/wpq-depth" "HBM2e=64=$out/wpq-depth.csv"
 }
 
 run_watermark() {
@@ -85,6 +87,7 @@ run_watermark() {
         -B 12,8+14,9+15,17,18 -c "$cpus" -R 8,14 -G 500,250,190,180,160,120,100,85 -t 5 \
         -o "$out/wpq-watermark.csv" > "$out/wpq-watermark.txt"
     "$adxl/wpq_watermark_summary.py" "$out/wpq-watermark.csv" | tee "$out/wpq-watermark-summary.txt"
+    "$adxl/wpq_watermark_plot.py" "$out/wpq-watermark.csv" "$out/wpq-watermark"
 }
 
 for test in "$@"; do

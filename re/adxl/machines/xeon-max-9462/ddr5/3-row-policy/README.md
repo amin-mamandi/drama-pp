@@ -4,7 +4,7 @@
 
 Same test as on HBM2e: [method and code](../../hbm2e/3-row-policy/README.md). Setup: [ddr5/README.md](../README.md#controller-tests).
 
-## Does it adapt? (`adapt.cpp`, `plot-adapt.pdf`)
+## Does it adapt? (`adapt.cpp`, `activations-per-read.pdf`)
 
 One read at a time goes to one bank. Each row gets K reads before the next row. A fixed timer that closes rows would need one activation for every read. The table gives activations per read (range of two runs):
 
@@ -30,4 +30,13 @@ One read at a time goes to one bank. Each row gets K reads before the next row. 
 - We do not know the rule, only that history matters. We did not test how fast it learns, or if it learns per bank or per row.
 - In the pair test, all cases are slower at a delay of 500 ns (175-180 ns). The three cases agree, so it does not change the result. The cause is unknown.
 
-Data: `latency.csv`, `policy.csv`, `adapt.csv`, the matching `.txt` files, `plot.pdf`, `plot-adapt.pdf`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [second-read-latency.pdf](second-read-latency.pdf) | latency of a second read against its delay after the first one, on an idle and on a busy channel |
+| [activations-per-read.pdf](activations-per-read.pdf) | row activations per read, when a row is read several times in a row |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/3-row-policy](../../hbm2e/3-row-policy/README.md). Data: `logs/latency.csv`, `logs/policy.csv`, `logs/adapt.csv`. The matching `.txt` files have the full output. `logs/run2/` is a second run.

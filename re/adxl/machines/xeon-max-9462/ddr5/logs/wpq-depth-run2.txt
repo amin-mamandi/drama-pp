@@ -1,0 +1,49 @@
+memory: 16 GB in transparent 2 MB pages
+row conflicts: typical pair 675 cycles, same bank about 835, threshold 755
+rows found in one bank: 1337
+longest burst reduced to 992; raise -g for more rows
+
+Part 1, timing: -6 cycles per write in short bursts, 187 in long bursts
+  writes held by the whole path (WPQ and buffers in front of it): 170
+   burst     cycles
+      64        686
+     128       1322
+     192       1974
+     256       2714
+     320       6574
+     384      37596
+     448      56524
+     512      65520
+     576      77072
+     640      90186
+     704     101670
+     768     116346
+     832     124258
+     896     135372
+     960     144666
+
+Part 2, counters: uncore_imc_5 pseudo-channel 0 gets 16% of all WPQ inserts
+  write rate 0.91 GB/s, 1.38 activates per line
+  clocks: DCLK 2200 MHz, HCLK 1100 MHz
+  average occupancy: 38.2 per HCLK, 19.1 per DCLK
+    >= N share of cycles
+       1   99.8139%
+       8   99.8268%
+      16   99.7905%
+      24   99.6590%
+      32   99.6444%
+      36   99.5859%
+      37   99.5274%
+      38   99.3111%
+      39   83.8336%
+      40    6.5256%
+      41    0.0000%
+      42    0.0000%
+      48    0.0000%
+      56    0.0000%
+      64    0.0000%
+      72    0.0000%
+      80    0.0000%
+      88    0.0000%
+      96    0.0000%
+  highest occupancy seen: 40 entries; reached at least half of the time: 39

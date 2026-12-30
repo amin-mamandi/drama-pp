@@ -1,0 +1,32 @@
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 588 cycles, same bank about 749, threshold 668
+384 rows in one bank; uncore_imc_1 pseudo-channel 0 gets 93% of the test writes
+row conflicts: typical pair 646 cycles, same bank about 792, threshold 719
+191 of 384 pages are in the same physical bank (counter 0xb0, umask 0x4f)
+196 of 384 pages are in the same physical bank (counter 0xb0, umask 0x52)
+traffic of other programs on this channel: 0.012 GB/s
+every ns, reads per visit | activations, conflict precharges, idle precharges per read | median ns of the first, later reads
+  100   1 | 1.06 0.34 0.52 | 136 0
+  100   2 | 0.90 0.07 0.64 | 136 130
+  100   4 | 0.65 0.10 0.38 | 138 111
+  100   8 | 0.56 0.06 0.34 | 138 109
+  100  16 | 0.51 0.03 0.32 | 136 106
+  100  64 | 0.45 0.01 0.29 | 135 106
+  200   1 | 1.03 0.04 0.82 | 122 0
+  200   2 | 0.89 0.07 0.66 | 126 121
+  200   4 | 0.68 0.08 0.44 | 130 118
+  200   8 | 0.57 0.05 0.37 | 130 101
+  200  16 | 0.54 0.02 0.36 | 129 100
+  200  64 | 0.45 0.01 0.31 | 127 97
+  400   1 | 1.04 0.00 0.89 | 113 0
+  400   2 | 0.96 0.05 0.71 | 113 112
+  400   4 | 0.76 0.07 0.46 | 121 109
+  400   8 | 0.60 0.06 0.32 | 123 104
+  400  16 | 0.58 0.03 0.32 | 122 104
+  400  64 | 0.51 0.01 0.27 | 122 92
+ 1000   1 | 1.09 0.00 0.80 | 106 0
+ 1000   2 | 1.03 0.06 0.48 | 108 107
+ 1000   4 | 0.82 0.09 0.14 | 120 104
+ 1000   8 | 0.84 0.05 0.15 | 120 104
+ 1000  16 | 0.63 0.03 0.04 | 120 102
+ 1000  64 | 0.60 0.01 0.02 | 121 104

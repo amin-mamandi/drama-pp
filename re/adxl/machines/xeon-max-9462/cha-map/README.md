@@ -18,7 +18,7 @@ CHA: home agent, one per L3 slice. The CHA decides in which TOR a request waits 
 | h5 | 11, 16, 17, 21, 23, 26, 27, 28, 29, 31, 35, 36, 37 |
 | h6 | 12, 13, 14, 15, 16, 18, 19, 20, 21, 24, 25, 26, 28, 30, 31, 36, 38, 39, 40 |
 
-- The table is in `table.csv`. In each cluster, CHAs 0-7 have 13 entries each (10.2% of the lines) and CHAs 8-9 have 12 (9.4%).
+- The table is in `logs/table.csv`. In each cluster, CHAs 0-7 have 13 entries each (10.2% of the lines) and CHAs 8-9 have 12 (9.4%).
 - `cha_hash.h` has the function in C: `cha_of_address(physical, node)`.
 - Without root, the physical address is hidden. Within one 2 MiB page, the bits above 20 only add a constant to the hash, so a test of 128 lines is enough to find it.
 
@@ -39,7 +39,7 @@ CHA/core. `-`: no usable core. `.`: no CHA seen.
 
 Node 0 (and 4) is top left, node 2 (and 6) top right, node 1 (and 5) bottom left, node 3 (and 7) bottom right.
 
-**L3 hit latency:** 35 ns on the own tile, up to 42 ns inside the cluster: about 1 ns per grid step. In another cluster, 42-117 ns, 71 ns on average (see `plot.pdf`).
+**L3 hit latency:** 35 ns on the own tile, up to 42 ns inside the cluster: about 1 ns per grid step ([latency-vs-distance.pdf](latency-vs-distance.pdf)). In another cluster, 42-117 ns, 71 ns on average. The place of that cluster matters more than the distance: about 52 ns to the one above or below, 66 ns to the one beside, and 95 ns to the diagonal one ([latency-heatmap.pdf](latency-heatmap.pdf)).
 
 ## Methodology
 
@@ -81,9 +81,12 @@ Umasks 1, 2, 4 and 8 are the two directions and the even and odd rings. We add a
 |---|---|
 | `run.sh`, `cha_map.cpp`, `solve.py`, `plot.py` | run all, measure, rebuild the grid, plot |
 | `cha_hash.h` | the address function in C |
-| `table.csv`, `hash.csv` | the same as data (`bits.csv`: only the bits up to 20, found without root) |
-| `pages.csv` | hash constant of each tested page |
-| `tiles.csv` | row, column, cluster and core of each CHA |
-| `routes.csv`, `latency.csv` | raw data of the placement |
-| `log.txt`, `plot.pdf` | full output, plot |
-| `run2/` | data of a second, identical run |
+| `logs/table.csv`, `logs/hash.csv` | the same as data (`logs/bits.csv`: only the bits up to 20, found without root) |
+| `logs/pages.csv` | hash constant of each tested page |
+| `logs/tiles.csv` | row, column, cluster and core of each CHA |
+| `logs/routes.csv`, `logs/latency.csv` | raw data of the placement |
+| `logs/log.txt` | full output |
+| [mesh.pdf](mesh.pdf) | the mesh, with CHAs, cores and clusters |
+| [latency-heatmap.pdf](latency-heatmap.pdf) | L3 hit latency from every core to every CHA |
+| [latency-vs-distance.pdf](latency-vs-distance.pdf) | the same latency against the distance in the mesh |
+| `logs/run2/` | data of a second, identical run |

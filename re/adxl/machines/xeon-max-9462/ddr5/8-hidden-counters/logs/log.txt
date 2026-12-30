@@ -1,0 +1,132 @@
+ 21:41:57 up 36 days,  6:28, 12 users,  load average: 3.92, 2.07, 2.62
+Tue Dec 29 09:41:57 PM UTC 2026
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 589 cycles, same bank about 749, threshold 669
+384 rows in one bank; uncore_imc_1 pseudo-channel 0 gets 93% of the test writes
+row conflicts: typical pair 645 cycles, same bank about 803, threshold 724
+191 of 384 pages are in the same physical bank (counter 0xb0, umask 0x4f)
+196 of 384 pages are in the same physical bank (counter 0xb0, umask 0x52)
+traffic of other programs on this channel: 0.012 GB/s
+reads: 136 codes react when all 32 banks are used
+bank  0, bits 0x00000: b0/4f 1.00 b0/63 0.99 b0/68 1.00 b0/cf 0.99 b0/e3 0.99 b0/e8 1.00
+bank  1, bits 0x00200: b0/4b 0.99 b0/62 1.00 b0/68 1.00 b0/cb 0.99 b0/e2 1.00 b0/e8 1.00
+bank  2, bits 0x100000: b0/47 1.00 b0/61 1.00 b0/68 1.00 b0/c7 0.99 b0/e1 0.99 b0/e8 0.99
+bank  3, bits 0x100200: b0/43 0.99 b0/60 0.99 b0/68 1.00 b0/c3 1.00 b0/e0 0.99 b0/e8 0.99
+bank  4, bits 0x10000: b2/4f 1.00 b2/63 1.00 b2/68 1.00 b2/cf 0.99 b2/e3 0.99 b2/e8 1.00
+bank  5, bits 0x10200: b2/4b 1.00 b2/62 1.00 b2/68 1.00 b2/cb 1.00 b2/e2 1.00 b2/e8 1.00
+bank  6, bits 0x110000: b2/47 0.99 b2/61 1.00 b2/68 0.99 b2/c7 0.99 b2/e1 0.99 b2/e8 1.00
+bank  7, bits 0x110200: b2/43 0.99 b2/60 0.99 b2/68 0.99 b2/c3 0.99 b2/e0 1.00 b2/e8 0.99
+bank  8, bits 0x08000: b4/4f 0.99 b4/63 0.99 b4/68 1.00 b4/cf 1.00 b4/e3 0.99 b4/e8 1.00
+bank  9, bits 0x08200: b4/4b 0.99 b4/62 0.99 b4/68 0.99 b4/cb 0.99 b4/e2 0.99 b4/e8 0.99
+bank 10, bits 0x108000: b4/47 1.00 b4/61 1.00 b4/68 1.00 b4/c7 1.00 b4/e1 1.00 b4/e8 1.00
+bank 11, bits 0x108200: b4/43 1.00 b4/60 1.00 b4/68 1.00 b4/c3 1.00 b4/e0 0.99 b4/e8 1.00
+bank 12, bits 0x18000: b6/4f 0.99 b6/63 0.99 b6/68 0.99 b6/cf 0.99 b6/e3 0.99 b6/e8 0.99
+bank 13, bits 0x18200: b6/4b 0.99 b6/62 1.00 b6/68 1.00 b6/cb 1.00 b6/e2 1.00 b6/e8 1.00
+bank 14, bits 0x118000: b6/47 1.00 b6/61 0.99 b6/68 0.99 b6/c7 0.99 b6/e1 0.99 b6/e8 0.99
+bank 15, bits 0x118200: b6/43 0.99 b6/60 0.99 b6/68 0.99 b6/c3 0.99 b6/e0 0.99 b6/e8 0.99
+bank 16, bits 0x00000: b0/52 1.01 b0/64 1.01 b0/68 1.01 b0/d2 1.01 b0/e4 1.01 b0/e8 1.01
+bank 17, bits 0x00200: b0/56 0.99 b0/65 0.99 b0/68 0.99 b0/d6 1.00 b0/e5 1.00 b0/e8 1.00
+bank 18, bits 0x100000: b0/5a 0.99 b0/66 1.00 b0/68 1.00 b0/da 1.00 b0/e6 1.00 b0/e8 1.00
+bank 19, bits 0x100200: b0/5e 0.99 b0/67 0.99 b0/68 1.00 b0/de 0.99 b0/e7 0.99 b0/e8 0.99
+bank 20, bits 0x10000: b2/52 1.00 b2/64 1.00 b2/68 1.00 b2/d2 1.00 b2/e4 1.00 b2/e8 1.00
+bank 21, bits 0x10200: b2/56 1.00 b2/65 1.00 b2/68 1.00 b2/d6 0.99 b2/e5 1.00 b2/e8 1.00
+bank 22, bits 0x110000: b2/5a 1.00 b2/66 1.00 b2/68 1.00 b2/da 0.99 b2/e6 0.99 b2/e8 0.99
+bank 23, bits 0x110200: b2/5e 1.00 b2/67 1.00 b2/68 1.00 b2/de 1.00 b2/e7 1.00 b2/e8 1.00
+bank 24, bits 0x08000: b4/52 1.00 b4/64 1.00 b4/68 1.00 b4/d2 0.99 b4/e4 0.99 b4/e8 0.99
+bank 25, bits 0x08200: b4/56 1.00 b4/65 1.00 b4/68 1.00 b4/d6 1.00 b4/e5 0.99 b4/e8 1.00
+bank 26, bits 0x108000: b4/5a 1.00 b4/66 1.00 b4/68 1.00 b4/da 1.00 b4/e6 1.00 b4/e8 1.00
+bank 27, bits 0x108200: b4/5e 0.99 b4/67 0.99 b4/68 1.00 b4/de 1.00 b4/e7 1.00 b4/e8 1.00
+bank 28, bits 0x18000: b6/52 0.99 b6/64 0.99 b6/68 0.99 b6/d2 0.99 b6/e4 0.99 b6/e8 0.99
+bank 29, bits 0x18200: b6/56 1.00 b6/65 1.00 b6/68 1.00 b6/d6 0.99 b6/e5 1.00 b6/e8 1.00
+bank 30, bits 0x118000: b6/5a 0.99 b6/66 0.99 b6/68 0.99 b6/da 0.99 b6/e6 1.00 b6/e8 1.00
+bank 31, bits 0x118200: b6/5e 1.00 b6/67 1.00 b6/68 1.00 b6/de 0.99 b6/e7 0.99 b6/e8 1.00
+writes: 136 codes react when all 32 banks are used
+bank  0, bits 0x00000: b8/4f 0.99 b8/63 0.99 b8/68 0.99 b8/cf 0.99 b8/e3 0.99 b8/e8 0.99
+bank  1, bits 0x00200: b8/4b 0.99 b8/62 0.99 b8/68 0.99 b8/cb 0.99 b8/e2 0.99 b8/e8 0.99
+bank  2, bits 0x100000: b8/47 0.99 b8/61 0.99 b8/68 0.99 b8/c7 0.99 b8/e1 0.99 b8/e8 0.99
+bank  3, bits 0x100200: b8/43 0.99 b8/60 0.99 b8/68 0.99 b8/c3 0.99 b8/e0 0.99 b8/e8 0.99
+bank  4, bits 0x10000: ba/4f 0.99 ba/63 0.99 ba/68 0.99 ba/cf 0.99 ba/e3 0.99 ba/e8 0.99
+bank  5, bits 0x10200: ba/4b 0.99 ba/62 0.99 ba/68 0.99 ba/cb 0.99 ba/e2 0.99 ba/e8 0.99
+bank  6, bits 0x110000: ba/47 0.99 ba/61 0.99 ba/68 0.99 ba/c7 0.99 ba/e1 0.99 ba/e8 0.99
+bank  7, bits 0x110200: ba/43 0.99 ba/60 0.99 ba/68 0.99 ba/c3 0.99 ba/e0 0.99 ba/e8 0.99
+bank  8, bits 0x08000: bc/4f 0.99 bc/63 0.99 bc/68 0.99 bc/cf 0.99 bc/e3 0.99 bc/e8 0.99
+bank  9, bits 0x08200: bc/4b 0.98 bc/62 0.98 bc/68 0.98 bc/cb 0.98 bc/e2 0.98 bc/e8 0.98
+bank 10, bits 0x108000: bc/47 0.99 bc/61 0.99 bc/68 1.00 bc/c7 0.99 bc/e1 0.99 bc/e8 1.00
+bank 11, bits 0x108200: bc/43 0.99 bc/60 0.99 bc/68 0.99 bc/c3 0.99 bc/e0 0.99 bc/e8 0.99
+bank 12, bits 0x18000: be/4f 0.99 be/63 0.99 be/68 0.99 be/cf 0.99 be/e3 0.99 be/e8 1.00
+bank 13, bits 0x18200: be/4b 0.99 be/62 0.99 be/68 0.99 be/cb 0.99 be/e2 0.99 be/e8 0.99
+bank 14, bits 0x118000: be/47 0.99 be/61 0.99 be/68 0.99 be/c7 0.99 be/e1 0.99 be/e8 0.99
+bank 15, bits 0x118200: be/43 0.99 be/60 0.99 be/68 0.99 be/c3 0.99 be/e0 0.99 be/e8 0.99
+bank 16, bits 0x00000: b8/52 0.99 b8/64 0.99 b8/68 0.99 b8/d2 0.99 b8/e4 0.99 b8/e8 0.99
+bank 17, bits 0x00200: b8/56 0.99 b8/65 0.99 b8/68 0.99 b8/d6 0.99 b8/e5 0.99 b8/e8 0.99
+bank 18, bits 0x100000: b8/5a 0.99 b8/66 0.99 b8/68 0.99 b8/da 0.99 b8/e6 0.99 b8/e8 0.99
+bank 19, bits 0x100200: b8/5e 0.99 b8/67 0.99 b8/68 0.99 b8/de 0.99 b8/e7 0.99 b8/e8 0.99
+bank 20, bits 0x10000: ba/52 0.99 ba/64 0.99 ba/68 0.99 ba/d2 0.99 ba/e4 0.99 ba/e8 0.99
+bank 21, bits 0x10200: ba/56 0.99 ba/65 0.99 ba/68 0.99 ba/d6 0.99 ba/e5 0.99 ba/e8 0.99
+bank 22, bits 0x110000: ba/5a 0.99 ba/66 0.99 ba/68 0.99 ba/da 0.99 ba/e6 0.99 ba/e8 0.99
+bank 23, bits 0x110200: ba/5e 0.99 ba/67 0.99 ba/68 0.99 ba/de 0.99 ba/e7 0.99 ba/e8 0.99
+bank 24, bits 0x08000: bc/52 0.99 bc/64 0.99 bc/68 1.00 bc/d2 0.99 bc/e4 0.99 bc/e8 1.00
+bank 25, bits 0x08200: bc/56 0.99 bc/65 0.99 bc/68 0.99 bc/d6 0.99 bc/e5 0.99 bc/e8 0.99
+bank 26, bits 0x108000: bc/5a 0.99 bc/66 0.99 bc/68 0.99 bc/da 0.99 bc/e6 0.99 bc/e8 0.99
+bank 27, bits 0x108200: bc/5e 0.99 bc/67 0.99 bc/68 0.99 bc/de 0.99 bc/e7 0.99 bc/e8 1.00
+bank 28, bits 0x18000: be/52 0.99 be/64 0.99 be/68 0.99 be/d2 0.99 be/e4 0.99 be/e8 0.99
+bank 29, bits 0x18200: be/56 0.99 be/65 0.99 be/68 0.99 be/d6 0.99 be/e5 0.99 be/e8 0.99
+bank 30, bits 0x118000: be/5a 0.99 be/66 0.99 be/68 0.99 be/da 0.99 be/e6 0.99 be/e8 0.99
+bank 31, bits 0x118200: be/5e 0.99 be/67 0.99 be/68 0.99 be/de 0.99 be/e7 0.99 be/e8 0.99
+other pseudo-channel, reads: 136 codes react
+bank  0, bits 0x00000: b1/8f 0.99 b1/a3 0.99 b1/a8 0.99 b1/cf 0.99 b1/e3 0.99 b1/e8 1.00
+bank  1, bits 0x00200: b1/8b 0.99 b1/a2 1.00 b1/a8 0.99 b1/cb 0.99 b1/e2 1.00 b1/e8 1.00
+bank  2, bits 0x100000: b1/87 1.00 b1/a1 0.99 b1/a8 0.99 b1/c7 0.99 b1/e1 0.99 b1/e8 0.99
+bank  3, bits 0x100200: b1/83 1.00 b1/a0 0.99 b1/a8 1.00 b1/c3 1.00 b1/e0 1.00 b1/e8 1.00
+bank  4, bits 0x10000: b3/8f 0.99 b3/a3 0.99 b3/a8 1.00 b3/cf 1.00 b3/e3 0.99 b3/e8 0.99
+bank  5, bits 0x10200: b3/8b 1.00 b3/a2 1.00 b3/a8 1.00 b3/cb 0.99 b3/e2 1.00 b3/e8 1.00
+bank  6, bits 0x110000: b3/87 1.00 b3/a1 0.99 b3/a8 1.00 b3/c7 0.99 b3/e1 1.00 b3/e8 1.00
+bank  7, bits 0x110200: b3/83 1.00 b3/a0 1.00 b3/a8 1.00 b3/c3 1.00 b3/e0 1.00 b3/e8 1.00
+bank  8, bits 0x08000: b5/8f 1.00 b5/a3 1.00 b5/a8 1.00 b5/cf 0.99 b5/e3 1.00 b5/e8 1.00
+bank  9, bits 0x08200: b5/8b 0.99 b5/a2 0.99 b5/a8 0.99 b5/cb 0.99 b5/e2 0.99 b5/e8 0.99
+bank 10, bits 0x108000: b5/87 1.00 b5/a1 1.00 b5/a8 1.00 b5/c7 1.00 b5/e1 0.99 b5/e8 1.00
+bank 11, bits 0x108200: b5/83 0.97 b5/a0 0.98 b5/a8 0.97 b5/c3 0.97 b5/e0 0.97 b5/e8 0.97
+bank 12, bits 0x18000: b7/8f 0.99 b7/a3 1.00 b7/a8 0.99 b7/cf 0.99 b7/e3 0.99 b7/e8 0.99
+bank 13, bits 0x18200: b7/8b 0.99 b7/a2 0.99 b7/a8 0.99 b7/cb 0.99 b7/e2 0.99 b7/e8 1.00
+bank 14, bits 0x118000: b7/87 0.99 b7/a1 0.99 b7/a8 0.99 b7/c7 0.99 b7/e1 0.99 b7/e8 0.99
+bank 15, bits 0x118200: b7/83 1.00 b7/a0 1.00 b7/a8 0.99 b7/c3 0.99 b7/e0 1.00 b7/e8 0.99
+bank 16, bits 0x00000: b1/92 1.00 b1/a4 1.01 b1/a8 1.01 b1/d2 1.01 b1/e4 1.01 b1/e8 1.01
+bank 17, bits 0x00200: b1/96 1.00 b1/a5 0.99 b1/a8 1.00 b1/d6 0.99 b1/e5 1.00 b1/e8 1.00
+bank 18, bits 0x100000: b1/9a 0.99 b1/a6 1.00 b1/a8 0.99 b1/da 0.99 b1/e6 0.99 b1/e8 1.00
+bank 19, bits 0x100200: b1/9e 0.99 b1/a7 0.99 b1/a8 1.00 b1/de 1.00 b1/e7 0.99 b1/e8 0.99
+bank 20, bits 0x10000: b3/92 0.99 b3/a4 1.00 b3/a8 1.00 b3/d2 1.00 b3/e4 1.00 b3/e8 1.00
+bank 21, bits 0x10200: b3/96 1.00 b3/a5 0.99 b3/a8 0.99 b3/d6 0.99 b3/e5 1.00 b3/e8 1.00
+bank 22, bits 0x110000: b3/9a 1.00 b3/a6 1.00 b3/a8 1.00 b3/da 1.00 b3/e6 0.99 b3/e8 0.99
+bank 23, bits 0x110200: b3/9e 0.99 b3/a7 0.99 b3/a8 0.99 b3/de 0.99 b3/e7 0.99 b3/e8 1.00
+bank 24, bits 0x08000: b5/92 1.00 b5/a4 1.00 b5/a8 1.00 b5/d2 1.00 b5/e4 1.00 b5/e8 0.99
+bank 25, bits 0x08200: b5/96 0.99 b5/a5 0.99 b5/a8 1.00 b5/d6 1.00 b5/e5 0.99 b5/e8 1.00
+bank 26, bits 0x108000: b5/9a 0.99 b5/a6 1.00 b5/a8 1.00 b5/da 0.99 b5/e6 0.99 b5/e8 1.00
+bank 27, bits 0x108200: b5/9e 0.99 b5/a7 0.99 b5/a8 0.99 b5/de 0.99 b5/e7 0.99 b5/e8 0.99
+bank 28, bits 0x18000: b7/92 0.99 b7/a4 0.99 b7/a8 0.99 b7/d2 0.99 b7/e4 0.99 b7/e8 0.99
+bank 29, bits 0x18200: b7/96 0.99 b7/a5 1.00 b7/a8 0.99 b7/d6 0.99 b7/e5 1.00 b7/e8 1.00
+bank 30, bits 0x118000: b7/9a 0.99 b7/a6 0.99 b7/a8 1.00 b7/da 1.00 b7/e6 1.00 b7/e8 1.00
+bank 31, bits 0x118200: b7/9e 1.00 b7/a7 0.99 b7/a8 1.00 b7/de 1.00 b7/e7 1.00 b7/e8 1.00
+
+one write per 250 cycles
+  queue levels, Mcycles/s: hidden counter / documented occupancy counter with threshold
+  RPQ:  >=1: 1098 / 1098  >=2: 1098 / 1099  >=4: 1098 / 1098  >=8: 1098 / 1098  >=16: 1097 / 1097  >=32: 1020 / 1022  >=64: 0 / 0
+  WPQ:  >=1: 1098 / 1097  >=2: 1096 / 1097  >=4: 1096 / 1096  >=8: 1095 / 1096  >=16: 953 / 952  >=32: 1 / 0  >=64: 0 / 0
+  commands, M/s: event 04: 180.77 2.27 6.95 3.93; 1+2 = 183.04, all reads 183.19; 4+8 = 10.88, all writes 10.88; 2+8 = 6.20, drain modes (07/4 + 07/8) 6.23
+  activations, M/s: 02/1 190.10, reads 182.75; 02/2 14.51, writes 10.88; both 204.72, all activations 204.91
+  drains, M/s: started 50/1 0.000 50/2 0.745, 51/1 0.000 51/2 0.748; forced cycles 52/2 41.0
+
+one write per 160 cycles
+  queue levels, Mcycles/s: hidden counter / documented occupancy counter with threshold
+  RPQ:  >=1: 1098 / 1099  >=2: 1098 / 1099  >=4: 1098 / 1098  >=8: 1097 / 1098  >=16: 1097 / 1097  >=32: 1020 / 1019  >=64: 0 / 0
+  WPQ:  >=1: 1097 / 1097  >=2: 1097 / 1097  >=4: 1097 / 1096  >=8: 1094 / 1095  >=16: 1049 / 1050  >=32: 1 / 1  >=64: 0 / 0
+  commands, M/s: event 04: 171.04 4.49 6.20 10.73; 1+2 = 175.53, all reads 175.58; 4+8 = 16.93, all writes 16.95; 2+8 = 15.22, drain modes (07/4 + 07/8) 15.24
+  activations, M/s: 02/1 184.48, reads 175.40; 02/2 22.68, writes 16.95; both 207.13, all activations 207.32
+  drains, M/s: started 50/1 0.000 50/2 1.360, 51/1 0.000 51/2 1.359; forced cycles 52/2 98.2
+
+one write per 85 cycles
+  queue levels, Mcycles/s: hidden counter / documented occupancy counter with threshold
+  RPQ:  >=1: 1099 / 1098  >=2: 1098 / 1098  >=4: 1098 / 1098  >=8: 1098 / 1098  >=16: 1097 / 1097  >=32: 1027 / 1028  >=64: 0 / 0
+  WPQ:  >=1: 1097 / 1098  >=2: 1097 / 1097  >=4: 1096 / 1097  >=8: 1096 / 1097  >=16: 1092 / 1093  >=32: 312 / 310  >=64: 0 / 0
+  commands, M/s: event 04: 157.67 4.00 3.66 28.14; 1+2 = 161.67, all reads 161.65; 4+8 = 31.80, all writes 31.82; 2+8 = 32.14, drain modes (07/4 + 07/8) 32.13
+  activations, M/s: 02/1 170.93, reads 161.50; 02/2 35.98, writes 31.82; both 206.62, all activations 206.77
+  drains, M/s: started 50/1 0.000 50/2 1.257, 51/1 0.000 51/2 1.258; forced cycles 52/2 205.9

@@ -33,9 +33,11 @@ One thread writes uncached random lines of one pseudo-channel. Values are per li
 - **Eight 8-byte stores that fill a line** cost the same as one 512-bit store here, because the core combines them. The older `pair_bw` and `bank_bw` results are therefore unlikely to contain underfill reads. The 512-bit store does not depend on this combining, so it is the safer choice.
 - The 64-byte normal store asks for ownership, but does not read the data from DRAM.
 
+Figures: [extra-operations.pdf](store-types/extra-operations.pdf) (this table) and [write-speed.pdf](store-types/write-speed.pdf) (the bandwidth of one thread).
+
 ## All nine experiments again (`hbm2e/`)
 
-Counters for each complete program, from `counters.csv`:
+Counters for each complete program, from `logs/counters.csv`:
 
 - **Partial writes: 0.000** per 1000 writes, in every test.
 - **RFOs:** 0-4 per 1000 writes, and 19 in test 1. They probably come from normal program data, such as the arrays that store latencies: test 1 stores the most. The 512-bit store itself causes none (table above).
@@ -57,7 +59,7 @@ The results match the first runs:
 | 8: banks with their own counter | 32 of 32 | 32 of 32 |
 | 9: read bandwidth of bank 1, writer in bank 31 at 0.87 GB/s | 0.36 GB/s | 0.36 GB/s |
 
-Each directory has the same files as in [`../hbm2e`](../hbm2e/common/README.md), plus the raw counters (`counters-*.csv`).
+Each directory has the same files as in [`../hbm2e`](../hbm2e/common/README.md), plus the raw counters (`logs/counters-*.csv`).
 
 ## Repeat
 

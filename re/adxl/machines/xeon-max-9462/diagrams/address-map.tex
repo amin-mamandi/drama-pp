@@ -1,0 +1,32 @@
+% Which physical address bits select what on an HBM2e node. A dot is a bit that is used;
+% dots on one line are XORed.
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=.257cm,y=.27cm]
+% bit b is at x = 25 - b
+\foreach \b in {6,...,24} \path[draw=black,line width=.35pt,fill=navy] ({25-\b},.15) rectangle +(1,1) node[midway,text=white,font=\fontsize{5.4}{5.6}\selectfont] {\b};
+\path[draw=black,line width=.35pt,fill=navy] (-.6,.15) rectangle (1,1.15) node[midway,text=white,font=\fontsize{5.4}{5.6}\selectfont] {25+};
+\node[anchor=east] at (-.8,.65) {\textbf{Address bit}};
+% \field{row}{color}{name}{right text}{first bit}{last bit}
+\newcommand{\field}[6]{%
+  \path[fill=\ifodd#1 pale\else white\fi] (-.6,-#1) rectangle (20,{-#1+1});
+  \node[anchor=east] at (-.8,{-#1+.5}) {#3};
+  \path[draw=black,line width=.35pt,fill=#2] (20.3,{-#1+.1}) rectangle (26,{-#1+.9}) node[midway,text=white,font=\fontsize{5.4}{5.6}\selectfont] {#4};
+  \draw[#2,line width=.9pt] ({25.5-#5},{-#1+.5}) -- ({25.5-#6},{-#1+.5});}
+\newcommand{\dt}[3]{\foreach \q in {#3} \path[fill=#2,draw=black,line width=.3pt] ({25.5-\q},{-#1+.5}) circle[radius=.085cm];}
+\field{1}{rpq}{Pseudo-channel}{2}{6}{6}\dt{1}{rpq}{6}
+\field{2}{wpq}{Channel}{2 per contr.}{22}{8}\dt{2}{wpq}{8,14,22}
+\field{3}{tor}{Controller, bit 0}{4 per node}{23}{9}\dt{3}{tor}{9,15,23}
+\field{4}{tor}{Controller, bit 1}{}{24}{10}\dt{4}{tor}{10,16,24}
+\field{5}{ingress}{Bank group}{4}{12}{12}\dt{5}{ingress}{12,14}
+\field{6}{steel}{Bank}{4 per group}{15}{15}\dt{6}{steel}{15,17}
+\field{7}{dram}{Stack ID}{2}{18}{18}\dt{7}{dram}{18}
+\field{8}{mid}{Column}{16 lines}{7}{7}\dt{8}{mid}{7,11,13,16}
+\field{9}{dark}{Row}{19 and up}{25}{19}
+\path[draw=black,line width=.35pt,fill=dark] (-.45,-8.8) rectangle (6.9,-8.2);
+\path[draw=black,line width=.35pt,fill=tor] (20.3,-3.9) rectangle (26,-2.1) node[midway,text=white,font=\fontsize{5.4}{5.6}\selectfont] {4 per node};
+\foreach \x in {1,...,20} \draw[black!25,line width=.2pt] (\x,-9) -- (\x,.15);
+\draw[line width=.5pt] (-.6,-9) rectangle (20,.15);
+\node[anchor=west] at (20.3,.65) {\textbf{Selects}};
+\end{tikzpicture}
+\end{document}

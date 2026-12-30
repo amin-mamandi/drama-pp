@@ -1,0 +1,49 @@
+20000 addresses from machines/xeon-max-9462/hbm2e/bios-answers.csv.gz
+distinct banks named by the BIOS: 512
+
+== Address layout (physical address - 0x80000000) ==
+  MemoryControllerId[0]    9 ^ 15 ^ 23
+  MemoryControllerId[1]    10 ^ 16 ^ 24
+  ChannelId[0]             8 ^ 14 ^ 22
+  Bank[0]                  15
+  Bank[1]                  17
+  BankGroup[0]             12
+  BankGroup[1]             14
+  ChipSelect[0]            6
+  ChipSelect[1]            18
+  ChipId[0]                18
+  Row[0]                   19
+  Row[1]                   20
+  Row[2]                   21
+  Row[3]                   22
+  Row[4]                   23
+  Row[5]                   24
+  Row[6]                   25
+  Row[7]                   26
+  Row[8]                   27
+  Row[9]                   28
+  Row[10]                  29
+  Row[11]                  30
+  Row[12]                  31
+  Row[13]                  32
+  Row[14]                  33
+  Column[2]                7
+  Column[3]                11
+  Column[4]                13
+  Column[5]                16
+  constant on this node: ProcessorSocketId=0, PhysicalRankId=0, DimmSlotId=0, DimmRankId=0
+  row size: 16 lines x 64 B = 1 KiB
+
+== Map check: machines/xeon-max-9462/hbm2e/map-bios.txt ==
+  bank IDs in the map       : 512
+  banks named by the BIOS   : 512
+  BIOS banks per map ID     : {1: 512}
+  map IDs per BIOS bank     : {1: 512}
+  PASS: every map ID is exactly one physical bank.
+
+== Map check: machines/xeon-max-9462/hbm2e/map-timing.txt ==
+  bank IDs in the map       : 512
+  banks named by the BIOS   : 512
+  BIOS banks per map ID     : {1: 512}
+  map IDs per BIOS bank     : {1: 512}
+  PASS: every map ID is exactly one physical bank.

@@ -9,4 +9,13 @@ Same test as on HBM2e: [method and code](../../hbm2e/6-drain-timer/README.md). S
 - **Isolated writes** wait 2.1 us on average while reads are pending. That fits a drain every 3.9-4 us.
 - **Without reads**, a write leaves the queue within about 0.07 us.
 
-Data: `refresh-gaps.csv`, `residence.csv`, `plot.pdf`, `log.txt`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [refresh-interval.pdf](refresh-interval.pdf) | time between slow reads of one bank, and the interval from the refresh counter |
+| [write-wait.pdf](write-wait.pdf) | average time that a write waits in the queue, against the time between writes |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/6-drain-timer](../../hbm2e/6-drain-timer/README.md). Data: `logs/refresh-gaps.csv`, `logs/residence.csv`, `logs/log.txt`. `logs/run2/` is a second run.

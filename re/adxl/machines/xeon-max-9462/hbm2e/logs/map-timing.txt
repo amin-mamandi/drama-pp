@@ -1,0 +1,14 @@
+# Bank-within-BG (2 bits)
+15
+17
+
+# BG-within-channel (4 bits)
+6
+12
+14
+18
+
+# Channel / memory controller (3 bits)
+8 14 22
+9 15 23
+10 16 24

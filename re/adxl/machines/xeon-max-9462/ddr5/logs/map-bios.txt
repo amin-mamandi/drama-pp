@@ -1,0 +1,20 @@
+[0x100000000-0xffffffffffffffff]
+offset 0x80000000
+# ChannelId[0]
+8 14 22
+# PhysicalRankId[0], DimmRankId[0], ChipSelect[1]
+16
+# DimmSlotId[0], ChipSelect[2]
+15
+# Bank[0]
+22 32
+# Bank[1]
+23 33
+# BankGroup[0]
+9 30
+# BankGroup[1]
+20 31
+# BankGroup[2]
+21 34
+# ChipSelect[0]
+6

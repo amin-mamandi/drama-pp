@@ -1,0 +1,82 @@
+flood,target,cha,p50_ns,p90_ns,p99_ns
+"idle","HBM, same pseudo-channel, other bank",hot,128.9,144.4,343.7
+"idle","HBM, same pseudo-channel, other bank",others,128.9,144.4,350.4
+"idle","HBM, other channel",hot,128.9,144.4,342.2
+"idle","HBM, other channel",others,128.9,144.4,348.2
+"idle","DDR5",hot,105.9,134.8,269.6
+"idle","DDR5",others,107.4,134.1,265.2
+"idle","L3 hit",hot,38.5,103.7,145.2
+"idle","L3 hit",others,39.3,41.5,128.9
+"idle",L3 hit in another cluster,all,38.5,42.2,124.4
+"1 writer, 1.0 GB/s, not full","HBM, same pseudo-channel, other bank",hot,138.5,165.9,354.8
+"1 writer, 1.0 GB/s, not full","HBM, same pseudo-channel, other bank",others,141.5,168.9,360.7
+"1 writer, 1.0 GB/s, not full","HBM, other channel",hot,128.9,145.2,343.0
+"1 writer, 1.0 GB/s, not full","HBM, other channel",others,128.9,144.4,348.2
+"1 writer, 1.0 GB/s, not full","DDR5",hot,105.9,136.3,271.9
+"1 writer, 1.0 GB/s, not full","DDR5",others,107.4,134.1,266.7
+"1 writer, 1.0 GB/s, not full","L3 hit",hot,37.8,39.3,40.0
+"1 writer, 1.0 GB/s, not full","L3 hit",others,39.3,40.7,42.2
+"1 writer, 1.0 GB/s, not full",L3 hit in another cluster,all,37.8,40.7,42.2
+"1 writer, one CHA","HBM, same pseudo-channel, other bank",hot,651.1,902.2,1117.8
+"1 writer, one CHA","HBM, same pseudo-channel, other bank",others,160.0,174.1,391.9
+"1 writer, one CHA","HBM, other channel",hot,581.5,714.1,943.7
+"1 writer, one CHA","HBM, other channel",others,128.9,144.4,345.9
+"1 writer, one CHA","DDR5",hot,542.2,750.4,871.1
+"1 writer, one CHA","DDR5",others,107.4,134.8,265.9
+"1 writer, one CHA","L3 hit",hot,494.8,708.2,785.2
+"1 writer, one CHA","L3 hit",others,39.3,40.7,42.2
+"1 writer, one CHA",L3 hit in another cluster,all,38.5,40.7,42.2
+"4 writers, one CHA","HBM, same pseudo-channel, other bank",hot,2196.3,2329.7,2460.8
+"4 writers, one CHA","HBM, same pseudo-channel, other bank",others,382.2,587.4,751.9
+"4 writers, one CHA","HBM, other channel",hot,2144.5,2280.0,2415.6
+"4 writers, one CHA","HBM, other channel",others,380.7,408.9,648.2
+"4 writers, one CHA","DDR5",hot,2092.6,2234.9,2369.7
+"4 writers, one CHA","DDR5",others,380.7,437.0,590.4
+"4 writers, one CHA","L3 hit",hot,1979.3,2154.9,3300.1
+"4 writers, one CHA","L3 hit",others,382.2,583.7,591.1
+"4 writers, one CHA",L3 hit in another cluster,all,38.5,40.7,42.2
+"1 writer, all CHAs","HBM, same pseudo-channel, other bank",hot,165.2,177.8,2384.5
+"1 writer, all CHAs","HBM, same pseudo-channel, other bank",others,165.9,1325.9,5300.8
+"1 writer, all CHAs","HBM, other channel",hot,131.1,151.1,2261.5
+"1 writer, all CHAs","HBM, other channel",others,131.9,1628.9,5382.3
+"1 writer, all CHAs","DDR5",hot,108.2,143.0,668.9
+"1 writer, all CHAs","DDR5",others,109.6,1233.4,5288.2
+"1 writer, all CHAs","L3 hit",hot,38.5,39.3,41.5
+"1 writer, all CHAs","L3 hit",others,39.3,465.9,4922.3
+"1 writer, all CHAs",L3 hit in another cluster,all,38.5,40.7,42.2
+"4 writers, all CHAs","HBM, same pseudo-channel, other bank",hot,165.9,396.3,7855.0
+"4 writers, all CHAs","HBM, same pseudo-channel, other bank",others,171.9,7052.0,14780.3
+"4 writers, all CHAs","HBM, other channel",hot,131.9,283.0,4220.1
+"4 writers, all CHAs","HBM, other channel",others,133.3,6183.8,14812.8
+"4 writers, all CHAs","DDR5",hot,108.9,240.0,6012.0
+"4 writers, all CHAs","DDR5",others,111.1,5736.4,11875.0
+"4 writers, all CHAs","L3 hit",hot,38.5,423.7,7106.0
+"4 writers, all CHAs","L3 hit",others,39.3,5783.1,16239.5
+"4 writers, all CHAs",L3 hit in another cluster,all,38.5,40.7,42.2
+"1 reader, one CHA","HBM, same pseudo-channel, other bank",hot,130.4,145.9,346.7
+"1 reader, one CHA","HBM, same pseudo-channel, other bank",others,130.4,148.9,350.4
+"1 reader, one CHA","HBM, other channel",hot,128.9,145.2,341.5
+"1 reader, one CHA","HBM, other channel",others,128.9,144.4,348.9
+"1 reader, one CHA","DDR5",hot,105.9,134.8,265.9
+"1 reader, one CHA","DDR5",others,107.4,134.1,264.4
+"1 reader, one CHA","L3 hit",hot,37.8,39.3,40.0
+"1 reader, one CHA","L3 hit",others,39.3,40.7,42.2
+"1 reader, one CHA",L3 hit in another cluster,all,38.5,40.7,42.2
+"10 readers, one CHA","HBM, same pseudo-channel, other bank",hot,3027.5,4820.8,6485.3
+"10 readers, one CHA","HBM, same pseudo-channel, other bank",others,458.5,734.8,1721.5
+"10 readers, one CHA","HBM, other channel",hot,2651.2,4454.2,6129.0
+"10 readers, one CHA","HBM, other channel",others,191.1,411.1,1197.1
+"10 readers, one CHA","DDR5",hot,1529.7,3225.2,5051.9
+"10 readers, one CHA","DDR5",others,233.3,413.3,1121.5
+"10 readers, one CHA","L3 hit",hot,1364.5,2880.0,4642.3
+"10 readers, one CHA","L3 hit",others,174.1,478.5,1489.7
+"10 readers, one CHA",L3 hit in another cluster,all,37.8,40.7,42.2
+"10 readers, all CHAs","HBM, same pseudo-channel, other bank",hot,2734.1,5883.8,7940.1
+"10 readers, all CHAs","HBM, same pseudo-channel, other bank",others,2688.2,5175.6,7271.2
+"10 readers, all CHAs","HBM, other channel",hot,133.3,599.3,3324.5
+"10 readers, all CHAs","HBM, other channel",others,134.1,1380.8,3842.3
+"10 readers, all CHAs","DDR5",hot,107.4,135.6,277.8
+"10 readers, all CHAs","DDR5",others,108.2,135.6,269.6
+"10 readers, all CHAs","L3 hit",hot,38.5,39.3,40.0
+"10 readers, all CHAs","L3 hit",others,39.3,40.7,42.2
+"10 readers, all CHAs",L3 hit in another cluster,all,37.8,40.7,42.2

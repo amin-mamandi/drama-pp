@@ -40,12 +40,19 @@ With 8 competing threads:
 - With a fuller queue, the controller may let more hits pass. This test cannot exclude it.
 - The number of reads per activation without the probe varies between runs (80-125).
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [row-miss-latency.pdf](row-miss-latency.pdf) | latency of a row miss against the number of competing threads |
+| [reads-per-activation.pdf](reads-per-activation.pdf) | reads served by one row activation, with and without row misses |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `latency.csv` | latency, rates and reads per activation for every case |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/latency.csv` | latency, rates and reads per activation for every case |

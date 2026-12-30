@@ -32,7 +32,7 @@ Median latency of the second read in ns, idle channel (range over both runs):
 
 With 6 readers on the other banks, the change happens at the same delay.
 
-Steady reads (`policy.csv`). The last two columns are precharges per activation:
+Steady reads (`logs/policy.csv`). The last two columns are precharges per activation:
 
 | Pattern | Interval | Lines per activation | Closed by conflict | Closed by idle timer |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Steady reads (`policy.csv`). The last two columns are precharges per activation:
 - Writes change at about the same intervals. They stay at 4 lines per activation below 90 ns, because this thread cannot write faster than one line per 89 ns.
 - A second run gave the same picture. The largest difference is at the 80 ns edge (22 and 32 lines per activation).
 
-**No adaptation** (`plot-adapt.pdf`): there are 1.02-1.07 activations per read for every K from 1 to 64 and every interval from 100 to 1000 ns, in both runs. [DDR5](../../ddr5/3-row-policy/README.md) falls to about 0.5 in the same test.
+**No adaptation** (`activations-per-read.pdf`): there are 1.02-1.07 activations per read for every K from 1 to 64 and every interval from 100 to 1000 ns, in both runs. [DDR5](../../ddr5/3-row-policy/README.md) falls to about 0.5 in the same test.
 
 ## Reasoning
 
@@ -69,14 +69,21 @@ Steady reads (`policy.csv`). The last two columns are precharges per activation:
 - The steady streams ran on an idle channel, on pseudo-channel 0 only.
 - Some points near 10 us are slower in some runs, for all three cases. We did not find the cause. They do not change the result.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [second-read-latency.pdf](second-read-latency.pdf) | latency of a second read against its delay after the first one, on an idle and on a busy channel |
+| [activations-per-read.pdf](activations-per-read.pdf) | row activations per read, when a row is read several times in a row |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test with pairs, and its plot |
-| `policy.cpp`, `policy.txt`, `policy.csv` | the test with steady streams, its output and its data |
-| `adapt.cpp`, `adapt.txt`, `adapt.csv`, `plot-adapt.pdf` | the test with several reads per row, its output, data and plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `latency.csv` | median, 10th and 90th percentile for delays from 0 to 20 us |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test with pairs, and all plots |
+| `policy.cpp`, `logs/policy.txt`, `logs/policy.csv` | the test with steady streams, its output and its data |
+| `adapt.cpp`, `logs/adapt.txt`, `logs/adapt.csv` | the test with several reads per row, its output and data |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/latency.csv` | median, 10th and 90th percentile for delays from 0 to 20 us |

@@ -14,6 +14,7 @@
 | [10-core-to-wpq](../10-core-to-wpq/README.md) | Where do writes wait before the WPQ? | In the TOR (26 per CHA), the CHA ingress queue, then the core. Then even L3 hits and DDR5 reads of other cores wait. |
 | [11-wpq-hits](../11-wpq-hits/README.md) | What happens to a line that is still in the WPQ? | A read saves one of its two DRAM commands. A second write merges, up to about 2-3 us. |
 | [12-full-tor](../12-full-tor/README.md) | What do the counters show when a TOR is full? | The reject counters show nothing. The TOR has more than 26 entries, but writes get only 26. |
+| [13-l3-hit-wait](../13-l3-hit-wait/README.md) | Where does an L3 hit wait when the WPQ is full? | In the CHA ingress queue, behind older requests. In the TOR it takes only 12 ns. |
 
 The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 
@@ -38,10 +39,13 @@ The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 ```bash
 common/run.sh             # all tests, a few minutes, no root
 common/run.sh 3 6         # only tests 3 and 6
-OUT=run2 common/run.sh    # keep the main results, write to run2/ in each test
+OUT=run2 common/run.sh    # keep the main results, write to logs/run2/ in each test
 MEM=ddr5 common/run.sh    # tests 1 to 9 on DDR5, results in ../ddr5/<test>/
+../plot-all.sh             # draw all figures again, no measurements
 ```
 
 This needs 4 GiB in 2 MiB pages on node 4, `perf_event_paranoid` at 0 or lower, and matplotlib.
 
-`lab.h` has the shared code, and `plotstyle.py` the plot style. One pseudo-channel is tested per run. It changes with the memory that the kernel gives.
+Each test also has its own `run.sh`. Data goes to `<test>/logs/`, figures to `<test>/*.pdf`.
+
+`lab.h` has the shared code. The plot style is in [`plotstyle.py`](../../../../plotstyle.py): every plot fits one column of a two-column paper, and `save()` puts the legend where nothing is drawn. One pseudo-channel is tested per run. It changes with the memory that the kernel gives.

@@ -35,12 +35,19 @@ The setup shared by all tests is in [common/README.md](../common/README.md).
 - Reads were pending in B for 95% of the time, not 99%, because only 6 CPUs were free per side. B therefore drains more often than the timer alone would require (2.5-3 us instead of about 4 us).
 - The counters show rates, not the exact moments. They do not show whether both drains start at the same instant.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [queue-level.pdf](queue-level.pdf) | write queue level of pseudo-channel B, for five loads elsewhere |
+| [load-comparison.pdf](load-comparison.pdf) | time between drains of B, for the same loads |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `levels.csv` | share of cycles and rises for every level, for A and B |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/levels.csv` | share of cycles and rises for every level, for A and B |

@@ -1,0 +1,41 @@
+ 21:43:07 up 36 days,  6:29, 11 users,  load average: 2.96, 2.19, 2.62
+Tue Dec 29 09:43:07 PM UTC 2026
+memory: 8 GB in reserved 2 MB pages
+row conflicts: typical pair 591 cycles, same bank about 749, threshold 670
+384 rows in one bank; uncore_imc_1 pseudo-channel 0 gets 91% of the test writes
+row conflicts: typical pair 645 cycles, same bank about 801, threshold 723
+191 of 384 pages are in the same physical bank (counter 0xb0, umask 0x4f)
+196 of 384 pages are in the same physical bank (counter 0xb0, umask 0x52)
+traffic of other programs on this channel: 0.012 GB/s
+stream        threads probe | reads/us reads/ACT   RPQ |   mean    p50    p90    p99  p99.9 ns | stream reads per probe read
+one_open_row        0     1 |      5.4      0.88   0.2 |    143    132    173    320    323    | 0.0
+one_open_row        1     0 |      8.6      4.92   0.2 |      0      0      0      0      0    | 0.0
+one_open_row        1     1 |     14.0      1.32   0.6 |    134    120    181    225    281    | 1.4
+one_open_row        2     0 |     18.6      4.63   0.6 |      0      0      0      0      0    | 0.0
+one_open_row        2     1 |     23.1      2.29   1.2 |    157    159    223    355    370    | 3.6
+one_open_row        4     0 |     39.0      8.03   1.3 |      0      0      0      0      0    | 0.0
+one_open_row        4     1 |     42.5      3.72   1.9 |    177    159    253    373    382    | 8.4
+one_open_row        6     0 |     57.8     10.81   2.1 |      0      0      0      0      0    | 0.0
+one_open_row        6     1 |     60.5      5.42   2.7 |    185    164    310    395    414    | 12.9
+one_open_row        8     0 |     75.7     13.36   2.8 |      0      0      0      0      0    | 0.0
+one_open_row        8     1 |     74.8      6.76   4.2 |    193    177    300    353    423    | 16.7
+random_rows         1     0 |      7.7      0.95   0.4 |      0      0      0      0      0    | 0.0
+random_rows         1     1 |     12.1      0.99   0.9 |    138    121    184    406    407    | 1.2
+random_rows         2     0 |     14.8      0.99   1.0 |      0      0      0      0      0    | 0.0
+random_rows         2     1 |     17.3      0.99   1.8 |    174    164    280    397    405    | 2.8
+random_rows         4     0 |     17.5      0.99   4.5 |      0      0      0      0      0    | 0.0
+random_rows         4     1 |     17.5      0.99   5.6 |    412    375    566    617    833    | 7.0
+random_rows         6     0 |     17.5      0.99   8.5 |      0      0      0      0      0    | 0.0
+random_rows         6     1 |     17.5      0.99   9.6 |    641    619    804    861   1063    | 10.8
+random_rows         8     0 |     17.5      0.99  12.5 |      0      0      0      0      0    | 0.0
+random_rows         8     1 |     17.5      0.99  13.6 |    865    833   1012   1064   1299    | 14.7
+other_bank          1     0 |     10.9      5.51   0.3 |      0      0      0      0      0    | 0.0
+other_bank          1     1 |     16.0      1.46   0.6 |    133    120    155    246    248    | 1.7
+other_bank          2     0 |     21.3      7.13   0.5 |      0      0      0      0      0    | 0.0
+other_bank          2     1 |     26.6      2.35   0.8 |    122    111    131    246    250    | 3.4
+other_bank          4     0 |     40.5      8.19   1.2 |      0      0      0      0      0    | 0.0
+other_bank          4     1 |     46.9      3.82   1.4 |    121    108    142    246    247    | 6.6
+other_bank          6     0 |     60.1      9.73   1.9 |      0      0      0      0      0    | 0.0
+other_bank          6     1 |     64.9      5.51   2.3 |    144    140    164    324    339    | 11.1
+other_bank          8     0 |     77.2     12.96   2.9 |      0      0      0      0      0    | 0.0
+other_bank          8     1 |     82.5      7.04   3.2 |    143    150    169    266    341    | 14.3

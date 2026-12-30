@@ -47,6 +47,13 @@ Setup: [common/README.md](../common/README.md). One line is two commands on HBM2
 - The hit events were checked on one pseudo-channel (PCH0), so umask 2 for PCH1 is what we expect, not a test.
 - Tested with non-temporal full-line writes, single reads, and one bank. DDR5 was not tested.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [read-after-write.pdf](read-after-write.pdf) | read commands for a line that was just written, against the delay |
+| [write-after-write.pdf](write-after-write.pdf) | write commands for a line that is written twice, against the delay |
+
 ## Files
 
-`test.cpp`, `plot.py`: the test and its plot. `log.txt`, `hits.csv`, `plot.pdf`: results. `run2/`: a second, identical run.
+`run.sh`: builds and runs the test, then plots. `test.cpp`, `plot.py`: the test and its plots. `logs/log.txt`, `logs/hits.csv`: results. `logs/run2/`: a second, identical run.

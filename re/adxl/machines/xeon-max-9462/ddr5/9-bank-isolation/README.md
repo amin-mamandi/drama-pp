@@ -20,4 +20,14 @@ Read bandwidth left in banks 0-7:
 
 **Consequence:** bank partitioning does not isolate programs on DDR5 either, not even with a separate DIMM of the same channel.
 
-Data: `banks.csv`, `drains.csv`, `plot.pdf`, `log.txt`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [read-bandwidth-left.pdf](read-bandwidth-left.pdf) | read bandwidth that is left, against the write rate of one thread |
+| [bandwidth-in-drains.pdf](bandwidth-in-drains.pdf) | read and write bandwidth during drains and outside of them |
+| [share-in-drains.pdf](share-in-drains.pdf) | share of all writes, and of all time, in drains |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/9-bank-isolation](../../hbm2e/9-bank-isolation/README.md). Data: `logs/banks.csv`, `logs/drains.csv`, `logs/log.txt`. `logs/run2/` is a second run.

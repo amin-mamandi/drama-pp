@@ -1,0 +1,47 @@
+known functions: 8, offset 0x80000000, 81920 pages, address bits vary up to 38, control bit 15
+
+Part 1: extra cycles over control (percentiles 5/25/50/75/95)
+  same group:          57     88    104    131    171
+  different group:    -70    -40      1     36     71
+  same-group pairs that conflict: 83.5%
+
+  XOR functions that best split same-group pairs (|z| above ~6 is meaningful):
+    16 ^ 23 ^ 33     equal minus different =  -13.1 cycles, z = -21.6
+    23 ^ 33          equal minus different =  -13.1 cycles, z = -21.6
+    6 ^ 23 ^ 33      equal minus different =  -13.1 cycles, z = -21.6
+    15 ^ 23 ^ 33     equal minus different =  -13.1 cycles, z = -21.6
+    23 ^ 33 ^ 38     equal minus different =   -9.7 cycles, z = -15.8
+    7                equal minus different =   +2.5 cycles, z = +4.1
+    7 ^ 9 ^ 30       equal minus different =   +2.5 cycles, z = +4.1
+    7 ^ 20 ^ 31      equal minus different =   +2.5 cycles, z = +4.1
+
+Part 2: median extra cycles when only these bits flip (row bit used: 26, +104)
+  bits            alone   with row bit
+  7                 -63            100   same row
+  10                -63            101   same row
+  11                -64            106   same row
+  12                -65            101   same row
+  13                -61             97   same row
+  17                101             99   conflicts
+  18                100            101   conflicts
+  19                102            100   conflicts
+  23                112            118   conflicts
+  24                -66             99   same row
+  25                103            101   conflicts
+  26                 96            nan   conflicts
+  27                101            100   conflicts
+  28                101            101   conflicts
+  29                102             99   conflicts
+  33                108            106   conflicts
+  35                102            100   conflicts
+  36                102             99   conflicts
+  37                104             99   conflicts
+  38                nan            nan   ?
+  8 ^ 14            -60            100   same row
+  9 ^ 30             97            103   conflicts
+  20 ^ 31           100             99   conflicts
+  21 ^ 34            98            101   conflicts
+  8 ^ 22 ^ 32        98            100   conflicts
+
+Summary: 7 same-row bits, 17 conflicting bits, 0 separate-bank bits, 1 not tested
+  effective row size = 64 B x 2^7 = 8 KB

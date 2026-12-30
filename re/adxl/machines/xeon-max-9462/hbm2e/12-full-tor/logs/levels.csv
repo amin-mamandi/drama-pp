@@ -1,0 +1,652 @@
+case,requests,level,share_of_cycles
+"idle",all,1,0.0002394
+"idle",all,2,0.0000701
+"idle",all,3,0.0000191
+"idle",all,4,0.0000056
+"idle",all,5,0.0000086
+"idle",all,6,0.0000000
+"idle",all,7,0.0000000
+"idle",all,8,0.0000000
+"idle",all,9,0.0000000
+"idle",all,10,0.0000000
+"idle",all,11,0.0000000
+"idle",all,12,0.0000000
+"idle",all,13,0.0000000
+"idle",all,14,0.0000000
+"idle",all,15,0.0000000
+"idle",all,16,0.0000000
+"idle",all,17,0.0000000
+"idle",all,18,0.0000000
+"idle",all,19,0.0000000
+"idle",all,20,0.0000000
+"idle",all,21,0.0000000
+"idle",all,22,0.0000000
+"idle",all,23,0.0000000
+"idle",all,24,0.0000000
+"idle",all,25,0.0000000
+"idle",all,26,0.0000000
+"idle",all,27,0.0000000
+"idle",all,28,0.0000000
+"idle",all,29,0.0000000
+"idle",all,30,0.0000000
+"idle",all,31,0.0000000
+"idle",cores,1,0.0002372
+"idle",cores,2,0.0001443
+"idle",cores,3,0.0000000
+"idle",cores,4,0.0000000
+"idle",cores,5,0.0000000
+"idle",cores,6,0.0000000
+"idle",cores,7,0.0000000
+"idle",cores,8,0.0000000
+"idle",cores,9,0.0000000
+"idle",cores,10,0.0000000
+"idle",cores,11,0.0000000
+"idle",cores,12,0.0000000
+"idle",cores,13,0.0000000
+"idle",cores,14,0.0000000
+"idle",cores,15,0.0000000
+"idle",cores,16,0.0000000
+"idle",cores,17,0.0000000
+"idle",cores,18,0.0000000
+"idle",cores,19,0.0000000
+"idle",cores,20,0.0000000
+"idle",cores,21,0.0000000
+"idle",cores,22,0.0000000
+"idle",cores,23,0.0000000
+"idle",cores,24,0.0000000
+"idle",cores,25,0.0000000
+"idle",cores,26,0.0000000
+"idle",cores,27,0.0000000
+"idle",cores,28,0.0000000
+"idle",cores,29,0.0000000
+"idle",cores,30,0.0000000
+"idle",cores,31,0.0000000
+"idle",non-temporal writes,1,0.0000006
+"idle",non-temporal writes,2,0.0000000
+"idle",non-temporal writes,3,0.0000000
+"idle",non-temporal writes,4,0.0000000
+"idle",non-temporal writes,5,0.0000000
+"idle",non-temporal writes,6,0.0000000
+"idle",non-temporal writes,7,0.0000000
+"idle",non-temporal writes,8,0.0000000
+"idle",non-temporal writes,9,0.0000000
+"idle",non-temporal writes,10,0.0000000
+"idle",non-temporal writes,11,0.0000000
+"idle",non-temporal writes,12,0.0000000
+"idle",non-temporal writes,13,0.0000000
+"idle",non-temporal writes,14,0.0000000
+"idle",non-temporal writes,15,0.0000000
+"idle",non-temporal writes,16,0.0000000
+"idle",non-temporal writes,17,0.0000000
+"idle",non-temporal writes,18,0.0000000
+"idle",non-temporal writes,19,0.0000000
+"idle",non-temporal writes,20,0.0000000
+"idle",non-temporal writes,21,0.0000000
+"idle",non-temporal writes,22,0.0000000
+"idle",non-temporal writes,23,0.0000000
+"idle",non-temporal writes,24,0.0000000
+"idle",non-temporal writes,25,0.0000000
+"idle",non-temporal writes,26,0.0000000
+"idle",non-temporal writes,27,0.0000000
+"idle",non-temporal writes,28,0.0000000
+"idle",non-temporal writes,29,0.0000000
+"idle",non-temporal writes,30,0.0000000
+"idle",non-temporal writes,31,0.0000000
+"1 writer, not full",all,1,1.5240751
+"1 writer, not full",all,2,0.1222452
+"1 writer, not full",all,3,0.0248348
+"1 writer, not full",all,4,0.0048968
+"1 writer, not full",all,5,0.0332118
+"1 writer, not full",all,6,0.0261413
+"1 writer, not full",all,7,0.0245344
+"1 writer, not full",all,8,0.0223678
+"1 writer, not full",all,9,0.0181381
+"1 writer, not full",all,10,0.0192753
+"1 writer, not full",all,11,0.0203255
+"1 writer, not full",all,12,0.0224391
+"1 writer, not full",all,13,0.0207319
+"1 writer, not full",all,14,0.0155932
+"1 writer, not full",all,15,0.0142530
+"1 writer, not full",all,16,0.0000000
+"1 writer, not full",all,17,0.0000000
+"1 writer, not full",all,18,0.0146181
+"1 writer, not full",all,19,0.0129108
+"1 writer, not full",all,20,0.0152523
+"1 writer, not full",all,21,0.0093666
+"1 writer, not full",all,22,0.0102458
+"1 writer, not full",all,23,0.0077744
+"1 writer, not full",all,24,0.0083748
+"1 writer, not full",all,25,0.0068197
+"1 writer, not full",all,26,0.0060066
+"1 writer, not full",all,27,0.0000000
+"1 writer, not full",all,28,0.0000000
+"1 writer, not full",all,29,0.0000000
+"1 writer, not full",all,30,0.0000000
+"1 writer, not full",all,31,0.0000000
+"1 writer, not full",cores,1,1.5189145
+"1 writer, not full",cores,2,0.1206382
+"1 writer, not full",cores,3,0.0252634
+"1 writer, not full",cores,4,0.0210633
+"1 writer, not full",cores,5,0.0259366
+"1 writer, not full",cores,6,0.0253101
+"1 writer, not full",cores,7,0.0268911
+"1 writer, not full",cores,8,0.0257935
+"1 writer, not full",cores,9,0.0245010
+"1 writer, not full",cores,10,0.0189393
+"1 writer, not full",cores,11,0.0198232
+"1 writer, not full",cores,12,0.0000000
+"1 writer, not full",cores,13,0.0000000
+"1 writer, not full",cores,14,0.0198539
+"1 writer, not full",cores,15,0.0139895
+"1 writer, not full",cores,16,0.0164300
+"1 writer, not full",cores,17,0.0120229
+"1 writer, not full",cores,18,0.0153008
+"1 writer, not full",cores,19,0.0039057
+"1 writer, not full",cores,20,0.0101674
+"1 writer, not full",cores,21,0.0082274
+"1 writer, not full",cores,22,0.0099768
+"1 writer, not full",cores,23,0.0115379
+"1 writer, not full",cores,24,0.0089919
+"1 writer, not full",cores,25,0.0068491
+"1 writer, not full",cores,26,0.0062715
+"1 writer, not full",cores,27,0.0000022
+"1 writer, not full",cores,28,0.0000000
+"1 writer, not full",cores,29,0.0000000
+"1 writer, not full",cores,30,0.0000000
+"1 writer, not full",cores,31,0.0000000
+"1 writer, not full",non-temporal writes,1,1.5222843
+"1 writer, not full",non-temporal writes,2,0.1179801
+"1 writer, not full",non-temporal writes,3,0.0258151
+"1 writer, not full",non-temporal writes,4,0.0259291
+"1 writer, not full",non-temporal writes,5,0.0256869
+"1 writer, not full",non-temporal writes,6,0.0256723
+"1 writer, not full",non-temporal writes,7,0.0207726
+"1 writer, not full",non-temporal writes,8,0.0000000
+"1 writer, not full",non-temporal writes,9,0.0000000
+"1 writer, not full",non-temporal writes,10,0.0194405
+"1 writer, not full",non-temporal writes,11,0.0201751
+"1 writer, not full",non-temporal writes,12,0.0216430
+"1 writer, not full",non-temporal writes,13,0.0193351
+"1 writer, not full",non-temporal writes,14,0.0176993
+"1 writer, not full",non-temporal writes,15,0.0158866
+"1 writer, not full",non-temporal writes,16,0.0156670
+"1 writer, not full",non-temporal writes,17,0.0127381
+"1 writer, not full",non-temporal writes,18,0.0144053
+"1 writer, not full",non-temporal writes,19,0.0108894
+"1 writer, not full",non-temporal writes,20,0.0088364
+"1 writer, not full",non-temporal writes,21,0.0109496
+"1 writer, not full",non-temporal writes,22,0.0096853
+"1 writer, not full",non-temporal writes,23,0.0093436
+"1 writer, not full",non-temporal writes,24,0.0087844
+"1 writer, not full",non-temporal writes,25,0.0081525
+"1 writer, not full",non-temporal writes,26,0.0062052
+"1 writer, not full",non-temporal writes,27,0.0000000
+"1 writer, not full",non-temporal writes,28,0.0000000
+"1 writer, not full",non-temporal writes,29,0.0000000
+"1 writer, not full",non-temporal writes,30,0.0000000
+"1 writer, not full",non-temporal writes,31,0.0000000
+"4 writers",all,1,0.9987689
+"4 writers",all,2,0.9988102
+"4 writers",all,3,0.9985330
+"4 writers",all,4,0.9985909
+"4 writers",all,5,0.9972803
+"4 writers",all,6,0.9975509
+"4 writers",all,7,0.9983242
+"4 writers",all,8,0.9981209
+"4 writers",all,9,0.9960113
+"4 writers",all,10,0.9978620
+"4 writers",all,11,0.9979218
+"4 writers",all,12,0.9969193
+"4 writers",all,13,0.9980679
+"4 writers",all,14,0.9960808
+"4 writers",all,15,0.9978866
+"4 writers",all,16,0.9972824
+"4 writers",all,17,0.9974828
+"4 writers",all,18,0.9966662
+"4 writers",all,19,0.9972267
+"4 writers",all,20,0.9971867
+"4 writers",all,21,0.9964408
+"4 writers",all,22,0.9971640
+"4 writers",all,23,0.9968741
+"4 writers",all,24,0.9962078
+"4 writers",all,25,0.9968336
+"4 writers",all,26,0.9243930
+"4 writers",all,27,0.0004327
+"4 writers",all,28,0.0000000
+"4 writers",all,29,0.0000000
+"4 writers",all,30,0.0000011
+"4 writers",all,31,0.0000000
+"4 writers",cores,1,0.9992875
+"4 writers",cores,2,0.9986280
+"4 writers",cores,3,0.9987162
+"4 writers",cores,4,0.9975749
+"4 writers",cores,5,0.9980443
+"4 writers",cores,6,0.9973309
+"4 writers",cores,7,0.9985219
+"4 writers",cores,8,0.9979252
+"4 writers",cores,9,0.9968191
+"4 writers",cores,10,0.9983460
+"4 writers",cores,11,0.9971499
+"4 writers",cores,12,0.9978355
+"4 writers",cores,13,0.9978932
+"4 writers",cores,14,0.9963332
+"4 writers",cores,15,0.9966332
+"4 writers",cores,16,0.9980412
+"4 writers",cores,17,0.9965871
+"4 writers",cores,18,0.9975355
+"4 writers",cores,19,0.9973353
+"4 writers",cores,20,0.9959645
+"4 writers",cores,21,0.9969472
+"4 writers",cores,22,0.9963227
+"4 writers",cores,23,0.9971670
+"4 writers",cores,24,0.9969393
+"4 writers",cores,25,0.9969584
+"4 writers",cores,26,0.9245704
+"4 writers",cores,27,0.0000013
+"4 writers",cores,28,0.0000001
+"4 writers",cores,29,0.0000000
+"4 writers",cores,30,0.0000000
+"4 writers",cores,31,0.0000000
+"4 writers",non-temporal writes,1,0.9988293
+"4 writers",non-temporal writes,2,0.9989827
+"4 writers",non-temporal writes,3,0.9977520
+"4 writers",non-temporal writes,4,0.9974679
+"4 writers",non-temporal writes,5,0.9986822
+"4 writers",non-temporal writes,6,0.9984321
+"4 writers",non-temporal writes,7,0.9973694
+"4 writers",non-temporal writes,8,0.9976077
+"4 writers",non-temporal writes,9,0.9982395
+"4 writers",non-temporal writes,10,0.9978340
+"4 writers",non-temporal writes,11,0.9975052
+"4 writers",non-temporal writes,12,0.9979706
+"4 writers",non-temporal writes,13,0.9981317
+"4 writers",non-temporal writes,14,0.9978291
+"4 writers",non-temporal writes,15,0.9967288
+"4 writers",non-temporal writes,16,0.9967297
+"4 writers",non-temporal writes,17,0.9978674
+"4 writers",non-temporal writes,18,0.9972845
+"4 writers",non-temporal writes,19,0.9974919
+"4 writers",non-temporal writes,20,0.9974804
+"4 writers",non-temporal writes,21,0.9964883
+"4 writers",non-temporal writes,22,0.9963680
+"4 writers",non-temporal writes,23,0.9961131
+"4 writers",non-temporal writes,24,0.9973260
+"4 writers",non-temporal writes,25,0.9968921
+"4 writers",non-temporal writes,26,0.9243203
+"4 writers",non-temporal writes,27,0.0000000
+"4 writers",non-temporal writes,28,0.0000000
+"4 writers",non-temporal writes,29,0.0000000
+"4 writers",non-temporal writes,30,0.0000000
+"4 writers",non-temporal writes,31,0.0000000
+"8 readers",all,1,0.9983216
+"8 readers",all,2,0.9986888
+"8 readers",all,3,0.9988202
+"8 readers",all,4,0.9978603
+"8 readers",all,5,0.9988429
+"8 readers",all,6,0.9988658
+"8 readers",all,7,0.9976872
+"8 readers",all,8,0.9976676
+"8 readers",all,9,0.9970815
+"8 readers",all,10,0.9980034
+"8 readers",all,11,0.9952953
+"8 readers",all,12,0.9929531
+"8 readers",all,13,0.9959546
+"8 readers",all,14,0.9932825
+"8 readers",all,15,0.9931467
+"8 readers",all,16,0.9930354
+"8 readers",all,17,0.9894889
+"8 readers",all,18,0.9904067
+"8 readers",all,19,0.9867715
+"8 readers",all,20,0.9828173
+"8 readers",all,21,0.9826704
+"8 readers",all,22,0.9796429
+"8 readers",all,23,0.9734072
+"8 readers",all,24,0.9690070
+"8 readers",all,25,0.9559700
+"8 readers",all,26,0.8023485
+"8 readers",all,27,0.0124917
+"8 readers",all,28,0.0000088
+"8 readers",all,29,0.0000033
+"8 readers",all,30,0.0000000
+"8 readers",all,31,0.0000000
+"8 readers",cores,1,0.9992966
+"8 readers",cores,2,0.9991271
+"8 readers",cores,3,0.9990390
+"8 readers",cores,4,0.9991180
+"8 readers",cores,5,0.9970406
+"8 readers",cores,6,0.9976109
+"8 readers",cores,7,0.9964251
+"8 readers",cores,8,0.9980941
+"8 readers",cores,9,0.9987339
+"8 readers",cores,10,0.9955668
+"8 readers",cores,11,0.9951079
+"8 readers",cores,12,0.9945285
+"8 readers",cores,13,0.9962056
+"8 readers",cores,14,0.9922031
+"8 readers",cores,15,0.9910530
+"8 readers",cores,16,0.9902734
+"8 readers",cores,17,0.9899469
+"8 readers",cores,18,0.9889848
+"8 readers",cores,19,0.9899891
+"8 readers",cores,20,0.9816104
+"8 readers",cores,21,0.9758525
+"8 readers",cores,22,0.9798815
+"8 readers",cores,23,0.9824718
+"8 readers",cores,24,0.9771198
+"8 readers",cores,25,0.9588572
+"8 readers",cores,26,0.8044502
+"8 readers",cores,27,0.0124236
+"8 readers",cores,28,0.0000772
+"8 readers",cores,29,0.0000140
+"8 readers",cores,30,0.0000001
+"8 readers",cores,31,0.0000000
+"8 readers",non-temporal writes,1,0.0000000
+"8 readers",non-temporal writes,2,0.0000000
+"8 readers",non-temporal writes,3,0.0000000
+"8 readers",non-temporal writes,4,0.0000000
+"8 readers",non-temporal writes,5,0.0000000
+"8 readers",non-temporal writes,6,0.0000000
+"8 readers",non-temporal writes,7,0.0000000
+"8 readers",non-temporal writes,8,0.0000000
+"8 readers",non-temporal writes,9,0.0000000
+"8 readers",non-temporal writes,10,0.0000000
+"8 readers",non-temporal writes,11,0.0000000
+"8 readers",non-temporal writes,12,0.0000000
+"8 readers",non-temporal writes,13,0.0000000
+"8 readers",non-temporal writes,14,0.0000000
+"8 readers",non-temporal writes,15,0.0000000
+"8 readers",non-temporal writes,16,0.0000000
+"8 readers",non-temporal writes,17,0.0000000
+"8 readers",non-temporal writes,18,0.0000000
+"8 readers",non-temporal writes,19,0.0000000
+"8 readers",non-temporal writes,20,0.0000000
+"8 readers",non-temporal writes,21,0.0000000
+"8 readers",non-temporal writes,22,0.0000000
+"8 readers",non-temporal writes,23,0.0000000
+"8 readers",non-temporal writes,24,0.0000000
+"8 readers",non-temporal writes,25,0.0000000
+"8 readers",non-temporal writes,26,0.0000000
+"8 readers",non-temporal writes,27,0.0000000
+"8 readers",non-temporal writes,28,0.0000000
+"8 readers",non-temporal writes,29,0.0000000
+"8 readers",non-temporal writes,30,0.0000000
+"8 readers",non-temporal writes,31,0.0000000
+"6 evictors",all,1,0.9925058
+"6 evictors",all,2,0.9550124
+"6 evictors",all,3,0.8274021
+"6 evictors",all,4,0.6361970
+"6 evictors",all,5,0.4022684
+"6 evictors",all,6,0.1817167
+"6 evictors",all,7,0.0857443
+"6 evictors",all,8,0.0221544
+"6 evictors",all,9,0.0044188
+"6 evictors",all,10,0.0014852
+"6 evictors",all,11,0.0002316
+"6 evictors",all,12,0.0000524
+"6 evictors",all,13,0.0000131
+"6 evictors",all,14,0.0000000
+"6 evictors",all,15,0.0000000
+"6 evictors",all,16,0.0000000
+"6 evictors",all,17,0.0000000
+"6 evictors",all,18,0.0000000
+"6 evictors",all,19,0.0000000
+"6 evictors",all,20,0.0000000
+"6 evictors",all,21,0.0000000
+"6 evictors",all,22,0.0000000
+"6 evictors",all,23,0.0000000
+"6 evictors",all,24,0.0000000
+"6 evictors",all,25,0.0000000
+"6 evictors",all,26,0.0000000
+"6 evictors",all,27,0.0000000
+"6 evictors",all,28,0.0000000
+"6 evictors",all,29,0.0000000
+"6 evictors",all,30,0.0000000
+"6 evictors",all,31,0.0000000
+"6 evictors",cores,1,0.9866958
+"6 evictors",cores,2,0.9495951
+"6 evictors",cores,3,0.7988580
+"6 evictors",cores,4,0.5750731
+"6 evictors",cores,5,0.3528355
+"6 evictors",cores,6,0.1646691
+"6 evictors",cores,7,0.0687353
+"6 evictors",cores,8,0.0205718
+"6 evictors",cores,9,0.0057602
+"6 evictors",cores,10,0.0011538
+"6 evictors",cores,11,0.0001814
+"6 evictors",cores,12,0.0000432
+"6 evictors",cores,13,0.0000035
+"6 evictors",cores,14,0.0000010
+"6 evictors",cores,15,0.0000000
+"6 evictors",cores,16,0.0000000
+"6 evictors",cores,17,0.0000000
+"6 evictors",cores,18,0.0000000
+"6 evictors",cores,19,0.0000000
+"6 evictors",cores,20,0.0000000
+"6 evictors",cores,21,0.0000000
+"6 evictors",cores,22,0.0000000
+"6 evictors",cores,23,0.0000000
+"6 evictors",cores,24,0.0000000
+"6 evictors",cores,25,0.0000000
+"6 evictors",cores,26,0.0000000
+"6 evictors",cores,27,0.0000000
+"6 evictors",cores,28,0.0000000
+"6 evictors",cores,29,0.0000000
+"6 evictors",cores,30,0.0000000
+"6 evictors",cores,31,0.0000000
+"6 evictors",non-temporal writes,1,0.0000006
+"6 evictors",non-temporal writes,2,0.0000000
+"6 evictors",non-temporal writes,3,0.0000000
+"6 evictors",non-temporal writes,4,0.0000000
+"6 evictors",non-temporal writes,5,0.0000000
+"6 evictors",non-temporal writes,6,0.0000000
+"6 evictors",non-temporal writes,7,0.0000000
+"6 evictors",non-temporal writes,8,0.0000000
+"6 evictors",non-temporal writes,9,0.0000000
+"6 evictors",non-temporal writes,10,0.0000000
+"6 evictors",non-temporal writes,11,0.0000000
+"6 evictors",non-temporal writes,12,0.0000000
+"6 evictors",non-temporal writes,13,0.0000000
+"6 evictors",non-temporal writes,14,0.0000000
+"6 evictors",non-temporal writes,15,0.0000000
+"6 evictors",non-temporal writes,16,0.0000000
+"6 evictors",non-temporal writes,17,0.0000000
+"6 evictors",non-temporal writes,18,0.0000000
+"6 evictors",non-temporal writes,19,0.0000000
+"6 evictors",non-temporal writes,20,0.0000000
+"6 evictors",non-temporal writes,21,0.0000000
+"6 evictors",non-temporal writes,22,0.0000000
+"6 evictors",non-temporal writes,23,0.0000000
+"6 evictors",non-temporal writes,24,0.0000000
+"6 evictors",non-temporal writes,25,0.0000000
+"6 evictors",non-temporal writes,26,0.0000000
+"6 evictors",non-temporal writes,27,0.0000000
+"6 evictors",non-temporal writes,28,0.0000000
+"6 evictors",non-temporal writes,29,0.0000000
+"6 evictors",non-temporal writes,30,0.0000000
+"6 evictors",non-temporal writes,31,0.0000000
+"4 writers, 1 evictor",all,1,0.9997676
+"4 writers, 1 evictor",all,2,0.9985577
+"4 writers, 1 evictor",all,3,0.9988819
+"4 writers, 1 evictor",all,4,0.9988480
+"4 writers, 1 evictor",all,5,0.9983916
+"4 writers, 1 evictor",all,6,0.9989904
+"4 writers, 1 evictor",all,7,0.9984201
+"4 writers, 1 evictor",all,8,0.9983531
+"4 writers, 1 evictor",all,9,0.9974980
+"4 writers, 1 evictor",all,10,0.9982766
+"4 writers, 1 evictor",all,11,0.9982371
+"4 writers, 1 evictor",all,12,0.9966410
+"4 writers, 1 evictor",all,13,0.9976593
+"4 writers, 1 evictor",all,14,0.9979253
+"4 writers, 1 evictor",all,15,0.9975783
+"4 writers, 1 evictor",all,16,0.9976526
+"4 writers, 1 evictor",all,17,0.9976970
+"4 writers, 1 evictor",all,18,0.9974936
+"4 writers, 1 evictor",all,19,0.9965491
+"4 writers, 1 evictor",all,20,0.9964457
+"4 writers, 1 evictor",all,21,0.9973552
+"4 writers, 1 evictor",all,22,0.9975666
+"4 writers, 1 evictor",all,23,0.9974406
+"4 writers, 1 evictor",all,24,0.9965888
+"4 writers, 1 evictor",all,25,0.9969165
+"4 writers, 1 evictor",all,26,0.9219207
+"4 writers, 1 evictor",all,27,0.0001466
+"4 writers, 1 evictor",all,28,0.0000869
+"4 writers, 1 evictor",all,29,0.0000517
+"4 writers, 1 evictor",all,30,0.0000313
+"4 writers, 1 evictor",all,31,0.0000021
+"4 writers, 1 evictor",cores,1,0.9997351
+"4 writers, 1 evictor",cores,2,0.9991986
+"4 writers, 1 evictor",cores,3,0.9991361
+"4 writers, 1 evictor",cores,4,0.9987078
+"4 writers, 1 evictor",cores,5,0.9975730
+"4 writers, 1 evictor",cores,6,0.9985176
+"4 writers, 1 evictor",cores,7,0.9980098
+"4 writers, 1 evictor",cores,8,0.9983160
+"4 writers, 1 evictor",cores,9,0.9984134
+"4 writers, 1 evictor",cores,10,0.9981822
+"4 writers, 1 evictor",cores,11,0.9978801
+"4 writers, 1 evictor",cores,12,0.9968404
+"4 writers, 1 evictor",cores,13,0.9978905
+"4 writers, 1 evictor",cores,14,0.9980653
+"4 writers, 1 evictor",cores,15,0.9978310
+"4 writers, 1 evictor",cores,16,0.9967055
+"4 writers, 1 evictor",cores,17,0.9973002
+"4 writers, 1 evictor",cores,18,0.9975050
+"4 writers, 1 evictor",cores,19,0.9974683
+"4 writers, 1 evictor",cores,20,0.9964241
+"4 writers, 1 evictor",cores,21,0.9975086
+"4 writers, 1 evictor",cores,22,0.9974372
+"4 writers, 1 evictor",cores,23,0.9962899
+"4 writers, 1 evictor",cores,24,0.9974270
+"4 writers, 1 evictor",cores,25,0.9969615
+"4 writers, 1 evictor",cores,26,0.9214401
+"4 writers, 1 evictor",cores,27,0.0001086
+"4 writers, 1 evictor",cores,28,0.0000900
+"4 writers, 1 evictor",cores,29,0.0000636
+"4 writers, 1 evictor",cores,30,0.0000336
+"4 writers, 1 evictor",cores,31,0.0000000
+"4 writers, 1 evictor",non-temporal writes,1,0.9980666
+"4 writers, 1 evictor",non-temporal writes,2,0.9985850
+"4 writers, 1 evictor",non-temporal writes,3,0.9988722
+"4 writers, 1 evictor",non-temporal writes,4,0.9985493
+"4 writers, 1 evictor",non-temporal writes,5,0.9987451
+"4 writers, 1 evictor",non-temporal writes,6,0.9971416
+"4 writers, 1 evictor",non-temporal writes,7,0.9985055
+"4 writers, 1 evictor",non-temporal writes,8,0.9968565
+"4 writers, 1 evictor",non-temporal writes,9,0.9980895
+"4 writers, 1 evictor",non-temporal writes,10,0.9981623
+"4 writers, 1 evictor",non-temporal writes,11,0.9969079
+"4 writers, 1 evictor",non-temporal writes,12,0.9979417
+"4 writers, 1 evictor",non-temporal writes,13,0.9967064
+"4 writers, 1 evictor",non-temporal writes,14,0.9977503
+"4 writers, 1 evictor",non-temporal writes,15,0.9978843
+"4 writers, 1 evictor",non-temporal writes,16,0.9978396
+"4 writers, 1 evictor",non-temporal writes,17,0.9974328
+"4 writers, 1 evictor",non-temporal writes,18,0.9968732
+"4 writers, 1 evictor",non-temporal writes,19,0.9976307
+"4 writers, 1 evictor",non-temporal writes,20,0.9971857
+"4 writers, 1 evictor",non-temporal writes,21,0.9999766
+"4 writers, 1 evictor",non-temporal writes,22,0.9964966
+"4 writers, 1 evictor",non-temporal writes,23,0.9961066
+"4 writers, 1 evictor",non-temporal writes,24,0.9960590
+"4 writers, 1 evictor",non-temporal writes,25,0.9957745
+"4 writers, 1 evictor",non-temporal writes,26,0.9118508
+"4 writers, 1 evictor",non-temporal writes,27,0.0000000
+"4 writers, 1 evictor",non-temporal writes,28,0.0000000
+"4 writers, 1 evictor",non-temporal writes,29,0.0000000
+"4 writers, 1 evictor",non-temporal writes,30,0.0000000
+"4 writers, 1 evictor",non-temporal writes,31,0.0000000
+"4 writers, 6 evictors",all,1,1.0001738
+"4 writers, 6 evictors",all,2,0.9992386
+"4 writers, 6 evictors",all,3,0.9993855
+"4 writers, 6 evictors",all,4,0.9994656
+"4 writers, 6 evictors",all,5,1.0001721
+"4 writers, 6 evictors",all,6,1.0001722
+"4 writers, 6 evictors",all,7,0.9989669
+"4 writers, 6 evictors",all,8,1.0001290
+"4 writers, 6 evictors",all,9,1.0001709
+"4 writers, 6 evictors",all,10,1.0001737
+"4 writers, 6 evictors",all,11,0.9991306
+"4 writers, 6 evictors",all,12,0.9991682
+"4 writers, 6 evictors",all,13,1.0000352
+"4 writers, 6 evictors",all,14,1.0001773
+"4 writers, 6 evictors",all,15,1.0001746
+"4 writers, 6 evictors",all,16,0.9992576
+"4 writers, 6 evictors",all,17,0.9992478
+"4 writers, 6 evictors",all,18,1.0001763
+"4 writers, 6 evictors",all,19,1.0001751
+"4 writers, 6 evictors",all,20,1.0001721
+"4 writers, 6 evictors",all,21,0.9993860
+"4 writers, 6 evictors",all,22,1.0001704
+"4 writers, 6 evictors",all,23,0.9989612
+"4 writers, 6 evictors",all,24,1.0001477
+"4 writers, 6 evictors",all,25,0.9991373
+"4 writers, 6 evictors",all,26,0.9157059
+"4 writers, 6 evictors",all,27,0.0001061
+"4 writers, 6 evictors",all,28,0.0000127
+"4 writers, 6 evictors",all,29,0.0000000
+"4 writers, 6 evictors",all,30,0.0000074
+"4 writers, 6 evictors",all,31,0.0000000
+"4 writers, 6 evictors",cores,1,1.0001682
+"4 writers, 6 evictors",cores,2,0.9992372
+"4 writers, 6 evictors",cores,3,1.0001738
+"4 writers, 6 evictors",cores,4,1.0001882
+"4 writers, 6 evictors",cores,5,1.0001839
+"4 writers, 6 evictors",cores,6,0.9992211
+"4 writers, 6 evictors",cores,7,0.9992791
+"4 writers, 6 evictors",cores,8,1.0001600
+"4 writers, 6 evictors",cores,9,1.0001730
+"4 writers, 6 evictors",cores,10,0.9992993
+"4 writers, 6 evictors",cores,11,0.9997365
+"4 writers, 6 evictors",cores,12,0.9992115
+"4 writers, 6 evictors",cores,13,0.9991707
+"4 writers, 6 evictors",cores,14,1.0001622
+"4 writers, 6 evictors",cores,15,0.9990595
+"4 writers, 6 evictors",cores,16,1.0001682
+"4 writers, 6 evictors",cores,17,0.9962406
+"4 writers, 6 evictors",cores,18,0.9960797
+"4 writers, 6 evictors",cores,19,0.9993805
+"4 writers, 6 evictors",cores,20,0.9992019
+"4 writers, 6 evictors",cores,21,1.0001730
+"4 writers, 6 evictors",cores,22,1.0001771
+"4 writers, 6 evictors",cores,23,1.0001616
+"4 writers, 6 evictors",cores,24,0.9990250
+"4 writers, 6 evictors",cores,25,0.9991603
+"4 writers, 6 evictors",cores,26,0.9141354
+"4 writers, 6 evictors",cores,27,0.0000000
+"4 writers, 6 evictors",cores,28,0.0000028
+"4 writers, 6 evictors",cores,29,0.0000125
+"4 writers, 6 evictors",cores,30,0.0000006
+"4 writers, 6 evictors",cores,31,0.0000000
+"4 writers, 6 evictors",non-temporal writes,1,0.9993066
+"4 writers, 6 evictors",non-temporal writes,2,1.0000998
+"4 writers, 6 evictors",non-temporal writes,3,1.0001782
+"4 writers, 6 evictors",non-temporal writes,4,0.9992906
+"4 writers, 6 evictors",non-temporal writes,5,1.0001747
+"4 writers, 6 evictors",non-temporal writes,6,0.9992648
+"4 writers, 6 evictors",non-temporal writes,7,1.0001866
+"4 writers, 6 evictors",non-temporal writes,8,0.9994266
+"4 writers, 6 evictors",non-temporal writes,9,1.0001784
+"4 writers, 6 evictors",non-temporal writes,10,1.0001747
+"4 writers, 6 evictors",non-temporal writes,11,1.0001688
+"4 writers, 6 evictors",non-temporal writes,12,0.9991538
+"4 writers, 6 evictors",non-temporal writes,13,0.9992417
+"4 writers, 6 evictors",non-temporal writes,14,0.9993444
+"4 writers, 6 evictors",non-temporal writes,15,0.9991915
+"4 writers, 6 evictors",non-temporal writes,16,1.0001945
+"4 writers, 6 evictors",non-temporal writes,17,0.9992443
+"4 writers, 6 evictors",non-temporal writes,18,0.9991956
+"4 writers, 6 evictors",non-temporal writes,19,0.9992115
+"4 writers, 6 evictors",non-temporal writes,20,0.9990738
+"4 writers, 6 evictors",non-temporal writes,21,1.0001709
+"4 writers, 6 evictors",non-temporal writes,22,0.9993253
+"4 writers, 6 evictors",non-temporal writes,23,1.0001534
+"4 writers, 6 evictors",non-temporal writes,24,0.9990567
+"4 writers, 6 evictors",non-temporal writes,25,0.9933230
+"4 writers, 6 evictors",non-temporal writes,26,0.8311125
+"4 writers, 6 evictors",non-temporal writes,27,0.0000000
+"4 writers, 6 evictors",non-temporal writes,28,0.0000000
+"4 writers, 6 evictors",non-temporal writes,29,0.0000000
+"4 writers, 6 evictors",non-temporal writes,30,0.0000000
+"4 writers, 6 evictors",non-temporal writes,31,0.0000000

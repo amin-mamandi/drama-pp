@@ -15,16 +15,45 @@
 
 On DDR5, pairs of banks behave almost as one bank. On HBM2e, the tested pairs are independent. [RESULTS.md](RESULTS.md) explains the measurements and the reasoning.
 
-Both directories use the same file names:
+## Figures of the chip
+
+Each fits one column of a two-column paper. Details and sources: [diagrams/](diagrams/README.md).
+
+| Figure | Shows |
+|---|---|
+| [chip.pdf](diagrams/chip.pdf) | the mesh with cores and CHAs, the four SNC clusters and their memories |
+| [datapath.pdf](diagrams/datapath.pdf) | the path of a read and a write from a core to an HBM2e bank, with all measured queue sizes |
+| [hbm-node.pdf](diagrams/hbm-node.pdf) | one HBM2e node, from the controllers to the banks |
+| [address-map.pdf](diagrams/address-map.pdf) | which address bits select the channel, bank and row on HBM2e |
+| [full-write-queue.pdf](diagrams/full-write-queue.pdf) | why one flooded bank delays the L3 hits of another core |
+| [wpq-depth-queue-level.pdf](wpq-depth-queue-level.pdf), [wpq-depth-burst-time.pdf](wpq-depth-burst-time.pdf) | the write queue depth of DDR5 (40) and HBM2e (64), and the time to send bursts |
+
+## Layout
+
+Every test directory has the same layout. All measured data is in `logs/`:
+
+```
+<test>/
+  run.sh      builds and runs the test, then plots
+  *.cpp, *.h  the code (for DDR5: in hbm2e/<test>/)
+  plot.py     draws the figures from logs/ (for DDR5: in hbm2e/<test>/)
+  *.pdf       the figures, one plot in each file
+  README.md   setup, method, results and reasoning
+  logs/       CSV data and full output; logs/run2/ is a second run
+```
+
+`./plot-all.sh` draws all figures again from the saved data, without measuring.
+
+Both memory directories use the same file names:
 
 | File | Content |
 |---|---|
-| `map-bios.txt` | bank map from the BIOS (`adxl_check.py`): one ID is one physical bank |
-| `map-timing.txt` | bank map from timing (`measure`): one ID is one group that behaves as a bank |
-| `bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
-| `pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
-| `wpq-depth*.txt`, `wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
-| `wpq-watermark*.txt`, `wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
+| `logs/map-bios.txt` | bank map from the BIOS (`adxl_check.py`): one ID is one physical bank |
+| `logs/map-timing.txt` | bank map from timing (`measure`): one ID is one group that behaves as a bank |
+| `logs/bios-answers.csv.gz` | BIOS answers for 20,000 random addresses |
+| `logs/pair-bandwidth.csv` | write bandwidth of 256 bank pairs (`pair_bw`) |
+| `logs/wpq-depth*.txt`, `logs/wpq-depth*.csv` | depth of the write pending queue (`wpq_depth`), two runs |
+| `logs/wpq-watermark*.txt`, `logs/wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
 | `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller; the code is in `hbm2e/` |
 
 [cha-map/](cha-map/README.md) shows which CHA (L3 slice) serves an address, and where the CHAs and cores are on the chip.

@@ -18,4 +18,13 @@ Sub-channel B always gets reads and slow writes. The table gives the average num
 - The hidden counters agree: drain starts are equal on both sub-channels, even if only one gets writes.
 - The log also has a column "B period". It is not a drain period on DDR5, because the queue does not empty between drains.
 
-Data: `levels.csv`, `plot.pdf`, `log.txt`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [queue-level.pdf](queue-level.pdf) | write queue level of pseudo-channel B, for five loads elsewhere |
+| [load-comparison.pdf](load-comparison.pdf) | average queue level of B, for the same loads |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/5-channel-coupling](../../hbm2e/5-channel-coupling/README.md). Data: `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.

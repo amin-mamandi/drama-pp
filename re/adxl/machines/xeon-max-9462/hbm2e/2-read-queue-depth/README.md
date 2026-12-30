@@ -34,12 +34,19 @@ With one bank, at least 33 entries are in use 99% of the time, 35 entries 0.7% o
 
 The counter shows how many reads are admitted. The hardware queue could be larger, with 35 set by a flow-control limit in front of it. For comparison, the write queue holds 64 entries.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [queue-level.pdf](queue-level.pdf) | share of time with at least N reads in the queue, by number of banks |
+| [highest-level.pdf](highest-level.pdf) | highest queue level against the number of reader threads |
+
 ## Files
 
 | File | Content |
 |---|---|
-| `test.cpp`, `plot.py` | the test and its plot |
-| `log.txt` | full output, with date and machine load |
-| `plot.pdf` | the plot |
-| `run2/` | data of a second, identical run |
-| `levels.csv` | share of cycles for every level and case |
+| `run.sh` | builds and runs this test, then plots |
+| `test.cpp`, `plot.py` | the test and its plots |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/run2/` | data of a second, identical run |
+| `logs/levels.csv` | share of cycles for every level and case |

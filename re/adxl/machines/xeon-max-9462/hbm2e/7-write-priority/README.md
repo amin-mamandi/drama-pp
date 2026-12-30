@@ -70,12 +70,21 @@ Intel documents one kind of priority: requests that the CPU's cache agent (CHA) 
 - Reads also have priority classes. Their age limits are not measured.
 - The low mark is still not a sharp value. A level-triggered drain serves about 20 writes at 2 GB/s with 12 readers.
 
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [age-classes.pdf](age-classes.pdf) | writes that leave in each age class, against the burst size |
+| [age-limits.pdf](age-limits.pdf) | age at which a write changes its class, for three service times |
+| [drain-causes.pdf](drain-causes.pdf) | drains per us that start because of age and because of the queue level |
+
 ## Files
 
 | File | Content |
 |---|---|
+| `run.sh` | builds and runs this test, then plots |
 | `test.cpp`, `plot.py` | the test and its plot; `plot.py` also prints the age limits |
-| `scan.cpp`, `scan.csv`, `scan-pch1.csv` | search for the events, and all events that counted, with the load on pseudo-channel 0 or 1 |
-| `log.txt`, `plot.pdf` | full output, plot |
-| `bursts.csv`, `high-mark.csv`, `rates.csv` | data of the three parts |
-| `run2/` | data of a second, identical run |
+| `scan.cpp`, `logs/scan.csv`, `logs/scan-pch1.csv` | search for the events, and all events that counted, with the load on pseudo-channel 0 or 1 |
+| `logs/log.txt` | full output, with date and machine load |
+| `logs/bursts.csv`, `logs/high-mark.csv`, `logs/rates.csv` | data of the three parts |
+| `logs/run2/` | data of a second, identical run |

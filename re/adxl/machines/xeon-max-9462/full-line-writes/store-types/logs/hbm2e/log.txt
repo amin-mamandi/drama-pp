@@ -1,0 +1,13 @@
+ 22:04:14 up 36 days,  6:50, 11 users,  load average: 2.34, 2.53, 2.16
+Tue Dec 29 10:04:14 PM UTC 2026
+memory: 4 GB in reserved 2 MB pages
+row conflicts: typical pair 700 cycles, same bank about 805, threshold 753
+512 rows in one bank; uncore_hbm_4 pseudo-channel 0 gets 91% of the test writes
+traffic of other programs on this channel: 0.006 GB/s
+per line written:      M lines/s | reads  underfill reads  writes | writes sent by the CHAs: full  partial | RFOs of the core
+avx512_nt_64B           170.8 |  0.00       0.00         1.00 |               1.00     0.00 |   0.00
+avx2_nt_2x32B           170.9 |  0.00       0.00         1.00 |               1.00     0.00 |   0.00
+movnti_8x8B             167.7 |  0.00       0.00         1.01 |               1.00     0.00 |   0.00
+movnti_1x8B              18.0 |  0.00       0.95         0.95 |               0.00     0.95 |   0.00
+store_8B+clflushopt       7.9 |  1.00       0.01         1.01 |               1.08     0.00 |   1.00
+store_64B+clflushopt     30.5 |  0.00       0.00         1.00 |               1.01     0.00 |   1.00

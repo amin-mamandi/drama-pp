@@ -23,4 +23,13 @@ Checks, in both runs:
 
 **Limits:** 32 of the 128 banks of a sub-channel are tested. Writes on the second sub-channel are not checked per bank.
 
-Data: `per-bank.csv`, `per-bank-pch1.csv`, `levels.csv`, `log.txt`. `run2/` is a second run.
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [per-bank-counters.pdf](per-bank-counters.pdf) | share of the commands of one bank that its hidden counter sees, for 32 banks |
+| [level-counters.pdf](level-counters.pdf) | hidden queue level counters against the documented counter |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/8-hidden-counters](../../hbm2e/8-hidden-counters/README.md). Data: `logs/per-bank.csv`, `logs/per-bank-pch1.csv`, `logs/levels.csv`, `logs/log.txt`. `logs/run2/` is a second run.

@@ -89,7 +89,7 @@ A controller that prefers reads lets writes wait in the WPQ. It starts to drain 
 
 **Method.** `wpq_watermark` keeps reads pending on one pseudo-channel for more than 99% of the time. It adds writes at a controlled rate. For every level N, it counts the share of cycles with at least N entries, and how often the queue rises to N. All accesses go to random rows of 32 banks.
 
-**Result.** There are two ways to drain (plot: [wpq-watermark.pdf](hbm2e/wpq-watermark.pdf)):
+**Result.** There are two ways to drain (plots: [queue level](hbm2e/wpq-watermark-queue-level.pdf), [time between drains](hbm2e/wpq-watermark-drain-period.pdf), [drain marks](hbm2e/wpq-watermark-drain-marks.pdf)):
 
 | Write rate | What starts a drain | Behavior |
 |---|---|---|
@@ -120,7 +120,7 @@ The period stays the same while the write rate changes. The highest level (in us
 
 **DDR5** drains differently ([ddr5/7-write-priority](ddr5/7-write-priority/README.md)). A drain starts at 23 of 40 entries, or about every 3.9 us at low rates. Above about 1.2 GB/s, drains always start 0.65 us after the last one ends, so the queue grows well past 23 before the next drain.
 
-**More about the controller.** All nine tests were repeated on DDR5, with a comparison in [ddr5/README.md](ddr5/README.md#controller-tests). The nine HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes. A tenth test, on HBM2e only, follows [writes from the core to the WPQ](hbm2e/10-core-to-wpq/README.md). Two more, also on HBM2e only, look at [lines that are still in the WPQ](hbm2e/11-wpq-hits/README.md) and at the [counters of a full TOR](hbm2e/12-full-tor/README.md). The [CHA map](cha-map/README.md) gives the CHA of each address and the place of each CHA on the chip.
+**More about the controller.** All nine tests were repeated on DDR5, with a comparison in [ddr5/README.md](ddr5/README.md#controller-tests). The nine HBM2e tests, with their answers, are listed in [hbm2e/common/README.md](hbm2e/common/README.md). They cover read latency under writes, the read queue, the row policy, row hits, coupling of the pseudo-channels, the drain timer, the priority of old writes, hidden counters and bank isolation under writes. A tenth test, on HBM2e only, follows [writes from the core to the WPQ](hbm2e/10-core-to-wpq/README.md). Two more, also on HBM2e only, look at [lines that are still in the WPQ](hbm2e/11-wpq-hits/README.md) and at the [counters of a full TOR](hbm2e/12-full-tor/README.md). [Test 13](hbm2e/13-l3-hit-wait/README.md) shows that even L3 hits then wait in the ingress queue of the CHA. The [CHA map](cha-map/README.md) gives the CHA of each address and the place of each CHA on the chip.
 
 ## 5. Why does DDR5 pair its banks?
 
@@ -149,14 +149,14 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 
 ## 6. What this means in practice
 
-- **Bank partitioning and performance isolation:** on DDR5, use `ddr5/map-timing.txt` (256 groups). With `ddr5/map-bios.txt`, two programs can get different banks that still delay each other.
-- **Rowhammer and error analysis:** use `map-bios.txt`, which gives the exact physical bank.
+- **Bank partitioning and performance isolation:** on DDR5, use `ddr5/logs/map-timing.txt` (256 groups). With `ddr5/logs/map-bios.txt`, two programs can get different banks that still delay each other.
+- **Rowhammer and error analysis:** use `logs/map-bios.txt`, which gives the exact physical bank.
 - **HBM2e:** both maps are equivalent.
 - **Bank partitioning does not isolate writes on HBM2e.** One thread that writes to one bank can take 60% of the read bandwidth of all other banks in the pseudo-channel ([9-bank-isolation](hbm2e/9-bank-isolation/README.md)).
 - **The same holds on DDR5.** One thread that writes 0.69 GB/s to one bank takes 75% of the read bandwidth of the other tested banks, even in the other DIMM ([9-bank-isolation](ddr5/9-bank-isolation/README.md)).
 - **A full WPQ hurts the whole SNC cluster (HBM2e).** Writes then fill the request tables of the L3 slices. One thread that floods one bank cuts the L3-hit throughput of another core from 454 to 16 reads/us, and DDR5 reads from 19 to 2 ([10-core-to-wpq](hbm2e/10-core-to-wpq/README.md)). Below about 1 GB/s per bank, this does not happen.
 - **Partitioning does not isolate the WPQ.** All banks of a pseudo-channel share it, so a program that floods its own bank can still fill the queue for others.
-- **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/row-size-test.txt`).
+- **`row_size` on DDR5:** the default 2 MiB window reports 4 KiB, because it cannot reach column bit 24. Flipping one bit at a time gives 8 KiB (`ddr5/logs/row-size-test.txt`).
 
 ## 7. Limits
 
@@ -171,10 +171,12 @@ A DDR5 pseudo-channel has four times as many banks to track, but its WPQ can hol
 
 | Result | Files, in `ddr5/` and `hbm2e/` | Tool |
 |---|---|---|
-| Address functions and bank count | `map-bios.txt`, `map-timing.txt`, `bios-answers.csv.gz` | `adxl_check.py`, `measure` |
-| Pair bandwidth | `pair-bandwidth.csv` | `pair_bw` |
-| WPQ depth | `wpq-depth.txt`, `wpq-depth.csv`, and `-run2` | `wpq_depth` |
-| WPQ drain marks | `wpq-watermark.txt`, `wpq-watermark.csv`, and `-run2` | `wpq_watermark`, `wpq_watermark_summary.py` |
-| DDR5 row size | `ddr5/row-size-test.txt` | `ninth` (not in this directory) |
+| Address functions and bank count | `logs/map-bios.txt`, `logs/map-timing.txt`, `logs/bios-answers.csv.gz` | `adxl_check.py`, `measure` |
+| Pair bandwidth | `logs/pair-bandwidth.csv` | `pair_bw` |
+| WPQ depth | `logs/wpq-depth.txt`, `logs/wpq-depth.csv`, and `-run2` | `wpq_depth` |
+| WPQ drain marks | `logs/wpq-watermark.txt`, `logs/wpq-watermark.csv`, and `-run2` | `wpq_watermark`, `wpq_watermark_summary.py` |
+| DDR5 row size | `ddr5/logs/row-size-test.txt` | `ninth` (not in this directory) |
+
+The [diagrams](diagrams/README.md) show the chip and the path from a core to an HBM2e bank.
 
 The commands to repeat each test are in the [DDR5](ddr5/README.md) and [HBM2e](hbm2e/README.md) pages.

@@ -1,0 +1,27 @@
+% One HBM2e node, from the controllers to the banks.
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \m in {3,2,1,0} \path[block=navy] ({.07*\m},{.07*\m}) rectangle +(1.3,1.3);
+\node[text=white] at (.65,.65) {Memory\\controller\\$\times$4};
+\foreach \m in {1,0} \path[block=steel] ({1.95+.08*\m},{.08*\m}) rectangle +(1.05,1.3);
+\node[text=white] at (2.47,.65) {Channel\\$\times$2};
+\foreach \y/\n in {.8/1,0/0} {
+  \path[light=black!5] (3.5,\y) rectangle +(1.75,.7);
+  \node[small] at (4.37,\y+.58) {Pseudo-channel \n};
+  \path[fill=rpq] (3.58,\y+.26) rectangle +(1.59,.19) node[midway,text=white,font=\fontsize{5}{5}\selectfont] {read queue: 35};
+  \path[fill=wpq] (3.58,\y+.04) rectangle +(1.59,.19) node[midway,text=white,font=\fontsize{5}{5}\selectfont] {write queue: 64}; }
+\foreach \o/\f in {.09/dram!35,0/dram!80} \foreach \g in {0,...,3} \foreach \b in {0,...,3}
+  \path[draw=black,line width=.25pt,fill=\f] ({5.75+\o+.33*\g},{.02+\o+.33*\b}) rectangle +(.27,.27);
+\path[draw=black,line width=.25pt,fill=amber] (6.74,.68) rectangle +(.27,.27);
+\draw[line width=.35pt,black!60,dashed] (7.01,.95) -- (7.45,1.4) (7.01,.68) -- (7.45,0);
+\path[light=dram!18] (7.45,0) rectangle (8.42,1.4);
+\foreach \i in {1,...,5} \draw[line width=.2pt,black!50] (7.45,{.34+.176*\i}) -- (8.42,{.34+.176*\i});
+\node[small,fill=dram!18] at (7.93,.87) {1 KB rows};
+\bx[small]{light=amber}{7.45}{0}{8.42}{.34}{row buffer}
+\draw[both] (1.51,.65) -- (1.95,.65); \draw[both] (3.08,.65) -- (3.5,.65); \draw[both] (5.25,.35) -- (5.75,.35);
+\node[small] at (6.45,1.62) {32 banks: 2 $\times$ 4 $\times$ 4};
+\node[small,anchor=west] at (0,-.2) {4 $\times$ 2 $\times$ 2 $\times$ 32 = \textbf{512 banks} per node};
+\node[note,anchor=east] at (8.42,-.2) {32 banks = 2 stack IDs $\times$ 4 bank groups $\times$ 4 banks};
+\end{tikzpicture}
+\end{document}

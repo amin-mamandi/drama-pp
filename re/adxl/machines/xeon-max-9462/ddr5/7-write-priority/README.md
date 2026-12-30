@@ -27,7 +27,7 @@ Bursts of writes to one bank, without reads. Per burst:
 
 ## Shortest time between drains: 0.65 us
 
-With 12 readers and random banks (`../9-bank-isolation/drains.csv`):
+With 12 readers and random banks (`../9-bank-isolation/logs/drains.csv`):
 
 | Write rate (GB/s) | 0.95 | 1.08 | 1.24 | 1.44 | 1.73 | 2.04 | 2.47 |
 |---|---|---|---|---|---|---|---|
@@ -41,6 +41,16 @@ With 12 readers and random banks (`../9-bank-isolation/drains.csv`):
 
 - The counters are not documented. The high mark comes from bursts to one bank.
 - The minimum read time is an inference from averages, not a trace of single drains.
-- The low mark is only a rough estimate, 16-20 entries, from `../wpq-watermark.csv`.
+- The low mark is only a rough estimate, 16-20 entries, from `../logs/wpq-watermark.csv`.
 
-Data: `bursts.csv`, `high-mark.csv`, `rates.csv`, `scan.csv`, `scan-pch1.csv`, `plot.pdf`, `log.txt`. `run2/` is a second run (without the scans).
+## Figures
+
+| Figure | Shows |
+|---|---|
+| [age-classes.pdf](age-classes.pdf) | writes that leave in each age class, against the burst size |
+| [age-limits.pdf](age-limits.pdf) | age at which a write changes its class, for three service times |
+| [drain-causes.pdf](drain-causes.pdf) | drains per us that start because of age and because of the queue level |
+
+## Files
+
+`./run.sh` repeats the test and the plots. The code and `plot.py` are in [hbm2e/7-write-priority](../../hbm2e/7-write-priority/README.md). Data: `logs/bursts.csv`, `logs/high-mark.csv`, `logs/rates.csv`, `logs/scan.csv`, `logs/scan-pch1.csv`, `logs/log.txt`. `logs/run2/` is a second run (without the scans).
