@@ -1,0 +1,57 @@
+ 00:01:30 up 36 days,  8:48, 10 users,  load average: 1.99, 1.36, 1.36
+Wed Dec 30 12:01:30 AM UTC 2026
+memory: 4 GB in reserved 2 MB pages
+row conflicts: typical pair 697 cycles, same bank about 804, threshold 751
+512 rows in one bank; uncore_hbm_4 pseudo-channel 0 gets 91% of the test writes
+traffic of other programs on this channel: 0.006 GB/s
+10 of 40 CHAs serve the lines of this node
+memory: 0 GB in reserved 2 MB pages
+
+idle: TOR 0.0, ingress 0.0, requests/us 0.0, rejected/us 0.00
+  reasons (per us):
+  TOR inserts/us: writebacks of dirty lines 0.00, of clean lines 0.00, full-line writes 0.00, stores (RFO) 0.00, L3 evictions 0.00
+  at least N entries, all                  25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, cores                25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+1 writer, not full: TOR 1.8, ingress 0.1, requests/us 15.4, rejected/us 0.00
+  reasons (per us):
+  TOR inserts/us: writebacks of dirty lines 0.00, of clean lines 0.00, full-line writes 15.41, stores (RFO) 0.00, L3 evictions 0.00
+  at least N entries, all                  25: 0.6860% 26: 0.6369% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, cores                25: 0.6994% 26: 0.6380% 27: 0.0000% 28: 0.0001% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 0.7555% 26: 0.6074% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+4 writers: TOR 25.9, ingress 30.4, requests/us 16.5, rejected/us 0.00
+  reasons (per us):
+  TOR inserts/us: writebacks of dirty lines 0.02, of clean lines 0.00, full-line writes 16.39, stores (RFO) 0.00, L3 evictions 0.00
+  at least N entries, all                  25: 99.6761% 26: 92.4977% 27: 0.0101% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, cores                25: 99.6911% 26: 92.4500% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 99.6741% 26: 92.4467% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+8 readers: TOR 25.6, ingress 24.7, requests/us 41.7, rejected/us 6.83
+  reasons (per us): same address 0.48;
+  TOR inserts/us: writebacks of dirty lines 0.00, of clean lines 0.00, full-line writes 0.00, stores (RFO) 0.00, L3 evictions 0.00
+  at least N entries, all                  25: 95.6336% 26: 80.5770% 27: 1.1925% 28: 0.0010% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, cores                25: 95.7218% 26: 80.4276% 27: 1.2118% 28: 0.0011% 29: 0.0002% 30: 0.0000% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+6 evictors: TOR 4.1, ingress 0.2, requests/us 116.9, rejected/us 0.19
+  reasons (per us): same address 0.14;
+  TOR inserts/us: writebacks of dirty lines 23.96, of clean lines 0.07, full-line writes 0.00, stores (RFO) 76.74, L3 evictions 0.02
+  at least N entries, all                  25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, cores                25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 0.0000% 26: 0.0000% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+4 writers, 1 evictor: TOR 25.9, ingress 30.7, requests/us 17.1, rejected/us 0.00
+  reasons (per us):
+  TOR inserts/us: writebacks of dirty lines 0.36, of clean lines 0.00, full-line writes 16.40, stores (RFO) 0.36, L3 evictions 0.00
+  at least N entries, all                  25: 99.6978% 26: 92.2148% 27: 0.0733% 28: 0.0079% 29: 0.0052% 30: 0.0034% 31: 0.0002%
+  at least N entries, cores                25: 99.6788% 26: 92.2000% 27: 0.0097% 28: 0.0077% 29: 0.0058% 30: 0.0031% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 99.6723% 26: 91.2252% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%
+
+4 writers, 6 evictors: TOR 25.9, ingress 30.7, requests/us 20.2, rejected/us 0.00
+  reasons (per us):
+  TOR inserts/us: writebacks of dirty lines 1.00, of clean lines 0.00, full-line writes 16.39, stores (RFO) 1.76, L3 evictions 0.03
+  at least N entries, all                  25: 99.5253% 26: 91.7155% 27: 1.1210% 28: 0.0011% 29: 0.0015% 30: 0.0005% 31: 0.0000%
+  at least N entries, cores                25: 99.8795% 26: 91.5041% 27: 0.0040% 28: 0.0004% 29: 0.0008% 30: 0.0005% 31: 0.0000%
+  at least N entries, non-temporal writes  25: 99.1056% 26: 82.4435% 27: 0.0000% 28: 0.0000% 29: 0.0000% 30: 0.0000% 31: 0.0000%

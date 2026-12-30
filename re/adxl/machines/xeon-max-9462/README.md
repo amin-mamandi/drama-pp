@@ -27,4 +27,6 @@ Both directories use the same file names:
 | `wpq-watermark*.txt`, `wpq-watermark*.csv` | drain watermarks of the write pending queue (`wpq_watermark`), two runs |
 | `1-read-latency/` to `9-bank-isolation/` | tests of the memory controller; the code is in `hbm2e/` |
 
+[cha-map/](cha-map/README.md) shows which CHA (L3 slice) serves an address, and where the CHAs and cores are on the chip.
+
 [full-line-writes/](full-line-writes/README.md) repeats all HBM2e tests and checks that their 512-bit stores cause no underfill reads or RFOs.

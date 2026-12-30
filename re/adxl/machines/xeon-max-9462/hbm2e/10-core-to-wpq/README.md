@@ -21,7 +21,7 @@ Idle read latency: L1 1.9, L2 5.5, L3 25, DDR5 103 ns (dependent reads), and HBM
 
 All writes go to random rows of one HBM bank, with 512-bit non-temporal stores (one store per line).
 
-- **CHA of a line.** Read one line many times and see which CHA counts the requests.
+- **CHA of a line.** Write one line many times and see which CHA counts the requests. The [CHA map](../../cha-map/README.md) has the full address function.
 - **Part 2, fill buffers.** One core does independent random loads. The counter `L1D_PEND_MISS.PENDING` with threshold N shows how often N loads are in progress.
 - **Part 3, bursts.** One thread sends a burst of 8 to 512 writes every 60 us. Counters with threshold and edge detection give the highest level in each queue.
 - **Part 3, writes held.** The core has issued the last write of a long burst when all but the held writes have left. So held = burst size - issue time / 61 ns.
@@ -79,7 +79,7 @@ A core in the next SNC cluster that reads its own L3 slices sees no change (39 n
 
 ## Reasoning
 
-- **The TOR limit is 26.** With four writers on one CHA, at least 26 entries are in use 92% of the time, and 27 never. Reads stop at the same average (25.8). The TOR may have more entries that are kept for other request types. This test cannot see them.
+- **The TOR limit is 26.** With four writers on one CHA, at least 26 entries are in use 92% of the time, and 27 never. Reads stop at the same average (25.8). The table itself is larger: [test 12](../12-full-tor/README.md) sees up to 30 entries for short times, but never more than 26 full-line writes.
 - **The TOR is not emptied by its own timer or watermark, as far as we can see.** It passes a write on as soon as the WPQ has a free entry: while the WPQ has space, a write stays less than 0.1 us in the TOR. When the WPQ is full, it stays at 63, so each free entry is used at once.
 - **The WPQ takes writes equally from each CHA, not from the oldest first.** With 3 : 1 threads, CHA 0 has more requests waiting, but both get 8.2 writes/us. The 6 : 1 case differs because CHA 1 often has nothing to send (3 waiting). We think that the full ingress queue of CHA 0 also holds back the other core, before its requests reach CHA 1.
 - **The ingress queue works in order.** An L3 hit needs no memory, but it takes as long as the queue ahead of it: about 7 requests x 61 ns = 430 ns, plus its normal latency.

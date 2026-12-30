@@ -1,0 +1,32 @@
+Wed Dec 30 12:16:50 AM UTC 2026
+one page: 32768 of 32768 lines fit a table of 128 entries and XORs of address bits 6-20
+1280 pages on 8 nodes: 128000 of 128000 random lines predicted
+physical addresses: known, solve.py finds the bits above 20
+
+CHA on the tile of each core: 0:0 1:2 2:3 3:4 4:5 5:6 6:7 7:8 8:10 9:11 10:12 11:13 12:16 13:17 14:18 15:19 16:20 17:21 18:22 19:23 20:26 21:27 22:28 23:29 24:31 25:32 26:33 27:34 28:35 29:36 30:37 31:39
+CHAs on tiles without a usable core: 1 9 14 15 24 25 30 38
+
+8 rows x 8 columns. CHA/core, '-': no core, '.': no CHA seen
+    0/0      .      1/-     2/1    20/16   21/17     .     22/18 
+     .      3/2      .      4/3    23/19     .     24/-      .   
+     .      5/4      .      6/5    25/-      .     26/20     .   
+    7/6      .      8/7     9/-    27/21     .     28/22   29/23 
+   10/8    11/9      .     12/10   30/-    31/24     .     32/25 
+     .     13/11     .     14/-    33/26     .     34/27     .   
+     .     15/-      .     16/12   35/28     .     36/29     .   
+   17/13     .     18/14   19/15   37/30   38/-      .     39/31 
+
+routes that this grid predicts exactly: 1209 of 1248
+L3 hit latency by distance in grid steps, inside a cluster (ns, average): 0:36 1:37 2:38 3:39 4:40 5:41 6:42
+
+bits above 20, checked on all pages:
+  constant: 0000000 
+
+address bits of each hash bit:
+  h0 = a6 ^ a13 ^ a14 ^ a15 ^ a16 ^ a17 ^ a19 ^ a20 ^ a21 ^ a22 ^ a25 ^ a26 ^ a27 ^ a29 ^ a31 ^ a32 ^ a37 ^ a39
+  h1 = a7 ^ a14 ^ a15 ^ a16 ^ a17 ^ a18 ^ a20 ^ a21 ^ a22 ^ a23 ^ a26 ^ a27 ^ a28 ^ a30 ^ a32 ^ a33 ^ a38 ^ a40
+  h2 = a8 ^ a13 ^ a14 ^ a18 ^ a20 ^ a23 ^ a24 ^ a25 ^ a26 ^ a28 ^ a32 ^ a33 ^ a34 ^ a37
+  h3 = a9 ^ a14 ^ a15 ^ a19 ^ a21 ^ a24 ^ a25 ^ a26 ^ a27 ^ a29 ^ a33 ^ a34 ^ a35 ^ a38
+  h4 = a10 ^ a15 ^ a16 ^ a20 ^ a22 ^ a25 ^ a26 ^ a27 ^ a28 ^ a30 ^ a34 ^ a35 ^ a36 ^ a39
+  h5 = a11 ^ a16 ^ a17 ^ a21 ^ a23 ^ a26 ^ a27 ^ a28 ^ a29 ^ a31 ^ a35 ^ a36 ^ a37
+  h6 = a12 ^ a13 ^ a14 ^ a15 ^ a16 ^ a18 ^ a19 ^ a20 ^ a21 ^ a24 ^ a25 ^ a26 ^ a28 ^ a30 ^ a31 ^ a36 ^ a38 ^ a39 ^ a40

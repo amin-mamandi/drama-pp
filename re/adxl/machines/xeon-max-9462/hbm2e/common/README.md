@@ -12,6 +12,8 @@
 | [8-hidden-counters](../8-hidden-counters/README.md) | Which undocumented counters are useful? | A list, with checks. Best: commands per bank, and drain mode. |
 | [9-bank-isolation](../9-bank-isolation/README.md) | Which banks lose reads when another program writes? | All banks of the pseudo-channel. The target bank can lose 99%. |
 | [10-core-to-wpq](../10-core-to-wpq/README.md) | Where do writes wait before the WPQ? | In the TOR (26 per CHA), the CHA ingress queue, then the core. Then even L3 hits and DDR5 reads of other cores wait. |
+| [11-wpq-hits](../11-wpq-hits/README.md) | What happens to a line that is still in the WPQ? | A read saves one of its two DRAM commands. A second write merges, up to about 2-3 us. |
+| [12-full-tor](../12-full-tor/README.md) | What do the counters show when a TOR is full? | The reject counters show nothing. The TOR has more than 26 entries, but writes get only 26. |
 
 The DDR5 results are in [ddr5/README.md](../../ddr5/README.md#controller-tests).
 
